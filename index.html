@@ -266,7 +266,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
   const fileLabel = t => (t.group === "Endo" && t.id === "full-treatment") ? "Endo Full Treatment" : t.name;
   const cardTitle = (t, role) => `Katahdin Dental ${fileLabel(t)} ${ROLE_NAME[role]} Cue Card`;
   const defaultLines = (t, role) => role === "assistant" ? [
-    "Say patient name",
+    "Say patient name (for difficult names, please spell out)",
     ...(t.id === "restorations" ? ["Please specify restoration type (for example, composite restoration, two surface)"] : []),
     ...t.prompts.assistant
   ] : [...t.prompts.doctor];

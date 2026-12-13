@@ -71,6 +71,9 @@ main{max-width:1080px;margin:0 auto;padding:20px max(5vw,16px) 48px}
 .mic .btn:disabled{opacity:.6;cursor:default}
 .alt{align-self:stretch;border-top:1px solid var(--line);padding-top:12px;margin-top:4px;text-align:center}
 .alt-title{font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:8px}
+.btn.alt-btn{background:color-mix(in srgb,var(--accent) 12%,var(--surface));border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+[data-tip]{position:relative}
+[data-tip]:hover::after,[data-tip]:focus-within::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:260px;padding:8px 10px;border-radius:8px;background:#1d2b25;color:#fff;font-size:.82rem;font-weight:500;line-height:1.35;text-align:left;white-space:normal;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:50;pointer-events:none}
 #recBtn:disabled{opacity:.5}
 #recBtn.blocked{opacity:.55}
 #timer{font-variant-numeric:tabular-nums;font-size:1.6rem;font-weight:600}
@@ -112,6 +115,8 @@ h2{font-size:1rem;margin:0 0 10px;display:flex;justify-content:space-between;ali
 .cuebox.assist button.btn{border-color:var(--pink-line)}
 .cuebox.assist button.primary{background:var(--pink-ink);border-color:var(--pink-ink);color:var(--pink-btn-ink)}
 .stack>*+*{margin-top:16px}
+.group-label{display:flex;align-items:center;gap:10px;margin-top:40px!important;font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.group-label:first-child{margin-top:8px!important}.group-label span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);letter-spacing:0;font-size:.75rem}.group-label::after{content:"";flex:1;height:1px;background:var(--line)}
+
 .guide{align-self:stretch;margin-top:16px;text-align:left}
 .guide-sum{list-style:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 16px;border-radius:14px;background:var(--top-bg);border:1px solid var(--top-line);color:var(--top-ink);text-align:center}
 .guide-sum::-webkit-details-marker{display:none}
@@ -304,6 +309,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.13</small></h1>
 </header>
 <main class="stack">
+  <div class="group-label" role="presentation"><span>1</span>Set Up</div>
   <p class="chrome-only" id="chromeOnly" role="note"><b>Use Google Chrome only.</b> On computers, iPhones and iPads, open this page in the Chrome browser. Other browsers, including Safari, are not supported.</p>
 
   <div class="pair">
@@ -326,11 +332,12 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     </section>
   </div>
   <div class="livebar" id="liveBar">
-    <label><input type="checkbox" id="liveOn" checked> Live compliance check</label>
-    <label title="While recording, say: Katahdin pause, Katahdin resume, or Katahdin stop and save"><input type="checkbox" id="cmdOn" checked> Hands-free voice commands</label>
-    <label title="At Stop, read out loud any required items not covered yet"><input type="checkbox" id="speakOn" checked> Speak missing items</label>
+    <label data-tip="Listens while you record and checks off cue card items as they're said, so you can see what's still missing."><input type="checkbox" id="liveOn" checked> Live compliance check</label>
+    <label data-tip="Control the recording by voice. Say: Katahdin pause, Katahdin resume, or Katahdin stop and save."><input type="checkbox" id="cmdOn" checked> Hands-free voice commands</label>
+    <label data-tip="When you tap Stop, reads out loud any required cue card items that weren't covered yet."><input type="checkbox" id="speakOn" checked> Speak missing items</label>
   </div>
 
+  <div class="group-label" role="presentation"><span>2</span>Record</div>
   <section class="card rec">
     <h2>Recording</h2>
     <div class="mic">
@@ -360,11 +367,12 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     <div class="alt" id="fallback">
       <div class="alt-title">Alternative Methods</div>
       <div class="row">
-        <label class="btn">Upload a Recording
+        <label class="btn alt-btn" data-tip="Pick an audio file. It goes to this doctor's Recordings folder, then the transcript and chart note follow automatically.">Upload a Recording
           <input type="file" id="filePick" accept="audio/*,video/*" class="hidden"></label>
-        <label class="btn">Upload a Transcript
+        <label class="btn alt-btn" data-tip="Pick a transcript (text, Word or PDF). It goes to this doctor's Drive and a chart note is written from it automatically.">Upload a Transcript
           <input type="file" id="transcriptPick" accept=".txt,.doc,.docx,.pdf,.rtf,text/plain,application/pdf" class="hidden"></label>
       </div>
+      <p class="hint" style="margin:8px 0 0">Either one starts the same process as recording here. Results show in Latest Recording below.</p>
     </div>
     <details class="guide">
       <summary class="guide-sum"><span class="gs-title">Ways to Record</span><span class="gs-sub">5 options. Tap to see them.</span></summary>
@@ -471,18 +479,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     </div>
   </div>
 
-  <section class="folders info" id="folders" aria-labelledby="foldersWho">
-    <h2><span id="foldersWho">Your Drive Folders</span><span class="info-tag">For reference only</span></h2>
-    <p class="info-note"><b>Nothing to do here.</b> Everything files itself automatically.<br><b>Looking for a past patient?</b> Open a folder below, then type the patient's last name in the Google Drive search bar.</p>
-    <p class="hint" id="foldersHint">Choose a Destination above to open that doctor's folders.</p>
-    <div class="folder-boxes">
-      <a class="folder-box" id="lnkRec" target="_blank" rel="noopener"><span class="fb-title">Recordings</span><span class="fb-sub">Audio files, by date</span></a>
-      <a class="folder-box" id="lnkTr" target="_blank" rel="noopener"><span class="fb-title">Transcripts</span><span class="fb-sub">Word-for-word text, by date</span></a>
-      <a class="folder-box" id="lnkNotes" target="_blank" rel="noopener"><span class="fb-title">Chart Notes</span><span class="fb-sub">ATEN and SOAP notes, by date</span></a>
-    </div>
-  </section>
-  <p class="hint">Bookmark this page on each operatory computer. Transcripts and chart notes appear in the folders on their own a few minutes after saving.</p>
-
+  <div class="group-label" role="presentation"><span>3</span>Results</div>
   <section class="results" id="results" aria-labelledby="resultsTitle">
     <h2 id="resultsTitle">Latest Recording: Transcript and Chart Note</h2>
     <p class="hint">After a recording saves, its raw transcript and finished chart note are ready here in a few minutes. Tap a button to read one in a pop-up window. Tap Clear when you're done so the next patient doesn't see it.</p>
@@ -503,8 +500,9 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     <div class="row" style="margin-top:12px"><button class="btn" id="clearResultsBtn" type="button">Clear</button></div>
   </section>
 
+  <div class="group-label" role="presentation"><span>4</span>More Tools</div>
   <section class="tools" id="tools" aria-labelledby="toolsTitle">
-    <h2 id="toolsTitle">More Tools</h2>
+    <h2 id="toolsTitle" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">More Tools</h2>
     <div class="result-boxes">
       <div class="card result-btn">
         <button class="btn big" id="openPerioBtn" type="button">&#129463; Perio Chart by Voice</button>
@@ -516,6 +514,19 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       </div>
     </div>
   </section>
+
+  <div class="group-label" role="presentation"><span>5</span>Reference</div>
+  <section class="folders info" id="folders" aria-labelledby="foldersWho">
+    <h2><span id="foldersWho">Your Drive Folders</span><span class="info-tag">For reference only</span></h2>
+    <p class="info-note"><b>Nothing to do here.</b> Everything files itself automatically.<br><b>Looking for a past patient?</b> Open a folder below, then type the patient's last name in the Google Drive search bar.</p>
+    <p class="hint" id="foldersHint">Choose a Destination above to open that doctor's folders.</p>
+    <div class="folder-boxes">
+      <a class="folder-box" id="lnkRec" target="_blank" rel="noopener"><span class="fb-title">Recordings</span><span class="fb-sub">Audio files, by date</span></a>
+      <a class="folder-box" id="lnkTr" target="_blank" rel="noopener"><span class="fb-title">Transcripts</span><span class="fb-sub">Word-for-word text, by date</span></a>
+      <a class="folder-box" id="lnkNotes" target="_blank" rel="noopener"><span class="fb-title">Chart Notes</span><span class="fb-sub">ATEN and SOAP notes, by date</span></a>
+    </div>
+  </section>
+  <p class="hint">Bookmark this page on each operatory computer. Transcripts and chart notes appear in the folders on their own a few minutes after saving.</p>
 
   <div class="popup hidden result-modal" id="perioModal" role="dialog" aria-modal="true" aria-labelledby="perioTitle">
     <div class="popup-box modal-box wide">
@@ -1948,14 +1959,20 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       if (!mcp) mcp = await claude.use("mcp");
       if (!mcp) throw {code:"unavailable"};
       const b64 = await toBase64(f);
+      const startIso = new Date(Date.now() - 60000).toISOString();
+      // Goes into the doctor's Recordings folder, which starts the same automation as a recording:
+      // the text becomes the transcript and a chart note is written from it.
       const res = await mcp.callTool("Google Drive", "create_file", {
         title: name.replace(/\.[^.]+$/, ""),
-        parentId: dest.transcripts,
+        parentId: dest.folder,
         base64Content: b64,
-        contentMimeType: mime
+        contentMimeType: mime,
+        disableConversionToGoogleType: true
       });
-      setStatus(`Transcript saved to ${dest.name}'s transcripts: ${name}`, "ok");
       const p = res && res.payload;
+      setStatus(`Transcript sent to ${dest.name}'s Drive. The chart note will appear in Latest Recording in a few minutes.`, "ok");
+      const fileId = (p && typeof p.id === "string" && p.id) || (p && typeof p.viewUrl === "string" && (p.viewUrl.match(/\/d\/([\w-]+)/) || [])[1]) || "";
+      watchResults(fileId, dest.name, startIso, NaN);
       if (p && typeof p.viewUrl === "string" && p.viewUrl.startsWith("https://")) {
         const a = document.createElement("a"); a.href = p.viewUrl; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Open";
         $("status").appendChild(a);

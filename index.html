@@ -111,6 +111,15 @@ h2{font-size:1rem;margin:0 0 10px;display:flex;justify-content:space-between;ali
 .way-num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:.85rem}
 .way ol{margin:0;padding-left:20px;font-size:.88rem;line-height:1.45}
 .way li{margin:3px 0;overflow-wrap:anywhere}
+.folders{margin-top:8px;text-align:center}
+.folders h2{margin:0 0 2px;font-size:1.05rem;color:var(--top-ink);justify-content:center}
+.folders .hint{margin:0 0 10px}
+.folder-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.folder-box{display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);text-decoration:none;color:var(--ink)}
+.folder-box .fb-title{font-weight:700;font-size:1.02rem;color:var(--accent)}
+.folder-box .fb-sub{font-size:.82rem;color:var(--muted)}
+a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--accent);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+a.folder-box[aria-disabled]{opacity:.5;cursor:default}
 .hint{font-size:.8rem;color:var(--muted)}
 .hidden{display:none!important}
 a{color:var(--accent)}
@@ -287,28 +296,37 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     </div>
   </div>
 
+  <section class="folders" id="folders" aria-labelledby="foldersWho">
+    <h2 id="foldersWho">Your Drive Folders</h2>
+    <p class="hint" id="foldersHint">Choose a Destination above to open that doctor's folders.</p>
+    <div class="folder-boxes">
+      <a class="folder-box" id="lnkRec" target="_blank" rel="noopener"><span class="fb-title">Recordings</span><span class="fb-sub">Audio files, by date</span></a>
+      <a class="folder-box" id="lnkTr" target="_blank" rel="noopener"><span class="fb-title">Transcripts</span><span class="fb-sub">Word-for-word text, by date</span></a>
+      <a class="folder-box" id="lnkNotes" target="_blank" rel="noopener"><span class="fb-title">Chart Notes</span><span class="fb-sub">ATEN and SOAP notes, by date</span></a>
+    </div>
+  </section>
   <p class="hint">Bookmark on each operatory computer. Transcripts appear a few minutes after saving.</p>
 </main>
 
 <script>
 (() => {
   const DESTINATIONS = [
-    { id: "nick",      name: "Dr. Roy",       folder: "1RMiE0nv6F1q1yLfFj2JTyCVNepKYACkD", transcripts: "1tgcgG3GkJnEPCuzkLqnob8gM1vNJwkcr" },
-    { id: "stalker",   name: "Dr. Stalker",   folder: "1EFDz1TVxpaRSPdmGkGGpiJU4U7_AvosT", transcripts: "1Kj0fo2tfxHr9lT8RA7A5mRzEILqZmfe6" },
-    { id: "greenbaum", name: "Dr. Greenbaum", folder: "1giCVEeT1jSjbLZzTLBFA1C_nnfamLDz6", transcripts: "15ofcdZWgkaPX_T946iuZ69mI1s4Pv6G-" },
-    { id: "birde",     name: "Dr. Birde",     folder: "1hCWJCIllwffZ6_ONzkKbo5FgUbpTePrr", transcripts: "1_vYWrJmk_yZNP6-PaqGm81Y44cZQa_N7" },
-    { id: "leverett",  name: "Dr. Leverett",  folder: "1ozKyIO-EZaXJzlwZBM0Sks0ZkhPT_FgE", transcripts: "1YGWnrLLKvQYgZgtk_qMjcLUEW8kpJjKC" },
-    { id: "mender",    name: "Dr. Mender",    folder: "1VYNTUxTpV2HZPTrsyQ8upf51hRGzn0pI", transcripts: "1UZdWFVE34y_nFe8e6zROF6v2Eqnydclt" },
-    { id: "neil",       name: "Dr. Neil",       folder: "1kYUDGRBH69uN5ftE9clovEawUsJal4TL", transcripts: "1nySEkmf0_WJ6MdIBzet13MfoRpSGbNjo" },
-    { id: "birchfield", name: "Dr. Birchfield", folder: "1GYWJh7ajkqeMCbKBMeq-lbL77BrPwSTz", transcripts: "1N1khv6SYFluJR7mXpzoOp019qiUEXzR1" },
-    { id: "chang",      name: "Dr. Chang",      folder: "1GOw57WjA-ZYhkyOgd30mibZ3EUr3iwXy", transcripts: "19FPWntqKOSBWzZCcaSJuEOwNyhQI484O" },
-    { id: "craig",      name: "Dr. Craig",      folder: "13k2IQFcRMfPj2_S8fyQgIrzAnt3Tg-VG", transcripts: "1el3Ie-Lybe5aVNraUlle204kzo5HSqqP" },
-    { id: "ding",       name: "Dr. Ding",       folder: "1Z2FqEi_voN-L-_KIp_8k2MoMduRtTR11", transcripts: "1rvTGiBw7EnJh-NteyMoze9pREfJimsxk" },
-    { id: "bryant",     name: "Dr. Bryant",     folder: "1xspIF7AsmerZ9PGZXo0rftXjicz_gaRt", transcripts: "1tuLyVIpNa7WiWS5amrfuoDr_JFlvocos" },
-    { id: "regan",      name: "Dr. Regan",      group: "Prodigal Dentists", folder: "13rdzgzwVRp3lLQdzafmmcoElH8MGym5N", transcripts: "1AyU5eIp7FpVF2MlG1K6-hmOAVbbxQ-no" },
-    { id: "phillips",   name: "Dr. Phillips",   group: "Prodigal Dentists", folder: "1l_CSQEkNi-pdw5-4YxYhhuCwqvhYeR3S", transcripts: "1mCukHDbo8IG40z76eufmAQoQEzKTIpH1" },
-    { id: "labonte",    name: "Dr. Labonte",    group: "Prodigal Dentists", folder: "1oMTHLF8dmqemPn-pknJ6deuaDuVOnrQs", transcripts: "1MerWzOeaWxsfFIkKVRpBSbth1Ht930qy" },
-    { id: "sophia",     name: "Dr. Sophia",     group: "Prodigal Dentists", folder: "1uJkR1JZpeGZNYP1FwD6YqBqYYs3u6hRW", transcripts: "1cYr298gvgDB3BMdNczUxxfcIMe_c8LFw" }
+    { id: "nick",      name: "Dr. Roy",       folder: "1RMiE0nv6F1q1yLfFj2JTyCVNepKYACkD", transcripts: "1tgcgG3GkJnEPCuzkLqnob8gM1vNJwkcr", notes: "1mmI4oBie5_l2LqANV0ExmRTRsoEzqO6F" },
+    { id: "stalker",   name: "Dr. Stalker",   folder: "1EFDz1TVxpaRSPdmGkGGpiJU4U7_AvosT", transcripts: "1Kj0fo2tfxHr9lT8RA7A5mRzEILqZmfe6", notes: "1DWr6bmDzvjBJM7jKPM2OHeoQ448c1gJj" },
+    { id: "greenbaum", name: "Dr. Greenbaum", folder: "1giCVEeT1jSjbLZzTLBFA1C_nnfamLDz6", transcripts: "15ofcdZWgkaPX_T946iuZ69mI1s4Pv6G-", notes: "1winPQafG9sWTxTqgYV-g_NFgF1Xu-7l1" },
+    { id: "birde",     name: "Dr. Birde",     folder: "1hCWJCIllwffZ6_ONzkKbo5FgUbpTePrr", transcripts: "1_vYWrJmk_yZNP6-PaqGm81Y44cZQa_N7", notes: "1tntP7-Uzgb0AySm1GsxOs7U0oPOTpfpr" },
+    { id: "leverett",  name: "Dr. Leverett",  folder: "1ozKyIO-EZaXJzlwZBM0Sks0ZkhPT_FgE", transcripts: "1YGWnrLLKvQYgZgtk_qMjcLUEW8kpJjKC", notes: "10UBC-jYLMvCOQ3MiepC3JKzYCet3N8pn" },
+    { id: "mender",    name: "Dr. Mender",    folder: "1VYNTUxTpV2HZPTrsyQ8upf51hRGzn0pI", transcripts: "1UZdWFVE34y_nFe8e6zROF6v2Eqnydclt", notes: "1SI7NCEYriNozIizfnn9L9LaomMOSi-69" },
+    { id: "neil",       name: "Dr. Neil",       folder: "1kYUDGRBH69uN5ftE9clovEawUsJal4TL", transcripts: "1nySEkmf0_WJ6MdIBzet13MfoRpSGbNjo", notes: "1RL86KsiPYvwx8Lbsbp4fsjqUCZanqF1_" },
+    { id: "birchfield", name: "Dr. Birchfield", folder: "1GYWJh7ajkqeMCbKBMeq-lbL77BrPwSTz", transcripts: "1N1khv6SYFluJR7mXpzoOp019qiUEXzR1", notes: "1zTRHtTQ9Oerw4XF8foL9LiO2ssflmT8z" },
+    { id: "chang",      name: "Dr. Chang",      folder: "1GOw57WjA-ZYhkyOgd30mibZ3EUr3iwXy", transcripts: "19FPWntqKOSBWzZCcaSJuEOwNyhQI484O", notes: "1NMUyeRAuO3v03CJDlKk1r2H_adSDuUGx" },
+    { id: "craig",      name: "Dr. Craig",      folder: "13k2IQFcRMfPj2_S8fyQgIrzAnt3Tg-VG", transcripts: "1el3Ie-Lybe5aVNraUlle204kzo5HSqqP", notes: "1NgeIZBPxMF6On-Ou5APFE_7T6PxxIafp" },
+    { id: "ding",       name: "Dr. Ding",       folder: "1Z2FqEi_voN-L-_KIp_8k2MoMduRtTR11", transcripts: "1rvTGiBw7EnJh-NteyMoze9pREfJimsxk", notes: "1Q7bgZZhwgh_9YB_0Aq2WFZSRmL_z28E5" },
+    { id: "bryant",     name: "Dr. Bryant",     folder: "1xspIF7AsmerZ9PGZXo0rftXjicz_gaRt", transcripts: "1tuLyVIpNa7WiWS5amrfuoDr_JFlvocos", notes: "1STQxL-e2EcoZt7DzKebrRbMiQoLFjc7i" },
+    { id: "regan",      name: "Dr. Regan",      group: "Prodigal Dentists", folder: "13rdzgzwVRp3lLQdzafmmcoElH8MGym5N", transcripts: "1AyU5eIp7FpVF2MlG1K6-hmOAVbbxQ-no", notes: "18FEV34oA9avDlxvt3TgygoDgwvz1D8mX" },
+    { id: "phillips",   name: "Dr. Phillips",   group: "Prodigal Dentists", folder: "1l_CSQEkNi-pdw5-4YxYhhuCwqvhYeR3S", transcripts: "1mCukHDbo8IG40z76eufmAQoQEzKTIpH1", notes: "1w1_9mvaZB8VssBhM6CDhzSpvGGmLVOsQ" },
+    { id: "labonte",    name: "Dr. Labonte",    group: "Prodigal Dentists", folder: "1oMTHLF8dmqemPn-pknJ6deuaDuVOnrQs", transcripts: "1MerWzOeaWxsfFIkKVRpBSbth1Ht930qy", notes: "1HfOdYfB473VxCZpJtzM_KmuqWODHK0mx" },
+    { id: "sophia",     name: "Dr. Sophia",     group: "Prodigal Dentists", folder: "1uJkR1JZpeGZNYP1FwD6YqBqYYs3u6hRW", transcripts: "1cYr298gvgDB3BMdNczUxxfcIMe_c8LFw", notes: "1A7AKfdSFuNBpr0jxuq9g6M15422JmNf7" }
   ];
 
   const PROMPTS = {
@@ -427,9 +445,14 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     });
     $("destSelect").appendChild(og);
   });
-  $("destSelect").value = "";
+  // Remember the last doctor chosen on this device.
+  const savedDoc = store.get("katahdin.doctor");
+  const savedDest = DESTINATIONS.find(d => d.id === savedDoc) || null;
+  $("destSelect").value = savedDest ? savedDest.id : "";
+  dest = savedDest;
   $("destSelect").onchange = () => {
     dest = DESTINATIONS.find(d => d.id === $("destSelect").value) || null;
+    if (dest) store.set("katahdin.doctor", dest.id);
     renderHeader();
   };
 
@@ -449,7 +472,26 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     closeEdit(); renderCue(); renderHeader();
   };
 
-  function renderHeader(){ if (afterInit) afterInit(); }
+  function renderHeader(){ renderFolders(); if (afterInit) afterInit(); }
+  // Links to the chosen doctor's Recordings, Transcripts and Chart Notes folders in Drive.
+  function renderFolders(){
+    const f = "https://drive.google.com/drive/folders/";
+    const links = [["lnkRec", dest && dest.folder], ["lnkTr", dest && dest.transcripts], ["lnkNotes", dest && dest.notes]];
+    links.forEach(([id, folder]) => {
+      const a = $(id);
+      if (folder) { a.href = f + folder; a.removeAttribute("aria-disabled"); }
+      else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
+    });
+    $("foldersWho").textContent = dest ? dest.name + "'s Drive Folders" : "Your Drive Folders";
+    $("foldersHint").textContent = dest ? "Open a folder to find recordings, transcripts and chart notes, filed by date." : "Choose a Destination above to open that doctor's folders.";
+  }
+  // After a recording saves: keep the doctor, clear the appointment type for the next patient.
+  function nextPatient(){
+    $("typeSelect").value = ""; type = null;
+    closeEdit(); renderCue();
+    const n = document.createElement("span"); n.textContent = " Choose the next patient's appointment type.";
+    $("status").appendChild(n);
+  }
 
   // ---- Date of service ----
   const ymd = d => { const p = n => String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
@@ -560,7 +602,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     if (rec && rec.state === "recording") return;
     $("recBtn").classList.toggle("blocked", m.length > 0);
     $("recBtn").disabled = false;
-    if (m.length) setStatus(`Select ${m.map(x => x[1]).join(" and ")} to start recording`, "warn");
+    if (m.length && !$("status").classList.contains("ok")) setStatus(`Select ${m.map(x => x[1]).join(" and ")} to start recording`, "warn");
     else if ($("status").classList.contains("warn") && /^Select /.test($("status").textContent)) setStatus("Click to start recording");
   }
   const blockedUpload = () => { const m = missingSelections(); if (!m.length) return false; setStatus(`Select ${m.map(x => x[1]).join(" and ")} first`, "warn"); showPopup(`Please choose ${m.map(x => x[1]).join(" and ")} above.`); return true; };
@@ -685,6 +727,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
       const p = await sendToDrive(lastBlob, lastName, "recording");
       setStatus(`Saved to ${dest.name}'s Drive: ${lastName}. It is renamed to the patient's name after transcription.`, "ok");
       $("after").classList.add("hidden");
+      nextPatient();
       if (p && typeof p.url === "string" && p.url.startsWith("https://")) {
         const a = document.createElement("a"); a.href = p.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Open";
         $("status").appendChild(a);

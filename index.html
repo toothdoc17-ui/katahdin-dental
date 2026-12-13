@@ -136,7 +136,7 @@ a.folder-box[aria-disabled]{opacity:.5;cursor:default}
 a{color:var(--accent)}
 .pair{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 @media (min-width:560px){.pair{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:960px){.pair{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:960px){.pair{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pair .card{background:var(--top-bg);border:1px solid var(--top-line)}
 .pair .card h2{justify-content:center;text-align:center;color:var(--top-ink);font-size:1.05rem}
 .pair .card .hint{text-align:center;color:var(--ink);opacity:.8}
@@ -144,6 +144,20 @@ a{color:var(--accent)}
 input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);color:var(--ink);cursor:pointer;color-scheme:light dark}
 .pair .card.need{box-shadow:0 0 0 3px var(--pink-ink)}
 .pair .card.blank{border-style:dashed;display:flex;align-items:center;justify-content:center;min-height:110px;color:var(--muted);font-size:.9rem}
+.cue li{cursor:pointer;border-radius:8px;padding:4px 6px;margin-left:-6px;transition:opacity .2s}
+.cue li:focus-visible{outline:2px solid var(--accent)}
+.cue li.done{opacity:.45;text-decoration:line-through}
+.cue li.done::marker{content:"\2713  ";color:var(--ok);font-weight:700}
+@media (max-width:600px){
+.pair{gap:8px}
+.pair .card{padding:10px 14px}
+.pair .card h2{font-size:.95rem;margin:0 0 6px}
+.pair .card .hint{display:none}
+.mic,#micMsg{display:none!important}
+#recBtn{width:136px;height:136px;border-color:var(--rec)}
+#recBtn .dot{width:78px;height:78px;background:var(--rec)}
+#recBtn.on .dot{width:44px;height:44px}
+}
 </style>
 </head>
 <body>
@@ -188,7 +202,6 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
       <input type="date" id="dosInput" aria-label="Date of service">
       <p class="hint" style="margin-bottom:0" id="dosHint">Defaults to today's recording date. Pick another date to do a note for an earlier visit.</p>
     </section>
-    <section class="card blank" id="slot4" aria-label="Option 4, coming soon">Coming soon</section>
   </div>
 
   <section class="card rec">
@@ -200,7 +213,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     <button id="recBtn" aria-label="Start recording"><span class="dot"></span></button>
     <div class="wavebox"><canvas id="wave" aria-label="Microphone activity"></canvas></div>
     <div id="timer">0:00</div>
-    <div id="status">Click to start recording</div>
+    <div id="status">Tap to record</div>
     <div class="row hidden" id="after">
       <button class="btn primary" id="retryBtn">Try Drive Again</button>
       <button class="btn" id="saveBtn">Save a Copy</button>
@@ -269,7 +282,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
   </section>
 
   <div id="cueCard">
-    <p class="hint cue-desc">Default prompts for this appointment type. Say them out loud while recording for a more accurate note.</p>
+    <p class="hint cue-desc">Default prompts for this appointment type. Say them out loud while recording, and tap each one as it's covered.</p>
     <div class="cues">
       <section class="card cuebox assist" id="cue-assistant">
         <h2><span class="cueTitle">Katahdin Dental Restorations Assistant Cue Card</span> <button class="btn editBtn">Edit</button></h2>
@@ -516,6 +529,8 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
   const box = role => $("cue-" + role);
   const part = (role, sel) => box(role).querySelector(sel);
   function cueLines(role){ return defaultLines(type, role); }
+  const START_MSG = matchMedia("(max-width:600px)").matches ? "Tap to record" : "Click to start recording";
+  if ($("status") && START_MSG !== "Tap to record") $("status").textContent = START_MSG;
   function renderCue(){
     ROLES.forEach(role => {
       part(role, ".editBtn").classList.toggle("hidden", !type);
@@ -528,7 +543,14 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
       }
       part(role, ".cueTitle").textContent = cardTitle(type, role);
       const ol = document.createElement("ol");
-      cueLines(role).forEach(t => { const li = document.createElement("li"); li.textContent = t; ol.appendChild(li); });
+      cueLines(role).forEach(t => {
+        const li = document.createElement("li"); li.textContent = t;
+        li.tabIndex = 0; li.setAttribute("role","checkbox"); li.setAttribute("aria-checked","false");
+        const flip = () => { const d = li.classList.toggle("done"); li.setAttribute("aria-checked", String(d)); };
+        li.addEventListener("click", flip);
+        li.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+        ol.appendChild(li);
+      });
       part(role, ".cue").replaceChildren(ol);
     });
   }
@@ -614,7 +636,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     $("recBtn").classList.toggle("blocked", m.length > 0);
     $("recBtn").disabled = false;
     if (m.length && !$("status").classList.contains("ok")) setStatus(`Select ${m.map(x => x[1]).join(" and ")} to start recording`, "warn");
-    else if ($("status").classList.contains("warn") && /^Select /.test($("status").textContent)) setStatus("Click to start recording");
+    else if ($("status").classList.contains("warn") && /^Select /.test($("status").textContent)) setStatus(START_MSG);
   }
   const blockedUpload = () => { const m = missingSelections(); if (!m.length) return false; setStatus(`Select ${m.map(x => x[1]).join(" and ")} first`, "warn"); showPopup(`Please choose ${m.map(x => x[1]).join(" and ")} above.`); return true; };
   afterInit = updateReady;

@@ -91,6 +91,7 @@ a{color:var(--accent)}
 .pair .card .hint{text-align:center;color:var(--ink);opacity:.8}
 .pair select,.pair input[type=date]{background:var(--surface);border-color:var(--top-line)}
 input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);color:var(--ink);cursor:pointer;color-scheme:light dark}
+.pair .card.need{box-shadow:0 0 0 3px var(--pink-ink)}
 .pair .card.blank{border-style:dashed;display:flex;align-items:center;justify-content:center;min-height:110px;color:var(--muted);font-size:.9rem}
 </style>
 </head>
@@ -104,13 +105,13 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     <section class="card" id="destCard">
       <h2>Destination</h2>
       <select id="destSelect" aria-label="Destination"></select>
-      <p class="hint" style="margin-bottom:0">Audio and transcript go to each doctor's shared Google Drive folder.</p>
+      <p class="hint" style="margin-bottom:0">Required. Audio and transcript go to each doctor's shared Google Drive folder.</p>
     </section>
 
     <section class="card" id="typeCard">
       <h2>Appointment Type</h2>
       <select id="typeSelect" aria-label="Appointment type"></select>
-      <p class="hint" style="margin-bottom:0">Need another type? Email Dr. Roy with your suggestion.</p>
+      <p class="hint" style="margin-bottom:0">Required. Need another type? Email Dr. Roy with your suggestion.</p>
     </section>
 
     <section class="card" id="dosCard">
@@ -266,18 +267,20 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     del(k){ try { localStorage.removeItem(k); } catch {} }
   };
 
-  let dest = DESTINATIONS.find(d => d.id === store.get("acadia-dest")) || DESTINATIONS[0];
-  let type = TYPES.find(t => t.id === store.get("acadia-type")) || TYPES[0];
+  let dest = null, type = null, afterInit = null;
+  const addPlaceholder = (sel, text) => { const o = document.createElement("option"); o.value = ""; o.textContent = text; o.disabled = true; o.selected = true; sel.appendChild(o); };
+  addPlaceholder($("destSelect"), "Select a doctor…");
+  addPlaceholder($("typeSelect"), "Select an appointment type…");
 
   DESTINATIONS.forEach(d => {
     const o = document.createElement("option");
-    o.value = d.id; o.textContent = d.id === "nick" ? d.name + " (Default)" : d.name;
+    o.value = d.id; o.textContent = d.name;
     $("destSelect").appendChild(o);
   });
-  $("destSelect").value = dest.id;
+  $("destSelect").value = "";
   $("destSelect").onchange = () => {
-    dest = DESTINATIONS.find(d => d.id === $("destSelect").value) || DESTINATIONS[0];
-    store.set("acadia-dest", dest.id); renderHeader();
+    dest = DESTINATIONS.find(d => d.id === $("destSelect").value) || null;
+    renderHeader();
   };
 
   GROUPS.forEach(g => {
@@ -290,21 +293,20 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     });
     $("typeSelect").appendChild(og);
   });
-  $("typeSelect").value = type.id;
+  $("typeSelect").value = "";
   $("typeSelect").onchange = () => {
-    type = TYPES.find(t => t.id === $("typeSelect").value) || TYPES[0];
-    store.set("acadia-type", type.id); closeEdit(); renderCue(); renderHeader();
+    type = TYPES.find(t => t.id === $("typeSelect").value) || null;
+    closeEdit(); renderCue(); renderHeader();
   };
 
-  function renderHeader(){
-  }
+  function renderHeader(){ if (afterInit) afterInit(); }
 
   // ---- Date of service ----
   const ymd = d => { const p = n => String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
   let dosPicked = false;
   $("dosInput").value = ymd(new Date());
   $("dosInput").max = ymd(new Date());
-  $("dosInput").onchange = () => { dosPicked = !!$("dosInput").value && $("dosInput").value !== ymd(new Date()); if (!$("dosInput").value) $("dosInput").value = ymd(new Date()); };
+  $("dosInput").onchange = () => { dosPicked = !!$("dosInput").value && $("dosInput").value !== ymd(new Date()); if (!$("dosInput").value) $("dosInput").value = ymd(new Date()); renderHeader(); };
   const dateOfService = () => dosPicked ? $("dosInput").value : ymd(new Date());
 
   const cueKey = (role, t) => `acadia-cue-${role}-${t.id}`;
@@ -316,6 +318,14 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
   }
   function renderCue(){
     ROLES.forEach(role => {
+      part(role, ".editBtn").classList.toggle("hidden", !type);
+      if (!type) {
+        part(role, ".cueTitle").textContent = `Katahdin Dental ${ROLE_NAME[role]} Cue Card`;
+        const p = document.createElement("p"); p.className = "hint"; p.style.fontSize = ".95rem";
+        p.textContent = "Select an appointment type above to see these prompts.";
+        part(role, ".cue").replaceChildren(p);
+        return;
+      }
       part(role, ".cueTitle").textContent = cardTitle(type, role);
       const ol = document.createElement("ol");
       cueLines(role).forEach(t => { const li = document.createElement("li"); li.textContent = t; ol.appendChild(li); });
@@ -326,7 +336,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     (role ? [role] : ROLES).forEach(r => {
       part(r, ".cue").classList.remove("hidden");
       part(r, ".cueEditWrap").classList.add("hidden");
-      part(r, ".editBtn").classList.remove("hidden");
+      part(r, ".editBtn").classList.toggle("hidden", !type);
     });
   }
   ROLES.forEach(role => {
@@ -395,6 +405,24 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
 
   let rec = null, chunks = [], t0 = 0, tick = null, lastBlob = null, lastName = "", lastFolder = "";
   const setStatus = (msg, cls="") => { const s = $("status"); s.textContent = msg; s.className = cls; };
+  const missingSelections = () => {
+    const m = [];
+    if (!dest) m.push(["destCard", "Destination"]);
+    if (!type) m.push(["typeCard", "Appointment Type"]);
+    if (!$("dosInput").value) m.push(["dosCard", "Date of Service"]);
+    return m;
+  };
+  function updateReady(){
+    const m = missingSelections();
+    ["destCard","typeCard","dosCard"].forEach(id => $(id).classList.toggle("need", m.some(x => x[0] === id)));
+    if (rec && rec.state === "recording") return;
+    $("recBtn").disabled = m.length > 0;
+    if (m.length) setStatus(`Select ${m.map(x => x[1]).join(" and ")} to start recording`, "warn");
+    else if ($("status").classList.contains("warn") && /^Select /.test($("status").textContent)) setStatus("Click to start recording");
+  }
+  const blockedUpload = () => { const m = missingSelections(); if (!m.length) return false; setStatus(`Select ${m.map(x => x[1]).join(" and ")} first`, "warn"); return true; };
+  afterInit = updateReady;
+  updateReady();
   const fmt = ms => { const s = Math.floor(ms/1000); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
 
   function pickType(){
@@ -518,7 +546,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
       setStatus(why + " Your recording is still here. Try again or save a copy.", "warn");
       $("after").classList.remove("hidden");
     } finally {
-      $("recBtn").disabled = false;
+      updateReady();
     }
   }
   $("retryBtn").onclick = upload;
@@ -528,6 +556,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
   };
   $("transcriptPick").onchange = async e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
+    if (blockedUpload()) { e.target.value = ""; return; }
     e.target.value = "";
     const ext = (f.name.includes(".") ? f.name.split(".").pop() : "txt").toLowerCase();
     const name = `Uploaded Transcript ${stamp()} - ${fileLabel(type)} - DOS ${dateOfService()}.${ext}`;
@@ -547,6 +576,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
   };
   $("filePick").onchange = e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
+    if (blockedUpload()) { e.target.value = ""; return; }
     lastBlob = f;
     const ext = (f.name.split(".").pop() || extFor(f.type || "")).toLowerCase();
     lastName = makeName(f.type || "audio/mp4").replace(/\.[^.]+$/, "." + ext);

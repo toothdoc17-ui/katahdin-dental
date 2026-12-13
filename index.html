@@ -473,7 +473,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 
   <section class="folders info" id="folders" aria-labelledby="foldersWho">
     <h2><span id="foldersWho">Your Drive Folders</span><span class="info-tag">For reference only</span></h2>
-    <p class="info-note"><b>Nothing to do here.</b> Recordings, transcripts and chart notes are filed into these folders automatically. These links are just for looking something up. You never need to open, sort or update them.</p>
+    <p class="info-note"><b>Nothing to do here.</b> Everything files itself automatically.<br><b>Looking for a past patient?</b> Open a folder below, then type the patient's last name in the Google Drive search bar.</p>
     <p class="hint" id="foldersHint">Choose a Destination above to open that doctor's folders.</p>
     <div class="folder-boxes">
       <a class="folder-box" id="lnkRec" target="_blank" rel="noopener"><span class="fb-title">Recordings</span><span class="fb-sub">Audio files, by date</span></a>
@@ -906,7 +906,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
     });
     $("foldersWho").textContent = dest ? dest.name + "'s Drive Folders" : "Your Drive Folders";
-    $("foldersHint").textContent = dest ? "Optional: open a folder if you want to look up a past recording, transcript or chart note." : "Choose a Destination above to open that doctor's folders.";
+    $("foldersHint").textContent = dest ? "" : "Choose a Destination above to open that doctor's folders."; $("foldersHint").hidden = !!dest;
   }
   // After a recording saves: keep the doctor, clear the appointment type for the next patient.
   function nextPatient(){

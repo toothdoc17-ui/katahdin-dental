@@ -86,6 +86,7 @@ a.btn.up-link[aria-disabled]{opacity:.55;cursor:not-allowed}
 #pauseBtn{min-width:150px;font-weight:600}
 #pauseBtn.resume{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 #timer.paused{color:var(--warn);animation:tpulse 1.2s ease-in-out infinite}
+#recBtn.on.paused .dot{border-radius:0;clip-path:polygon(22% 8%,92% 50%,22% 92%)}
 @keyframes tpulse{0%,100%{opacity:1}50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){#timer.paused{animation:none}}
 .saved-banner{align-self:stretch;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--top-bg);border:2px solid var(--ok);color:var(--top-ink)}
@@ -95,7 +96,7 @@ a.btn.up-link[aria-disabled]{opacity:.55;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 button.btn,label.btn{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-select{font:inherit;width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+select{font:inherit;width:100%;padding:11px 42px 11px 14px;border-radius:10px;border:1px solid var(--line);background-color:var(--bg);color:var(--ink);cursor:pointer;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat}
 h2{font-size:1rem;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
 .cue ol{margin:0;padding-left:1.3em}
 .cue li{margin:6px 0;font-size:1.05rem}
@@ -157,8 +158,8 @@ a{color:var(--accent)}
 .pair .card{background:var(--top-bg);border:1px solid var(--top-line)}
 .pair .card h2{justify-content:center;text-align:center;color:var(--top-ink);font-size:1.05rem}
 .pair .card .hint{text-align:center;color:var(--ink);opacity:.8}
-.pair select,.pair input[type=date]{background:var(--surface);border-color:var(--top-line)}
-input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);color:var(--ink);cursor:pointer;color-scheme:light dark}
+.pair select,.pair input[type=date]{background-color:var(--surface);border-color:var(--top-line)}
+input[type=date]{font:inherit;width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--line);color:var(--ink);cursor:pointer;color-scheme:light dark}
 .pair .card.need{box-shadow:0 0 0 3px var(--pink-ink)}
 .pair .card.blank{border-style:dashed;display:flex;align-items:center;justify-content:center;min-height:110px;color:var(--muted);font-size:.9rem}
 .cue li{cursor:pointer;border-radius:8px;padding:4px 6px;margin-left:-6px;transition:opacity .2s}
@@ -336,7 +337,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   <div class="livebar" id="liveBar">
     <label data-tip="Listens while you record and checks off cue card items as they're said, so you can see what's still missing."><input type="checkbox" id="liveOn" checked> Live compliance check</label>
     <label data-tip="Control the recording by voice. Say: Katahdin pause, Katahdin resume, or Katahdin stop and save."><input type="checkbox" id="cmdOn" checked> Hands-free voice commands</label>
-    <label data-tip="When you tap Stop, reads out loud any required cue card items that weren't covered yet."><input type="checkbox" id="speakOn" checked> Speak missing items</label>
+    <label hidden data-tip="When you tap Stop, reads out loud any required cue card items that weren't covered yet."><input type="checkbox" id="speakOn"> Speak missing items</label>
   </div>
 
   <div class="group-label" role="presentation"><span>2</span>Record</div>
@@ -397,7 +398,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
             <li>Choose the Destination, Appointment Type and Date of Service.</li>
             <li>Tap the red button. The first time, tap <b>Allow</b> for the microphone.</li>
             <li>Wait one second, say "patient name" and the first initial and last name only (HIPAA), then go through the cue cards.</li>
-            <li>Need a break? Tap Pause, then Resume, or say “Katahdin pause” and “Katahdin resume.” Tap the record button or say “Katahdin stop and save” to finish. Keep the page open until the green Saved box appears.</li>
+            <li>Need a break? Tap Pause, then Resume (or the record button), or say “Katahdin pause” and “Katahdin resume.” Tap the record button while recording, or say “Katahdin stop and save,” to finish. Keep the page open until the green Saved box appears.</li>
           </ol>
         </details>
         <details class="way">
@@ -930,8 +931,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   function nextPatient(){
     $("typeSelect").value = ""; type = null;
     closeEdit(); renderCue(); if (window.__buildLive) window.__buildLive();
-    const n = document.createElement("span"); n.textContent = " Choose the next patient's appointment type.";
-    $("status").appendChild(n);
+    setStatus("Choose the next patient's appointment type.", "ok");
   }
 
   // ---- Date of service ----
@@ -1151,7 +1151,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   }
   function stop(){
     $("stopWarn").classList.add("hidden");
-    $("pauseBtn").classList.add("hidden"); $("timer").classList.remove("paused"); manualPause = false; stopCommands();
+    $("pauseBtn").classList.add("hidden"); $("timer").classList.remove("paused"); $("recBtn").classList.remove("paused"); manualPause = false; stopCommands();
     liveEnd();
     if (rec && rec.state !== "inactive") rec.stop();
     clearInterval(tick);
@@ -1201,13 +1201,13 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   function runCommand(word){
     if (!rec || rec.state === "inactive") return;
     if ((word === "pause" || word === "paws") && rec.state === "recording") $("pauseBtn").click();
-    else if ((word === "resume" || word === "continue") && rec.state === "paused") { if (!$("stopWarn").classList.contains("hidden")) $("resumeBtn").click(); else $("pauseBtn").click(); }
-    else if (word === "stop and save" || word === "stop" || word === "save") $("recBtn").click();
+    else if ((word === "resume" || word === "continue") && rec.state === "paused") resumeRec();
+    else if (word === "stop and save" || word === "stop" || word === "save") { if (rec.state === "paused") { if (!$("stopWarn").classList.contains("hidden")) return; resumeRec(); } requestStop(); }
   }
 
   $("recBtn").onclick = () => {
     if (rec && rec.state === "recording") return requestStop();
-    if (rec && rec.state === "paused") { if (manualPause) { manualPause = false; livePaused = false; try { rec.resume(); } catch (e) {} return requestStop(); } return; }
+    if (rec && rec.state === "paused") { startCommands(); return resumeRec(); }
     const m = missingSelections();
     if (m.length) { updateReady(); showPopup(`Please choose ${m.map(x => x[1]).join(" and ")} above.`); return; }
     startCommands();
@@ -1378,20 +1378,26 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   function requestStop(){
     if ($("liveOn").checked && type && missingReq().length && rec && rec.state === "recording") {
       try { rec.pause(); } catch (e) { return stop(); }
-      livePaused = true; pausedAt = Date.now(); $("timer").classList.add("paused");
+      livePaused = true; pausedAt = Date.now(); showPaused();
       $("stopWarn").classList.remove("hidden"); refreshStopWarn(); renderLive();
-      setStatus("Paused", "warn");
-      speakMissing(missingReq());
+      setStatus("Paused. Tap Resume to continue.", "warn");
       return;
     }
     stop();
   }
-  $("resumeBtn").onclick = () => {
+  // One resume path for every paused state (manual pause or the not-covered check at Stop).
+  function showPaused(){
+    $("pauseBtn").textContent = "Resume"; $("pauseBtn").classList.add("resume"); $("pauseBtn").setAttribute("aria-label", "Resume recording");
+    $("timer").classList.add("paused"); $("recBtn").classList.add("paused"); $("recBtn").setAttribute("aria-label", "Resume recording");
+  }
+  function resumeRec(){
     $("stopWarn").classList.add("hidden");
-    if (rec && rec.state === "paused") { rec.resume(); t0 += Date.now() - pausedAt; }
+    if (rec && rec.state === "paused") { try { rec.resume(); } catch (e) { return; } t0 += Date.now() - pausedAt; }
     livePaused = false; manualPause = false; renderLive(); setStatus("Recording… tap to stop");
-    $("timer").classList.remove("paused"); $("pauseBtn").textContent = "Pause"; $("pauseBtn").classList.remove("resume");
-  };
+    $("timer").classList.remove("paused"); $("recBtn").classList.remove("paused"); $("recBtn").setAttribute("aria-label", "Stop recording");
+    $("pauseBtn").textContent = "Pause"; $("pauseBtn").classList.remove("resume"); $("pauseBtn").setAttribute("aria-label", "Pause recording");
+  }
+  $("resumeBtn").onclick = e => { if (e && e.isTrusted) startCommands(); resumeRec(); };
   $("saveAnywayBtn").onclick = () => { $("stopWarn").classList.add("hidden"); stop(); };
   let pausedAt = 0;
   // ---- Pause / resume ----
@@ -1402,15 +1408,10 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     if (rec.state === "recording") {
       try { rec.pause(); } catch (e) { return; }
       manualPause = true; livePaused = true; pausedAt = Date.now(); renderLive();
-      $("pauseBtn").textContent = "Resume"; $("pauseBtn").classList.add("resume"); $("pauseBtn").setAttribute("aria-label", "Resume recording");
-      $("timer").classList.add("paused");
-      setStatus("Paused. Tap Resume to continue, or the record button to stop and save.", "warn");
-    } else if (rec.state === "paused" && manualPause) {
-      rec.resume(); t0 += Date.now() - pausedAt;
-      manualPause = false; livePaused = false; renderLive();
-      $("pauseBtn").textContent = "Pause"; $("pauseBtn").classList.remove("resume"); $("pauseBtn").setAttribute("aria-label", "Pause recording");
-      $("timer").classList.remove("paused");
-      setStatus("Recording… tap to stop");
+      showPaused();
+      setStatus("Paused. Tap Resume or the record button to continue.", "warn");
+    } else if (rec.state === "paused") {
+      resumeRec();
     }
   };
   window.__buildLive = buildLive;
@@ -1553,12 +1554,13 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 
 
   // ---- Spoken prompts for missing items at Stop ----
+  const SPEAK_ON = false; // Spoken prompts are off for now (Nick, Dec 13 2026).
   let tts = null;
-  claude.use("tts").then(t => { tts = t; if (!t) $("speakOn").closest("label").hidden = true; });
+  claude.use("tts").then(t => { tts = t; });
   try { if (localStorage.getItem("katahdin.speakOn") === "0") $("speakOn").checked = false; } catch (e) {}
   $("speakOn").onchange = () => { try { localStorage.setItem("katahdin.speakOn", $("speakOn").checked ? "1" : "0"); } catch (e) {} };
   function speakMissing(items){
-    if (!tts || !$("speakOn").checked || !items || !items.length) return;
+    if (!SPEAK_ON || !tts || !$("speakOn").checked || !items || !items.length) return;
     const names = items.map(x => x.label.replace(/\s*\(.*?\)\s*/g, " ").trim());
     const list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
     tts.speak(`Recording paused. Still needed: ${list}. Say Katahdin resume to cover them, or tap Save anyway.`).catch(() => {});
@@ -1917,11 +1919,10 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
         disableConversionToGoogleType: true
       });
       const p = res && res.payload;
-      setStatus(`Saved to ${dest.name}'s Drive: ${lastName}. It is renamed to the patient's name after transcription.`, "ok");
       $("after").classList.add("hidden");
       const savedAt = new Date().toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
       $("savedTitle").textContent = `Saved to ${dest.name}'s Drive at ${savedAt}`;
-      $("savedDetail").textContent = `${lastName}, ${$("timer").textContent} long. The transcript and chart note follow in a few minutes.`;
+      $("savedDetail").textContent = `${lastName}, ${$("timer").textContent} long. Renamed to the patient after transcription. Transcript and chart note follow in a few minutes.`;
       $("savedBanner").classList.remove("hidden");
       const audioId = (p && typeof p.id === "string" && p.id) || (p && typeof p.viewUrl === "string" && (p.viewUrl.match(/\/d\/([\w-]+)/) || [])[1]) || "";
       const tParts = ($("timer").textContent || "").split(":").map(Number);
@@ -1930,7 +1931,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       nextPatient();
       if (p && typeof p.viewUrl === "string" && p.viewUrl.startsWith("https://")) {
         const a = document.createElement("a"); a.href = p.viewUrl; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Open";
-        $("status").appendChild(a);
+        $("savedDetail").appendChild(a);
       }
     } catch(e){
       const code = e && e.code;

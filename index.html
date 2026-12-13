@@ -173,6 +173,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
 .livebar input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .seg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .seg-l{color:var(--muted)}
+.seg.stoprule{justify-content:flex-start;margin:0 0 12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
 .seg button{font:inherit;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:36px}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .live h2{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -328,11 +329,6 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     <label><input type="checkbox" id="liveOn" checked> Live compliance check</label>
     <label title="While recording, say: Katahdin pause, Katahdin resume, or Katahdin stop and save"><input type="checkbox" id="cmdOn" checked> Hands-free voice commands</label>
     <label title="At Stop, read out loud any required items not covered yet"><input type="checkbox" id="speakOn" checked> Speak missing items</label>
-    <div class="seg" role="group" aria-label="At Stop, if required items are missing">
-      <span class="seg-l">If items are missing at Stop:</span>
-      <button type="button" id="modeWarn" aria-pressed="true">Warn</button>
-      <button type="button" id="modeBlock" aria-pressed="false">Block</button>
-    </div>
   </div>
 
   <section class="card rec">
@@ -458,7 +454,12 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 
   <section class="card live" id="liveCard">
     <h2>Compliance Checklist <span class="pill" id="liveState">Off</span></h2>
-    <p class="hint" style="margin-top:0">Items check off as they're said during recording. Tap an item to mark it done or N/A. Red items are required. A documentation guide, not legal advice.</p>
+    <p class="hint" style="margin-top:0">Items check off as they're said. Tap an item to mark it done or N/A. Red items are required. A documentation guide, not legal advice.</p>
+    <div class="seg stoprule" role="group" aria-label="If required cue card items aren't covered when you tap Stop">
+      <span class="seg-l">If required cue card items aren't covered when you tap Stop:</span>
+      <button type="button" id="modeWarn" aria-pressed="true">Warn, allow saving</button>
+      <button type="button" id="modeBlock" aria-pressed="false">Block until covered</button>
+    </div>
     <div class="heard" id="liveHeard" aria-live="polite"></div>
     <div id="liveList"></div>
   </section>

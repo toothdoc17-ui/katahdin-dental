@@ -53,6 +53,7 @@ main{max-width:1080px;margin:0 auto;padding:20px max(5vw,16px) 48px}
 .alt{align-self:stretch;border-top:1px solid var(--line);padding-top:12px;margin-top:4px;text-align:center}
 .alt-title{font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:8px}
 #recBtn:disabled{opacity:.5}
+#recBtn.blocked{opacity:.55}
 #timer{font-variant-numeric:tabular-nums;font-size:1.6rem;font-weight:600}
 .wavebox{align-self:stretch;height:56px;position:relative;border-radius:10px;background:var(--bg)}
 #wave{position:absolute;inset:0;width:100%;height:100%}
@@ -67,6 +68,9 @@ h2{font-size:1rem;margin:0 0 10px;display:flex;justify-content:space-between;ali
 .cue li{margin:6px 0;font-size:1.05rem}
 .cue li::marker{font-weight:700;color:var(--accent)}
 .cueEdit{width:100%;min-height:220px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.popup{position:fixed;inset:0;background:rgba(6,20,14,.55);display:grid;place-items:center;padding:16px;z-index:50}
+.popup-box{background:var(--surface);color:var(--ink);border:2px solid var(--pink-ink);border-radius:16px;padding:22px 22px 18px;max-width:380px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.popup-box p{font-size:1.1rem;font-weight:600;margin:0 0 16px}
 .cue-desc{margin:0 0 12px;font-size:.95rem;line-height:1.4}
 .cues{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:stretch}
 @media (min-width:720px){.cues{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -180,6 +184,13 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     </div>
   </div>
 
+  <div id="popup" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="popupMsg">
+    <div class="popup-box">
+      <p id="popupMsg"></p>
+      <button class="btn primary" id="popupOk" type="button">OK</button>
+    </div>
+  </div>
+
   <p class="hint">Bookmark on each operatory computer. Transcripts appear a few minutes after saving.</p>
 </main>
 
@@ -255,8 +266,8 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
   const fileLabel = t => (t.group === "Endo" && t.id === "full-treatment") ? "Endo Full Treatment" : t.name;
   const cardTitle = (t, role) => `Katahdin Dental ${fileLabel(t)} ${ROLE_NAME[role]} Cue Card`;
   const defaultLines = (t, role) => role === "assistant" ? [
-    "Say \"patient name\", then the patient's name",
-    `Say "appointment type, ${fileLabel(t)}"`,
+    "Say patient name",
+    ...(t.id === "restorations" ? ["Please specify restoration type (for example, composite restoration, two surface)"] : []),
     ...t.prompts.assistant
   ] : [...t.prompts.doctor];
 
@@ -268,6 +279,14 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
   };
 
   let dest = null, type = null, afterInit = null;
+  function showPopup(msg){
+    $("popupMsg").textContent = msg;
+    $("popup").classList.remove("hidden");
+    $("popupOk").focus();
+  }
+  $("popupOk").onclick = () => $("popup").classList.add("hidden");
+  $("popup").onclick = e => { if (e.target.id === "popup") $("popup").classList.add("hidden"); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") $("popup").classList.add("hidden"); });
   const addPlaceholder = (sel, text) => { const o = document.createElement("option"); o.value = ""; o.textContent = text; o.disabled = true; o.selected = true; sel.appendChild(o); };
   addPlaceholder($("destSelect"), "Select a doctor…");
   addPlaceholder($("typeSelect"), "Select an appointment type…");
@@ -312,10 +331,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
   const cueKey = (role, t) => `acadia-cue-${role}-${t.id}`;
   const box = role => $("cue-" + role);
   const part = (role, sel) => box(role).querySelector(sel);
-  function cueLines(role){
-    const s = store.get(cueKey(role, type));
-    return s ? s.split("\n").map(x=>x.trim()).filter(Boolean) : defaultLines(type, role);
-  }
+  function cueLines(role){ return defaultLines(type, role); }
   function renderCue(){
     ROLES.forEach(role => {
       part(role, ".editBtn").classList.toggle("hidden", !type);
@@ -340,12 +356,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     });
   }
   ROLES.forEach(role => {
-    part(role, ".editBtn").onclick = () => {
-      part(role, ".cueEdit").value = cueLines(role).join("\n");
-      part(role, ".cue").classList.add("hidden");
-      part(role, ".cueEditWrap").classList.remove("hidden");
-      part(role, ".editBtn").classList.add("hidden");
-    };
+    part(role, ".editBtn").onclick = () => showPopup("Please contact Dr. Roy for suggestions.");
     part(role, ".cueSave").onclick = () => { store.set(cueKey(role, type), part(role, ".cueEdit").value); renderCue(); closeEdit(role); };
     part(role, ".cueCancel").onclick = () => closeEdit(role);
     part(role, ".cueReset").onclick = () => { store.del(cueKey(role, type)); renderCue(); closeEdit(role); };
@@ -416,11 +427,12 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     const m = missingSelections();
     ["destCard","typeCard","dosCard"].forEach(id => $(id).classList.toggle("need", m.some(x => x[0] === id)));
     if (rec && rec.state === "recording") return;
-    $("recBtn").disabled = m.length > 0;
+    $("recBtn").classList.toggle("blocked", m.length > 0);
+    $("recBtn").disabled = false;
     if (m.length) setStatus(`Select ${m.map(x => x[1]).join(" and ")} to start recording`, "warn");
     else if ($("status").classList.contains("warn") && /^Select /.test($("status").textContent)) setStatus("Click to start recording");
   }
-  const blockedUpload = () => { const m = missingSelections(); if (!m.length) return false; setStatus(`Select ${m.map(x => x[1]).join(" and ")} first`, "warn"); return true; };
+  const blockedUpload = () => { const m = missingSelections(); if (!m.length) return false; setStatus(`Select ${m.map(x => x[1]).join(" and ")} first`, "warn"); showPopup(`Please choose ${m.map(x => x[1]).join(" and ")} above.`); return true; };
   afterInit = updateReady;
   updateReady();
   const fmt = ms => { const s = Math.floor(ms/1000); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
@@ -435,7 +447,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     const d = new Date(), p = n => String(n).padStart(2,"0");
     return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`;
   }
-  function makeName(mt){ return `Operatory Recording ${stamp()} - ${fileLabel(type)} - DOS ${dateOfService()}.${extFor(mt)}`; }
+  function makeName(mt){ return `${dest.name} - ${fileLabel(type)} - DOS ${dateOfService()} - ${stamp().slice(11)}.${extFor(mt)}`; }
 
   // ---- Live sound wave ----
   let actx = null, analyser = null, waveRaf = 0;
@@ -518,7 +530,12 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     $("recBtn").classList.remove("on"); $("recBtn").setAttribute("aria-label","Start recording");
     $("destSelect").disabled = false; $("typeSelect").disabled = false; $("dosInput").disabled = false; $("micSelect").disabled = false;
   }
-  $("recBtn").onclick = () => (rec && rec.state === "recording") ? stop() : start();
+  $("recBtn").onclick = () => {
+    if (rec && rec.state === "recording") return stop();
+    const m = missingSelections();
+    if (m.length) { updateReady(); showPopup(`Please choose ${m.map(x => x[1]).join(" and ")} above.`); return; }
+    start();
+  };
 
   function toBase64(blob){
     return new Promise((res, rej) => {
@@ -535,7 +552,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     setStatus("Saving to Drive…");
     try {
       const p = await sendToDrive(lastBlob, lastName, "recording");
-      setStatus(`Saved to Drive: ${lastName}`, "ok");
+      setStatus(`Saved to ${dest.name}'s Drive: ${lastName}. It is renamed to the patient's name after transcription.`, "ok");
       $("after").classList.add("hidden");
       if (p && typeof p.url === "string" && p.url.startsWith("https://")) {
         const a = document.createElement("a"); a.href = p.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Open";
@@ -559,7 +576,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     if (blockedUpload()) { e.target.value = ""; return; }
     e.target.value = "";
     const ext = (f.name.includes(".") ? f.name.split(".").pop() : "txt").toLowerCase();
-    const name = `Uploaded Transcript ${stamp()} - ${fileLabel(type)} - DOS ${dateOfService()}.${ext}`;
+    const name = `${dest.name} - ${fileLabel(type)} - DOS ${dateOfService()} - Uploaded Transcript ${stamp().slice(11)}.${ext}`;
     const mime = f.type || (ext === "pdf" ? "application/pdf" : ext === "docx" ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "text/plain");
     setStatus("Saving transcript to Drive…");
     try {

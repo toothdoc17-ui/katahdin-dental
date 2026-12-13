@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Katahdin Dental">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmZjNDg0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjI4YzI4Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSJ1cmwoI2cpIi8+PC9zdmc+">
@@ -12,7 +13,6 @@
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22Katahdin%20Dental%20Transcription%22%2C%20%22short_name%22%3A%20%22Katahdin%22%2C%20%22start_url%22%3A%20%22https%3A//toothdoc17-ui.github.io/katahdin-dental/%22%2C%20%22scope%22%3A%20%22https%3A//toothdoc17-ui.github.io/katahdin-dental/%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%23eef6f1%22%2C%20%22theme_color%22%3A%20%22%232fc484%22%7D">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Katahdin Dental Transcription</title>
-<meta name="robots" content="noindex,nofollow">
 <meta name="claude:search" content="A one-tap audio recorder for dental operatories. Pick a destination doctor, an appointment type and the date of service, record the visit, and it saves to Google Drive for automatic transcription. Shows two matching cue cards below the record button: an orange assistant card and a green doctor card of prompts to say aloud.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
@@ -77,6 +77,15 @@ main{max-width:1080px;margin:0 auto;padding:20px max(5vw,16px) 48px}
 #wave{position:absolute;inset:0;width:100%;height:100%}
 #status{min-height:1.4em;text-align:center;color:var(--muted)}
 #status.ok{color:var(--ok)}#status.warn{color:var(--warn)}
+#pauseBtn{min-width:150px;font-weight:600}
+#pauseBtn.resume{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#timer.paused{color:var(--warn);animation:tpulse 1.2s ease-in-out infinite}
+@keyframes tpulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){#timer.paused{animation:none}}
+.saved-banner{align-self:stretch;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--top-bg);border:2px solid var(--ok);color:var(--top-ink)}
+.saved-banner .tick{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ok);color:var(--accent-ink);display:grid;place-items:center;font-size:1.2rem;font-weight:700}
+.saved-banner b{display:block}
+.saved-banner span{font-size:.88rem;opacity:.85;overflow-wrap:anywhere}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 button.btn,label.btn{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -202,6 +211,70 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
 .pill.ok{background:linear-gradient(120deg,var(--g1d),var(--g2d));color:#fff}
 .live{border-top:4px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(90deg,var(--g1),var(--g2)) border-box}
 .litem.done .box{background:linear-gradient(135deg,var(--g1),var(--g2));border-color:transparent;color:#fff}
+.folders.info{background:var(--info-bg);border:1px dashed var(--info-line);border-radius:16px;padding:16px}
+.folders.info h2{color:var(--info-ink);gap:8px;flex-wrap:wrap}
+.folders.info .info-tag{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--info-ink);color:var(--info-bg)}
+.folders.info .info-note{margin:4px auto 12px;max-width:60ch;font-size:.88rem;color:var(--info-ink)}
+.folders.info .folder-box{background:var(--surface);border:1px solid var(--info-line);border-top:4px solid var(--info-ink);border-image:none}
+.folders.info .folder-box .fb-title{color:var(--info-ink)}
+.folders.info a.folder-box[href]:hover,.folders.info a.folder-box[href]:focus-visible{border-color:var(--info-ink)}
+:root{--info-bg:#eef2f8;--info-line:#b9c6da;--info-ink:#3d5478}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--info-bg:#161d2a;--info-line:#334360;--info-ink:#a9bddc}}
+:root[data-theme="dark"]{--info-bg:#161d2a;--info-line:#334360;--info-ink:#a9bddc}
+.results{margin-top:8px}
+.results>h2{justify-content:center;font-size:1.05rem}
+.results .hint{text-align:center;margin:0 0 12px}
+.result-boxes{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:860px){.result-boxes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.result-btn{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.result-btn .btn.big{font-size:1.05rem;padding:14px 22px;min-width:240px;font-weight:600}
+.result-btn .btn:disabled{opacity:.5;cursor:default}
+.result-btn .btn.working{--p:0%;opacity:1;cursor:progress;color:var(--ink);border-color:var(--accent);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 38%,var(--surface)) var(--p),var(--surface) var(--p));transition:background .9s linear;font-variant-numeric:tabular-nums}
+.result-btn .btn.done-flash{animation:doneflash .9s ease-out 1}
+@keyframes doneflash{0%{box-shadow:0 0 0 0 var(--accent)}100%{box-shadow:0 0 0 12px transparent}}
+@media(prefers-reduced-motion:reduce){.result-btn .btn.working{transition:none}.result-btn .btn.done-flash{animation:none}}
+.result-btn.note{border-top:4px solid var(--accent)}.result-btn[hidden]{display:none}.result-btn.lmn{grid-column:1/-1;border-top:4px solid #2f8f5b}.result-btn.raw{border-top:4px solid var(--muted)}
+.result-modal .modal-box{max-width:820px;width:100%;text-align:left;border-color:var(--accent);max-height:90vh;display:flex;flex-direction:column;gap:10px}
+.result-modal h3{margin:0;font-size:1.05rem}
+.result-modal .rb-text{flex:1;min-height:200px;max-height:65vh}
+.result-modal .row{justify-content:flex-end}
+.voice-edit{display:flex;flex-direction:column;gap:6px}
+#voiceBtn.listening{background:var(--rec);border-color:var(--rec);color:#fff;animation:tpulse 1.2s ease-in-out infinite}
+.voice-heard{margin:0;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);font-style:italic}
+.result-box h3{margin:0 0 4px;font-size:1rem;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rb-state{font-size:.82rem;color:var(--muted);margin:0;min-height:1.2em}
+.rb-state.ok{color:var(--ok)}.rb-state.warn{color:var(--warn)}
+.result-box .rb-state{font-size:.82rem;color:var(--muted);margin:0 0 8px;min-height:1.2em}
+.result-box .rb-state.ok{color:var(--ok)}.result-box .rb-state.warn{color:var(--warn)}
+.result-box .rb-text{width:100%;min-height:260px;max-height:520px;overflow:auto;resize:vertical;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);white-space:pre-wrap;margin:0}
+.result-box.note{border-top:4px solid var(--accent)}
+.result-box.raw{border-top:4px solid var(--muted)}
+.result-box .row{justify-content:flex-start;margin-top:10px}
+.howto{position:absolute;top:14px;right:max(3vw,16px,env(safe-area-inset-right,0px));z-index:2;display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.95);color:#0b3d2e;font-weight:700;font-size:.95rem;text-decoration:none;border:2px solid var(--glow);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.chrome-only{margin:0 auto 4px;max-width:min(1100px,94vw);padding:10px 16px;border-radius:12px;border:2px solid var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);color:inherit;font-size:.95rem;text-align:center}.chrome-only b{color:var(--warn)}.chrome-only.bad{background:var(--warn);color:#fff}.chrome-only.bad b{color:#fff}
+.howto:hover,.howto:focus-visible{background:#fff;outline:2px solid #fff;outline-offset:2px}
+@media(max-width:700px){.howto{top:10px;right:10px;padding:6px 11px;font-size:.82rem}}
+.tools{margin-top:8px}.tools>h2{justify-content:center;font-size:1.05rem}
+.modal-box.wide{max-width:1080px}
+.perio-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.perio-head label{display:flex;gap:8px;align-items:center;font-weight:600;flex:1;min-width:220px}
+.perio-head input{flex:1;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.perio-now{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.perio-wrap{overflow:auto;max-height:52vh;border:1px solid var(--line);border-radius:10px}
+table.perio{border-collapse:collapse;font-size:.78rem;font-variant-numeric:tabular-nums;width:100%}
+table.perio th,table.perio td{border:1px solid var(--line);padding:3px 2px;text-align:center;min-width:16px}
+table.perio th{background:var(--bg);position:sticky;top:0}
+table.perio td.rowlab{font-weight:700;text-align:left;padding:3px 6px;white-space:nowrap;background:var(--bg)}
+table.perio td.cur{outline:2px solid var(--accent);outline-offset:-2px}
+table.perio td.d4{color:var(--warn);font-weight:700}
+table.perio td.d6{color:#fff;background:var(--rec);font-weight:700}
+table.perio td.bop{box-shadow:inset 0 -3px 0 var(--rec)}
+table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--bg) 3px,var(--line) 3px,var(--line) 6px)}
+.add-list{display:flex;flex-direction:column;gap:6px;max-height:160px;overflow:auto}
+.add-list button{text-align:left}
+.add-list button.sel{border-color:var(--accent);background:var(--top-bg)}
+.rb-text.small{min-height:110px;max-height:28vh}
+#perioMic.listening,#addMic.listening{background:var(--rec);border-color:var(--rec);color:#fff}
 </style>
 </head>
 <body>
@@ -225,9 +298,11 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
     <path d="M60 14C48 6 30 6 22 18C14 30 18 50 24 62C28 72 28 88 34 104C37 112 44 112 46 104L52 80C54 74 66 74 68 80L74 104C76 112 83 112 86 104C92 88 92 72 96 62C102 50 106 30 98 18C90 6 72 6 60 14Z" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
     <path class="kspark" d="M104 8L106 14L112 16L106 18L104 24L102 18L96 16L102 14Z" fill="#ffffff"/>
   </svg>
+  <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <h1>Katahdin Dental Transcription<span>Operatory Recorder and Note Creator</span></h1>
 </header>
 <main class="stack">
+  <p class="chrome-only" id="chromeOnly" role="note"><b>Use Google Chrome only.</b> On computers, iPhones and iPads, open this page in the Chrome browser. Other browsers, including Safari, are not supported.</p>
 
   <div class="pair">
     <section class="card" id="destCard">
@@ -250,6 +325,8 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
   </div>
   <div class="livebar" id="liveBar">
     <label><input type="checkbox" id="liveOn" checked> Live compliance check</label>
+    <label title="While recording, say: Katahdin pause, Katahdin resume, or Katahdin stop and save"><input type="checkbox" id="cmdOn" checked> Hands-free voice commands</label>
+    <label title="At Stop, read out loud any required items not covered yet"><input type="checkbox" id="speakOn" checked> Speak missing items</label>
     <div class="seg" role="group" aria-label="At Stop, if required items are missing">
       <span class="seg-l">If items are missing at Stop:</span>
       <button type="button" id="modeWarn" aria-pressed="true">Warn</button>
@@ -266,7 +343,10 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
     <button id="recBtn" aria-label="Start recording"><span class="dot"></span></button>
     <div class="wavebox"><canvas id="wave" aria-label="Microphone activity"></canvas></div>
     <div id="timer">0:00</div>
+    <button class="btn hidden" id="pauseBtn" type="button" aria-label="Pause recording">Pause</button>
     <div id="status">Tap to record</div>
+    <p class="hint hidden" id="cmdHint" style="margin:0;text-align:center"></p>
+    <div class="saved-banner hidden" id="savedBanner" role="status"><div class="tick" aria-hidden="true">&#10003;</div><div><b id="savedTitle">Saved to Drive</b><span id="savedDetail"></span></div></div>
     <div class="stopwarn hidden" id="stopWarn" role="alert">
       <strong id="stopWarnTitle">Not covered yet:</strong>
       <ul id="stopWarnList"></ul>
@@ -296,7 +376,7 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
         <details class="way">
           <summary class="way-head"><span class="way-num">1</span>Operatory computer (this page)</summary>
           <ol>
-            <li>Open this page on the operatory computer.</li>
+            <li>Open this page in <b>Google Chrome</b> on the operatory computer.</li>
             <li>Choose the Destination, Appointment Type and Date of Service above.</li>
             <li>Pick the microphone (for example the DJI receiver) from the list.</li>
             <li>Click the red button, wait one second, then say "patient name" and the patient's first initial and last name only (HIPAA).</li>
@@ -304,20 +384,20 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
           </ol>
         </details>
         <details class="way">
-          <summary class="way-head"><span class="way-num">2</span>iPhone or iPad, link in Safari</summary>
+          <summary class="way-head"><span class="way-num">2</span>iPhone or iPad, link in Chrome</summary>
           <ol>
-            <li>Open Safari and go to <b>toothdoc17-ui.github.io/katahdin-dental</b>.</li>
+            <li>Open the <b>Google Chrome</b> app (free in the App Store) and go to <b>toothdoc17-ui.github.io/katahdin-dental</b>. Don't use Safari.</li>
             <li>Choose the Destination, Appointment Type and Date of Service.</li>
             <li>Tap the red button. The first time, tap <b>Allow</b> for the microphone.</li>
             <li>Wait one second, say "patient name" and the first initial and last name only (HIPAA), then go through the cue cards.</li>
-            <li>Tap the button again to stop. Keep the page open until it says Saved.</li>
+            <li>Need a break? Tap Pause, then Resume, or say “Katahdin pause” and “Katahdin resume.” Tap the record button or say “Katahdin stop and save” to finish. Keep the page open until the green Saved box appears.</li>
           </ol>
         </details>
         <details class="way">
           <summary class="way-head"><span class="way-num">3</span>iPhone home-screen app</summary>
           <ol>
-            <li>In Safari, open the link from option 2.</li>
-            <li>Tap the <b>Share</b> button (the square with an arrow), then <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+            <li>In <b>Chrome</b>, open the link from option 2.</li>
+            <li>Tap the <b>Share</b> button in Chrome's address bar, then <b>Add to Home Screen</b>, then <b>Add</b>.</li>
             <li>A Katahdin icon appears on the home screen. Tap it to open the recorder full screen, like an app.</li>
             <li>Record exactly as in option 2.</li>
           </ol>
@@ -389,8 +469,9 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
     </div>
   </div>
 
-  <section class="folders" id="folders" aria-labelledby="foldersWho">
-    <h2 id="foldersWho">Your Drive Folders</h2>
+  <section class="folders info" id="folders" aria-labelledby="foldersWho">
+    <h2><span id="foldersWho">Your Drive Folders</span><span class="info-tag">For reference only</span></h2>
+    <p class="info-note"><b>Nothing to do here.</b> Recordings, transcripts and chart notes are filed into these folders automatically. These links are just for looking something up. You never need to open, sort or update them.</p>
     <p class="hint" id="foldersHint">Choose a Destination above to open that doctor's folders.</p>
     <div class="folder-boxes">
       <a class="folder-box" id="lnkRec" target="_blank" rel="noopener"><span class="fb-title">Recordings</span><span class="fb-sub">Audio files, by date</span></a>
@@ -398,9 +479,245 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
       <a class="folder-box" id="lnkNotes" target="_blank" rel="noopener"><span class="fb-title">Chart Notes</span><span class="fb-sub">ATEN and SOAP notes, by date</span></a>
     </div>
   </section>
-  <p class="hint">Bookmark on each operatory computer. Transcripts appear a few minutes after saving.</p>
+  <p class="hint">Bookmark this page on each operatory computer. Transcripts and chart notes appear in the folders on their own a few minutes after saving.</p>
+
+  <section class="results" id="results" aria-labelledby="resultsTitle">
+    <h2 id="resultsTitle">Latest Recording: Transcript and Chart Note</h2>
+    <p class="hint">After a recording saves, its raw transcript and finished chart note are ready here in a few minutes. Tap a button to read one in a pop-up window. Tap Clear when you're done so the next patient doesn't see it.</p>
+    <div class="result-boxes">
+      <div class="card result-btn raw">
+        <button class="btn big" id="openRawBtn" type="button" disabled>View Raw Transcript</button>
+        <p class="rb-state" id="rawState">Nothing yet. Record a visit and it will be ready here.</p>
+      </div>
+      <div class="card result-btn note">
+        <button class="btn primary big" id="openNoteBtn" type="button" disabled>View Final Chart Note</button>
+        <p class="rb-state" id="noteState">Nothing yet. The note follows the transcript.</p>
+      </div>
+      <div class="card result-btn lmn" id="lmnCard" hidden>
+        <button class="btn big" id="lmnBtn" type="button" disabled>Create Letter of Medical Necessity</button>
+        <p class="rb-state" id="lmnCardState">For Acadia visits. Ready once the chart note is done.</p>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="clearResultsBtn" type="button">Clear</button></div>
+  </section>
+
+  <section class="tools" id="tools" aria-labelledby="toolsTitle">
+    <h2 id="toolsTitle">More Tools</h2>
+    <div class="result-boxes">
+      <div class="card result-btn">
+        <button class="btn big" id="openPerioBtn" type="button">&#129463; Perio Chart by Voice</button>
+        <p class="rb-state">Call out pocket depths and they fill the chart. Saves to the doctor's Chart Notes folder.</p>
+      </div>
+      <div class="card result-btn">
+        <button class="btn big" id="openAddBtn" type="button">&#10133; Add to an Earlier Note</button>
+        <p class="rb-state">Find a past chart note and dictate an addendum without retyping it.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="popup hidden result-modal" id="perioModal" role="dialog" aria-modal="true" aria-labelledby="perioTitle">
+    <div class="popup-box modal-box wide">
+      <h3 id="perioTitle">Perio Chart by Voice</h3>
+      <div class="perio-head">
+        <label>Patient <input type="text" id="perioPatient" placeholder="First initial and last name" autocomplete="off"></label>
+        <span class="perio-now" id="perioNow">Tooth #1, DB</span>
+      </div>
+      <p class="rb-state" id="perioState">Tap Start Charting and say depths in order: three facial, then three lingual (for example "3 2 3, 4 3 3"). Say "tooth 14" to jump, "bleeding" to mark the last site, "missing" to skip a tooth, "back" to undo.</p>
+      <p class="voice-heard hidden" id="perioHeard"></p>
+      <div class="perio-wrap"><table class="perio" id="perioTable"></table></div>
+      <div class="row">
+        <button class="btn primary" id="perioMic" type="button" aria-pressed="false">&#127908; Start Charting</button>
+        <button class="btn" id="perioCopy" type="button">Copy Summary</button>
+        <button class="btn" id="perioSave" type="button">Save to Drive</button>
+        <button class="btn" id="perioClear" type="button">Clear Chart</button>
+        <button class="btn" type="button" data-close="perioModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="popup hidden result-modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="popup-box modal-box">
+      <h3 id="addTitle">Add to an Earlier Note</h3>
+      <div class="perio-head">
+        <label>Patient <input type="text" id="addSearch" placeholder="First initial and last name" autocomplete="off"></label>
+        <button class="btn" id="addFind" type="button">Find Notes</button>
+      </div>
+      <p class="rb-state" id="addState">Uses the doctor chosen in Destination above.</p>
+      <div class="add-list" id="addList"></div>
+      <pre class="rb-text small hidden" id="addOrig" tabindex="0" aria-label="Original note"></pre>
+      <textarea class="rb-text small" id="addText" placeholder="Type the addition, or tap Dictate and say it." aria-label="Addendum"></textarea>
+      <div class="row">
+        <button class="btn" id="addMic" type="button" aria-pressed="false">&#127908; Dictate</button>
+        <button class="btn primary" id="addSave" type="button" disabled>Save Addendum</button>
+        <button class="btn" id="addCopy" type="button" disabled>Copy Addendum</button>
+        <button class="btn" type="button" data-close="addModal">Close</button>
+      </div>
+    </div>
+  </div>
+  <div class="popup hidden result-modal" id="rawModal" role="dialog" aria-modal="true" aria-labelledby="rawTitle">
+    <div class="popup-box modal-box">
+      <h3 id="rawTitle">Raw Transcript</h3>
+      <pre class="rb-text" id="rawText" tabindex="0"></pre>
+      <div class="row">
+        <a class="btn" id="rawLink" target="_blank" rel="noopener" hidden>Open in Drive</a>
+        <button class="btn primary" type="button" data-close="rawModal">Close</button>
+      </div>
+    </div>
+  </div>
+  <div class="popup hidden result-modal" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+    <div class="popup-box modal-box">
+      <h3 id="noteTitle">Final Chart Note</h3>
+      <textarea class="rb-text" id="noteText" aria-label="Final chart note (you can type to edit)"></textarea>
+      <div class="voice-edit" id="voiceEdit">
+        <div class="row" style="justify-content:flex-start;margin:0">
+          <button class="btn" id="voiceBtn" type="button" aria-pressed="false">&#127908; Edit by Voice</button>
+          <button class="btn" id="undoBtn" type="button" disabled>Undo</button>
+          <button class="btn" id="cdtBtn" type="button">&#129534; Add CDT Codes</button>
+        </div>
+        <p class="rb-state" id="voiceState">Type to fix the note, or tap Edit by Voice and say the change, like "change the chief complaint to cold sensitivity on number 14." Tap again when you're done talking.</p>
+        <p class="voice-heard hidden" id="voiceHeard"></p>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="copyNoteBtn" type="button" disabled>Copy Note for Curve</button>
+        <a class="btn" id="noteLink" target="_blank" rel="noopener" hidden>Open in Drive</a>
+        <button class="btn" type="button" data-close="noteModal">Close</button>
+      </div>
+    </div>
+  </div>
+  <div class="popup hidden result-modal" id="lmnModal" role="dialog" aria-modal="true" aria-labelledby="lmnTitle">
+    <div class="popup-box modal-box">
+      <h3 id="lmnTitle">Letter of Medical Necessity</h3>
+      <textarea class="rb-text" id="lmnText" aria-label="Letter of medical necessity (you can type to edit)"></textarea>
+      <p class="rb-state" id="lmnState">Drafted from this visit's note. Fill in the bracketed items and check every statement before signing.</p>
+      <div class="row">
+        <button class="btn primary" id="lmnCopy" type="button">Copy Letter</button>
+        <button class="btn" id="lmnSave" type="button">Save to Drive</button>
+        <button class="btn" id="lmnRedo" type="button">Redraft</button>
+        <button class="btn" type="button" data-close="lmnModal">Close</button>
+      </div>
+    </div>
+  </div>
 </main>
 
+<script>
+// Katahdin website bridge: gives this page the same abilities it has inside Claude,
+// using the Katahdin Apps Script (Drive search/read/save, Claude AI) and the browser
+// (speech-to-text, read-aloud, downloads).
+(() => {
+  const API = "https://script.google.com/macros/s/AKfycbzTBjYvJ9Nu6vHzhOjq6pP6naWnf649UWnvR4kGEnm2g-CIzV5pQNm5Dc6GQOfh9M7E/exec", TOKEN = "nbMeq3mhSieXcLKpYIWZLijd";
+  async function call(action, payload){
+    let r;
+    const body = JSON.stringify(Object.assign({ token: TOKEN, action }, payload || {}));
+    try { r = await fetch(API, { method: "POST", body }); }
+    catch (e) {
+      // Same fallback the site has always used for uploads: send blind and assume it landed.
+      if (action === "upload") { await fetch(API, { method: "POST", mode: "no-cors", body }); return { ok: true }; }
+      throw { code: "unavailable", message: "Can't reach the Katahdin uploader." };
+    }
+    let j = null;
+    try { j = await r.json(); } catch (e) { throw { code: "tool_error", message: "Bad reply from the Katahdin uploader." }; }
+    if (!j || !j.ok) throw { code: (j && j.code) || "tool_error", message: (j && j.error) || "failed" };
+    return j;
+  }
+  let statusP = null;
+  // GET, so an older uploader (which treats unknown POSTs as uploads) is never sent a junk file.
+  const status = () => statusP || (statusP = fetch(API + "?action=status&token=" + encodeURIComponent(TOKEN))
+    .then(r => r.json()).then(j => ({ drive: !!(j && j.drive), claude: !!(j && j.claude) }))
+    .catch(() => ({ claude: false, drive: false })));
+
+  // Google Drive (same call shape as Claude's Drive connector).
+  // Recordings and transcript files use the original upload, which every uploader version accepts.
+  const mcp = { callTool: async (server, tool, args) => {
+    args = args || {};
+    if (tool === "create_file" && args.base64Content) {
+      const j = await call("upload", { folder: args.parentId, kind: /^audio|^video/.test(args.contentMimeType || "") ? "recording" : "transcript",
+        name: args.title, mimeType: args.contentMimeType, data: args.base64Content });
+      return { payload: { id: j.id || "", title: j.name || args.title, viewUrl: j.url || "" } };
+    }
+    if (!(await status()).drive) throw { code: "unavailable", message: "Update the Katahdin uploader to version 5." };
+    return { payload: (await call("drive", { tool, args })).result };
+  } };
+
+  // Claude AI, through the Apps Script (needs ANTHROPIC_KEY in Script Properties).
+  const sample = async (input, opts) => {
+    opts = opts || {};
+    const j = await call("claude", { input, tier: opts.modelTier || "default" });
+    if (opts.onText) { try { opts.onText({ text: j.text, delta: j.text }); } catch (e) {} }
+    return { text: j.text || "", truncated: !!j.truncated };
+  };
+
+  // Speech to text with the browser's own speech recognition (Google Chrome).
+  function makeDictation(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return null;
+    const L = { p: [], f: [], s: [] };
+    const emit = (k, v) => L[k].forEach(fn => { try { fn(v); } catch (e) {} });
+    let rec = null, on = false, wanted = false, reason = null, waiters = [], lang = "en-US";
+    function begin(){
+      rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = lang;
+      rec.onstart = () => emit("s", { state: "listening" });
+      rec.onresult = e => {
+        let interim = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const res = e.results[i];
+          if (res.isFinal) emit("f", { text: res[0].transcript.trim() }); else interim += res[0].transcript;
+        }
+        if (interim.trim()) emit("p", { text: interim.trim() });
+      };
+      rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { wanted = false; reason = "not_granted"; } };
+      rec.onend = () => {
+        if (wanted) { try { begin(); return; } catch (e) {} }
+        on = false; emit("s", { state: "idle", reason: reason || "stopped" }); reason = null;
+        waiters.splice(0).forEach(r => r());
+      };
+      rec.start();
+    }
+    return {
+      start(o){ if (on) return Promise.resolve(); lang = (o && o.language) || "en-US"; wanted = true; on = true; emit("s", { state: "starting" });
+        try { begin(); } catch (e) { on = false; wanted = false; emit("s", { state: "idle", reason: "upstream_error" }); return Promise.reject({ code: "upstream_error" }); }
+        return Promise.resolve(); },
+      stop(){ wanted = false; if (!on || !rec) return Promise.resolve(); reason = "viewer_stopped"; return new Promise(r => { waiters.push(r); try { rec.stop(); } catch (e) { r(); } }); },
+      active(){ return on; },
+      onPartial(fn){ L.p.push(fn); }, onFinal(fn){ L.f.push(fn); }, onState(fn){ L.s.push(fn); }
+    };
+  }
+
+  // Read aloud with the browser's voice.
+  function makeTts(){
+    if (!("speechSynthesis" in window)) return null;
+    const L = [];
+    const emit = v => L.forEach(fn => { try { fn(v); } catch (e) {} });
+    return {
+      speak(text){ return new Promise((res, rej) => {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(String(text).slice(0, 2000)); u.lang = "en-US";
+        u.onstart = () => emit({ state: "speaking" });
+        u.onend = () => { emit({ state: "idle", reason: "completed" }); res(); };
+        u.onerror = () => { emit({ state: "idle", reason: "error" }); rej({ code: "upstream_error" }); };
+        speechSynthesis.speak(u);
+      }); },
+      stop(){ speechSynthesis.cancel(); },
+      onState(fn){ L.push(fn); }
+    };
+  }
+
+  const downloads = { save: async ({ filename, data }) => {
+    const blob = data instanceof Blob ? data : new Blob([data]);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename || "download";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  } };
+
+  const made = {};
+  const makers = {
+    mcp: async () => mcp,
+    sample: async () => ((await status()).claude ? sample : null),
+    dictation: async () => makeDictation(),
+    tts: async () => makeTts(),
+    downloads: async () => downloads
+  };
+  window.claude = { use: name => made[name] || (made[name] = (makers[name] ? makers[name]() : Promise.resolve(null)).catch(() => null)) };
+})();
+</script>
 <script>
 (() => {
   const DESTINATIONS = [
@@ -474,6 +791,7 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
         "Exam findings: extraoral, intraoral, airway, TMJ",
         "Radiographs and other findings",
         "Assessment / diagnosis",
+        "Medical necessity: how symptoms affect sleep, eating or work, and treatments already tried",
         "Plan: treatment, referrals, next visit"
       ]
     }
@@ -503,12 +821,21 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
   const fileLabel = t => (t.group === "Endo" && t.id === "full-treatment") ? "Endo Full Treatment" : t.name;
   const cardTitle = (t, role) => `Katahdin Dental ${fileLabel(t)} ${ROLE_NAME[role]} Cue Card`;
   const defaultLines = (t, role) => role === "assistant" ? [
+    "Ask the patient's OK to record: \"Is it all right if we record today's visit to help write your notes?\" Then say \"patient consents to recording\"",
     "Say \"patient name\" with first initial and last name only, for HIPAA (for example, \"patient name J. Smith\"); spell difficult last names",
     ...(t.id === "restorations" ? ["Please specify restoration type (for example, composite restoration, two surface)"] : []),
     ...t.prompts.assistant
   ] : [...t.prompts.doctor];
 
   const $ = id => document.getElementById(id);
+  (() => {
+    const ua = navigator.userAgent || "";
+    const chrome = /CriOS\//.test(ua) || (/Chrome\//.test(ua) && !/Edg\/|OPR\/|SamsungBrowser/.test(ua));
+    if (/github\.io$/.test(location.hostname) && !chrome) {
+      const n = $("chromeOnly"); n.classList.add("bad");
+      n.innerHTML = "<b>This browser isn't supported.</b> Open this page in Google Chrome: toothdoc17-ui.github.io/katahdin-dental";
+    }
+  })();
   const store = {
     get(k){ try { return localStorage.getItem(k); } catch { return null; } },
     set(k,v){ try { localStorage.setItem(k,v); } catch {} },
@@ -563,6 +890,7 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
   $("typeSelect").onchange = () => {
     type = TYPES.find(t => t.id === $("typeSelect").value) || null;
     closeEdit(); renderCue(); renderHeader(); if (window.__buildLive) window.__buildLive();
+    if (window.__syncAcadia) window.__syncAcadia();
   };
 
   function renderHeader(){ renderFolders(); if (afterInit) afterInit(); }
@@ -576,7 +904,7 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
       else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
     });
     $("foldersWho").textContent = dest ? dest.name + "'s Drive Folders" : "Your Drive Folders";
-    $("foldersHint").textContent = dest ? "Open a folder to find recordings, transcripts and chart notes, filed by date." : "Choose a Destination above to open that doctor's folders.";
+    $("foldersHint").textContent = dest ? "Optional: open a folder if you want to look up a past recording, transcript or chart note." : "Choose a Destination above to open that doctor's folders.";
   }
   // After a recording saves: keep the doctor, clear the appointment type for the next patient.
   function nextPatient(){
@@ -593,6 +921,15 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
   $("dosInput").max = ymd(new Date());
   $("dosInput").onchange = () => { dosPicked = !!$("dosInput").value && $("dosInput").value !== ymd(new Date()); if (!$("dosInput").value) $("dosInput").value = ymd(new Date()); renderHeader(); };
   const dateOfService = () => dosPicked ? $("dosInput").value : ymd(new Date());
+  // Keep the date on today if the page stays open overnight (unless an earlier date was picked).
+  function refreshToday(){
+    const today = ymd(new Date());
+    $("dosInput").max = today;
+    if (!dosPicked && $("dosInput").value !== today && !$("dosInput").disabled) { $("dosInput").value = today; renderHeader(); }
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshToday(); });
+  window.addEventListener("focus", refreshToday);
+  setInterval(refreshToday, 60000);
 
   const cueKey = (role, t) => `acadia-cue-${role}-${t.id}`;
   const box = role => $("cue-" + role);
@@ -672,22 +1009,9 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
 
   listMics(false);
 
-  const UPLOAD_URL = "https://script.google.com/macros/s/AKfycbzTBjYvJ9Nu6vHzhOjq6pP6naWnf649UWnvR4kGEnm2g-CIzV5pQNm5Dc6GQOfh9M7E/exec";
-  const UPLOAD_TOKEN = "nbMeq3mhSieXcLKpYIWZLijd";
-  async function sendToDrive(blob, name, kind){
-    const data = await toBase64(blob);
-    const body = JSON.stringify({ token: UPLOAD_TOKEN, dest: dest.id, folder: kind === "transcript" ? dest.transcripts : dest.folder, kind, name, mimeType: (blob.type || "application/octet-stream").split(";")[0], data });
-    let r;
-    try { r = await fetch(UPLOAD_URL, { method: "POST", body }); }
-    catch (e) {
-      await fetch(UPLOAD_URL, { method: "POST", mode: "no-cors", body });
-      return { ok: true };
-    }
-    let j = null;
-    try { j = await r.json(); } catch (e) { return { ok: true }; }
-    if (!j || !j.ok) throw new Error((j && j.error) || "failed");
-    return j;
-  }
+  let mcp = null, downloads = null;
+  claude.use("mcp").then(m => mcp = m);
+  claude.use("downloads").then(d => downloads = d);
 
   let rec = null, chunks = [], t0 = 0, tick = null, lastBlob = null, lastName = "", lastFolder = "";
   const setStatus = (msg, cls="") => { const s = $("status"); s.textContent = msg; s.className = cls; };
@@ -793,7 +1117,12 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
     startWave(stream);
     rec.start(1000);
     liveBegin(stream);
-    t0 = Date.now();
+    refreshToday();
+    t0 = Date.now(); manualPause = false;
+    $("savedBanner").classList.add("hidden");
+    clearResults();
+    $("pauseBtn").classList.remove("hidden", "resume"); $("pauseBtn").textContent = "Pause"; $("pauseBtn").setAttribute("aria-label", "Pause recording");
+    $("timer").classList.remove("paused");
     tick = setInterval(() => { if (rec && rec.state === "recording") $("timer").textContent = fmt(Date.now()-t0); }, 250);
     $("recBtn").classList.add("on"); $("recBtn").setAttribute("aria-label","Stop recording");
     $("after").classList.add("hidden");
@@ -802,17 +1131,66 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
   }
   function stop(){
     $("stopWarn").classList.add("hidden");
+    $("pauseBtn").classList.add("hidden"); $("timer").classList.remove("paused"); manualPause = false; stopCommands();
     liveEnd();
     if (rec && rec.state !== "inactive") rec.stop();
     clearInterval(tick);
     $("recBtn").classList.remove("on"); $("recBtn").setAttribute("aria-label","Start recording");
     $("destSelect").disabled = false; $("typeSelect").disabled = false; $("dosInput").disabled = false; $("micSelect").disabled = false;
   }
+
+  // ---- Hands-free voice commands while recording ----
+  // Say "Katahdin pause", "Katahdin resume" or "Katahdin stop and save". The wake word keeps normal talk from triggering them.
+  let dictMode = "idle", cmdDict = null, cmdBuffer = "", cmdLastAt = 0;
+  const dictReady = claude.use("dictation");
+  try { if (localStorage.getItem("katahdin.cmdOn") === "0") $("cmdOn").checked = false; } catch (e) {}
+  $("cmdOn").onchange = () => { try { localStorage.setItem("katahdin.cmdOn", $("cmdOn").checked ? "1" : "0"); } catch (e) {} if (!$("cmdOn").checked) stopCommands(); };
+  dictReady.then(d => {
+    cmdDict = d;
+    if (!d) { $("cmdOn").closest("label").hidden = true; return; }
+    const hear = text => {
+      if (dictMode !== "commands") return;
+      cmdBuffer = (cmdBuffer + " " + text).toLowerCase().slice(-160);
+      const t = cmdBuffer.replace(/[^a-z ]/g, " ").replace(/\s+/g, " ");
+      const m = t.match(/\b(?:katahdin|ka tah din|katahden|catadin|katadin)\s+(pause|paws|resume|continue|stop and save|stop|save)\b/);
+      if (!m || Date.now() - cmdLastAt < 1500) return;
+      cmdLastAt = Date.now(); cmdBuffer = "";
+      runCommand(m[1]);
+    };
+    d.onPartial(({text}) => hear(text));
+    d.onFinal(({text}) => hear(text));
+    d.onState(({state, reason}) => {
+      if (dictMode !== "commands") return;
+      if (state === "listening") setCmdHint("&#127908; Voice commands on: say “Katahdin pause”, “Katahdin resume” or “Katahdin stop and save.”");
+      if (state === "idle") {
+        dictMode = "idle";
+        const still = rec && rec.state !== "inactive";
+        setCmdHint(still ? (reason === "not_granted" ? "Voice commands are off (microphone not allowed). Use the buttons." : "Voice commands paused. Tap Pause or Resume once to turn them back on.") : "");
+      }
+    });
+  });
+  function setCmdHint(html){ const h = $("cmdHint"); if (!html) { h.classList.add("hidden"); h.textContent = ""; return; } h.innerHTML = html; h.classList.remove("hidden"); }
+  // Must be called straight from a tap (browsers require it to use the microphone for speech).
+  function startCommands(){
+    if (!cmdDict || !$("cmdOn").checked || dictMode === "commands") return;
+    if (cmdDict.active()) return;
+    dictMode = "commands"; cmdBuffer = "";
+    cmdDict.start({ language: "en-US" }).catch(() => { dictMode = "idle"; setCmdHint(""); });
+  }
+  function stopCommands(){ if (dictMode === "commands" && cmdDict) { cmdDict.stop().catch(() => {}); } dictMode = dictMode === "commands" ? "idle" : dictMode; setCmdHint(""); }
+  function runCommand(word){
+    if (!rec || rec.state === "inactive") return;
+    if ((word === "pause" || word === "paws") && rec.state === "recording") $("pauseBtn").click();
+    else if ((word === "resume" || word === "continue") && rec.state === "paused") { if (!$("stopWarn").classList.contains("hidden")) $("resumeBtn").click(); else $("pauseBtn").click(); }
+    else if (word === "stop and save" || word === "stop" || word === "save") $("recBtn").click();
+  }
+
   $("recBtn").onclick = () => {
     if (rec && rec.state === "recording") return requestStop();
-    if (rec && rec.state === "paused") return;
+    if (rec && rec.state === "paused") { if (manualPause) { manualPause = false; livePaused = false; try { rec.resume(); } catch (e) {} return requestStop(); } return; }
     const m = missingSelections();
     if (m.length) { updateReady(); showPopup(`Please choose ${m.map(x => x[1]).join(" and ")} above.`); return; }
+    startCommands();
     start();
   };
 
@@ -823,6 +1201,7 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
   const PROC_GROUPS = ["Restorative", "Surgery", "Endo"];
   const W = (...a) => new RegExp(a.join("|"), "i");
   const CORE = [
+    { id:"consent", label:"Patient consent to recording", req:true, re:W("consent","agree[sd]? to (be )?record","ok(ay)? to record","all right (if we|to) record","fine to record") },
     { id:"name", label:"Patient name (first initial + last name)", req:true, re:W("patient'?s? name","name is") },
     { id:"medhx", label:"Medical history reviewed", req:true, re:W("medical history","health history","no changes") },
     { id:"meds", label:"Current medications", req:true, re:W("medication","\\bmeds\\b","taking") },
@@ -979,9 +1358,10 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
   function requestStop(){
     if ($("liveOn").checked && type && missingReq().length && rec && rec.state === "recording") {
       try { rec.pause(); } catch (e) { return stop(); }
-      livePaused = true; pausedAt = Date.now();
+      livePaused = true; pausedAt = Date.now(); $("timer").classList.add("paused");
       $("stopWarn").classList.remove("hidden"); refreshStopWarn(); renderLive();
       setStatus("Paused", "warn");
+      speakMissing(missingReq());
       return;
     }
     stop();
@@ -989,10 +1369,30 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
   $("resumeBtn").onclick = () => {
     $("stopWarn").classList.add("hidden");
     if (rec && rec.state === "paused") { rec.resume(); t0 += Date.now() - pausedAt; }
-    livePaused = false; renderLive(); setStatus("Recording… tap to stop");
+    livePaused = false; manualPause = false; renderLive(); setStatus("Recording… tap to stop");
+    $("timer").classList.remove("paused"); $("pauseBtn").textContent = "Pause"; $("pauseBtn").classList.remove("resume");
   };
   $("saveAnywayBtn").onclick = () => { $("stopWarn").classList.add("hidden"); stop(); };
   let pausedAt = 0;
+  // ---- Pause / resume ----
+  let manualPause = false;
+  $("pauseBtn").onclick = e => {
+    if (!rec) return;
+    if (e && e.isTrusted) startCommands();
+    if (rec.state === "recording") {
+      try { rec.pause(); } catch (e) { return; }
+      manualPause = true; livePaused = true; pausedAt = Date.now(); renderLive();
+      $("pauseBtn").textContent = "Resume"; $("pauseBtn").classList.add("resume"); $("pauseBtn").setAttribute("aria-label", "Resume recording");
+      $("timer").classList.add("paused");
+      setStatus("Paused. Tap Resume to continue, or the record button to stop and save.", "warn");
+    } else if (rec.state === "paused" && manualPause) {
+      rec.resume(); t0 += Date.now() - pausedAt;
+      manualPause = false; livePaused = false; renderLive();
+      $("pauseBtn").textContent = "Pause"; $("pauseBtn").classList.remove("resume"); $("pauseBtn").setAttribute("aria-label", "Pause recording");
+      $("timer").classList.remove("paused");
+      setStatus("Recording… tap to stop");
+    }
+  };
   window.__buildLive = buildLive;
   buildLive();
 
@@ -1005,21 +1405,520 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
     });
   }
 
+
+  // ---- Latest transcript and chart note ----
+  // After an upload, look in Drive for the transcript that links to the saved audio file,
+  // then the chart note written for the same doctor right after it.
+  let resultsTimer = null, resultsRun = 0;
+  const RESULTS_EVERY_MS = 20000, RESULTS_MAX_TRIES = 45; // about 15 minutes
+  const qs = v => String(v).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  function setBox(which, state, cls, text, url){
+    const st = $(which + "State"); st.textContent = state; st.className = "rb-state" + (cls ? " " + cls : "");
+    if (text !== undefined) { if (which === "note") { $("noteText").value = text; $("lmnText").value = ""; } else $("rawText").textContent = text; }
+    const a = $(which + "Link");
+    if (url && /^https:\/\//.test(url)) { a.href = url; a.hidden = false; } else if (url === null) { a.hidden = true; a.removeAttribute("href"); }
+    const has = which === "note" ? !!$("noteText").value : !!$("rawText").textContent;
+    $(which === "note" ? "openNoteBtn" : "openRawBtn").disabled = !has;
+    if (which === "note") $("copyNoteBtn").disabled = !has;
+    if (!has) $(which + "Modal").classList.add("hidden");
+  }
+  function clearResults(){
+    resultsRun++; clearTimeout(resultsTimer); stopProgress(); undoStack = []; $("undoBtn").disabled = true; $("voiceHeard").classList.add("hidden");
+    setBox("raw", "Nothing yet. Record a visit and it will be ready here.", "", "", null);
+    setBox("note", "Nothing yet. The note follows the transcript.", "", "", null);
+  }
+  $("clearResultsBtn").onclick = clearResults;
+  const openModal = id => { $(id).classList.remove("hidden"); const c = $(id).querySelector("[data-close]"); if (c) c.focus(); };
+  $("openRawBtn").onclick = () => openModal("rawModal");
+  $("openNoteBtn").onclick = () => openModal("noteModal");
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $(b.dataset.close).classList.add("hidden"));
+  ["rawModal", "noteModal"].forEach(id => $(id).addEventListener("click", e => { if (e.target.id === id) $(id).classList.add("hidden"); }));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { $("rawModal").classList.add("hidden"); $("noteModal").classList.add("hidden"); } });
+  $("noteText").addEventListener("input", () => { $("copyNoteBtn").disabled = !$("noteText").value; });
+  $("copyNoteBtn").onclick = async () => {
+    const t = $("noteText").value; if (!t) return;
+    try { await navigator.clipboard.writeText(t); }
+    catch (e) { $("noteText").focus(); $("noteText").select(); try { document.execCommand("copy"); } catch (e2) {} }
+    $("copyNoteBtn").textContent = "Copied"; setTimeout(() => $("copyNoteBtn").textContent = "Copy Note for Curve", 2000);
+  };
+
+  // ---- Progress fill on the two buttons while the transcript and note are being made ----
+  // Estimates only: based on how long transcription has taken so far (about 1.5 to 2 minutes for a short clip).
+  const BTN_LABEL = { raw: "View Raw Transcript", note: "View Final Chart Note" };
+  let prog = null, progTimer = null;
+  function startProgress(recSeconds){
+    const sec = Number.isFinite(recSeconds) && recSeconds > 0 ? recSeconds : 120;
+    const rawMs = (90 + sec * 0.35) * 1000;
+    prog = { t0: Date.now(), rawMs, noteMs: rawMs + 45000, rawDone: 0, noteDone: 0 };
+    clearInterval(progTimer); progTimer = setInterval(drawProgress, 1000); drawProgress();
+  }
+  function stopProgress(){ clearInterval(progTimer); progTimer = null; prog = null; ["raw", "note"].forEach(w => paintBtn(w, null)); }
+  function paintBtn(which, pct, label){
+    const b = $(which === "note" ? "openNoteBtn" : "openRawBtn");
+    if (pct === null) { b.classList.remove("working"); b.style.removeProperty("--p"); b.textContent = BTN_LABEL[which]; b.removeAttribute("aria-valuenow"); return; }
+    b.classList.add("working"); b.style.setProperty("--p", pct + "%");
+    b.textContent = label + " " + pct + "%";
+  }
+  function drawProgress(){
+    if (!prog) return;
+    const el = Date.now() - prog.t0;
+    const ease = (ms, total) => Math.min(95, Math.round(95 * (1 - Math.exp(-2.2 * ms / total))));
+    if (!prog.rawDone) paintBtn("raw", ease(el, prog.rawMs), "Transcribing…");
+    if (!prog.noteDone) {
+      const noteEl = prog.rawDone ? (el - (prog.rawDone - prog.t0)) + prog.rawMs * 0.8 : el;
+      paintBtn("note", Math.min(prog.rawDone ? 95 : 60, ease(noteEl, prog.noteMs)), "Writing note…");
+    }
+    if (prog.rawDone && prog.noteDone) { clearInterval(progTimer); progTimer = null; }
+  }
+  function finishProgress(which){
+    if (prog) prog[which + "Done"] = Date.now();
+    const b = $(which === "note" ? "openNoteBtn" : "openRawBtn");
+    paintBtn(which, null);
+    b.classList.remove("done-flash"); void b.offsetWidth; b.classList.add("done-flash");
+    if (prog && prog.rawDone && prog.noteDone) stopProgress();
+  }
+
+
+  // ---- Edit the chart note by voice ----
+  // The viewer's speech becomes an instruction; Claude applies it to the note using the same dental vocabulary the transcription uses.
+  const DENTAL_TERMS = ["lidocaine", "Xylocaine", "articaine", "Septocaine", "bupivacaine", "Marcaine", "mepivacaine", "Carbocaine", "epinephrine", "levonordefrin", "carpule", "inferior alveolar nerve block", "Gow-Gates", "PSA block", "infiltration", "rubber dam", "Isolite", "Optragate", "composite restoration", "mesial occlusal distal", "MOD", "buccal", "lingual", "palatal", "subgingival", "supragingival", "caries", "recurrent decay", "fractured cusp", "cracked tooth syndrome", "craze lines", "abfraction", "attrition", "erosion", "bruxism", "crown preparation", "full coverage crown", "onlay", "inlay", "veneer", "build-up", "core buildup", "post and core", "fiber post", "ferrule", "crown lengthening", "biologic width", "supracrestal tissue attachment", "retraction cord", "Expasyl", "final impression", "digital scan", "intraoral scanner", "iTero", "Primescan", "bite registration", "centric relation", "maximum intercuspation", "vertical dimension of occlusion", "occlusal vertical dimension", "freeway space", "canine guidance", "group function", "anterior guidance", "lateral excursion", "working side", "nonworking side", "balancing interference", "occlusal adjustment", "equilibration", "articulator", "facebow", "wax-up", "diagnostic wax-up", "mock-up", "temporary crown", "Integrity", "Protemp", "TempBond", "zirconia", "monolithic zirconia", "lithium disilicate", "e.max", "porcelain fused to metal", "PFM", "full cast gold", "resin cement", "RelyX", "Panavia", "glass ionomer", "resin-modified glass ionomer", "Fuji", "Vitrebond", "Ketac", "calcium hydroxide", "Dycal", "MTA", "TheraCal", "bonding agent", "Scotchbond", "Prime and Bond", "selective etch", "total etch", "silane", "hydrofluoric acid", "sandblast", "flowable composite", "bulk fill", "Filtek", "shade A2", "Vita shade", "abutment", "implant abutment", "healing abutment", "screw-retained", "cement-retained", "implant crown", "osseointegration", "Ncm", "fixed partial denture", "pontic", "cantilever", "Maryland bridge", "removable partial denture", "RPD", "complete denture", "immediate denture", "overdenture", "Locator attachment", "reline", "rebase", "tissue conditioner", "clasp", "rest seat", "major connector", "guide plane", "pulpectomy", "pulpotomy", "root canal therapy", "working length", "apex locator", "rotary files", "sodium hypochlorite", "chlorhexidine", "EDTA", "gutta-percha", "obturation", "AH Plus", "BC sealer", "Cavit", "irreversible pulpitis", "reversible pulpitis", "pulp necrosis", "symptomatic apical periodontitis", "asymptomatic apical periodontitis", "periapical radiolucency", "periapical abscess", "cold test", "Endo-Ice", "bite test", "Tooth Slooth", "periodontal probing", "bleeding on probing", "furcation", "surgical extraction", "alveolar osteitis", "dry socket", "socket preservation", "bone graft", "collagen plug", "Gelfoam", "chromic gut", "PTFE suture", "post-op instructions", "periapical radiograph", "bitewing", "panoramic", "CBCT", "temporomandibular joint", "TMD", "myofascial pain", "disc displacement with reduction", "disc displacement without reduction", "crepitus", "maximum incisal opening", "masseter", "temporalis", "lateral pterygoid", "occlusal splint", "nightguard", "obstructive sleep apnea", "mandibular advancement device", "oral appliance therapy", "nasal breathing", "tongue tie", "ankyloglossia", "myofunctional therapy", "Mallampati", "steri-pack", "autoclave lot number"];
+  let dict = null, sampler = null, heard = "", undoStack = [], voiceBusy = false;
+  dictReady.then(d => { dict = d; if (!d) { $("voiceBtn").hidden = true; $("voiceState").textContent = "Type to fix the note. (Voice editing isn't available in this browser.)"; return; }
+    d.onPartial(({text}) => { if (dictMode !== "edit") return; $("voiceHeard").textContent = (heard + " " + text).trim(); $("voiceHeard").classList.remove("hidden"); });
+    d.onFinal(({text}) => { if (dictMode !== "edit") return; heard = (heard + " " + text).trim(); $("voiceHeard").textContent = heard; });
+    d.onState(({state, reason}) => {
+      if (dictMode !== "edit") return;
+      const on = state === "listening" || state === "starting";
+      $("voiceBtn").classList.toggle("listening", on); $("voiceBtn").setAttribute("aria-pressed", String(on));
+      $("voiceBtn").innerHTML = on ? "&#9632; Done Talking" : "&#127908; Edit by Voice";
+      if (state === "idle") {
+        if (reason === "not_granted") { $("voiceBtn").hidden = true; $("voiceState").textContent = "Microphone access for voice editing was turned off. You can still type to edit."; return; }
+        if (heard) applyVoiceEdit(heard);
+      }
+    });
+  });
+  claude.use("sample").then(sm => sampler = sm);
+  $("voiceBtn").onclick = () => {
+    if (!dict || voiceBusy) return;
+    if (dict.active() && dictMode === "edit") { dict.stop().catch(() => {}); return; }
+    if (dict.active()) dict.stop().catch(() => {});
+    dictMode = "edit"; heard = ""; $("voiceHeard").textContent = ""; $("voiceHeard").classList.add("hidden");
+    $("voiceState").textContent = "Listening… say the change, then tap Done Talking.";
+    dict.start({ language: "en-US" }).catch(e => {
+      const c = e && e.code;
+      $("voiceState").textContent = c === "not_granted" ? "Microphone access was turned off. You can still type to edit." : "Voice didn't start. Tap Edit by Voice to try again.";
+    });
+  };
+  $("undoBtn").onclick = () => { if (!undoStack.length) return; $("noteText").value = undoStack.pop(); $("undoBtn").disabled = !undoStack.length; $("voiceState").textContent = "Undone."; };
+  async function applyVoiceEdit(instruction){
+    const note = $("noteText").value;
+    if (!note.trim()) { $("voiceState").textContent = "There's no note to edit yet."; return; }
+    if (!sampler) sampler = await claude.use("sample");
+    if (!sampler) { $("voiceState").textContent = "The AI editor isn't available here. You heard: “" + instruction + "”. Type the change instead."; return; }
+    voiceBusy = true; $("voiceBtn").disabled = true;
+    $("voiceState").textContent = "Applying: “" + instruction + "”…";
+    try {
+      const prompt = "You edit dental chart notes for a dental practice. Apply the clinician's spoken instruction to the note and return the COMPLETE updated note as plain text only: no commentary, no markdown, no code fences.\n\nRules:\n- Change only what the instruction asks. Keep every other line, label, heading and the layout exactly as they are.\n- The instruction came from speech recognition and may mis-hear dental words. Use the dental vocabulary below as a spelling reference and pick the dental term the clinician clearly meant (for example \"sep to cane\" means Septocaine).\n- Tooth numbers use the Universal system written as #14. Anesthetics: generic name with brand in parentheses.\n- Never invent findings, drugs, doses, tooth numbers or plans that the instruction does not state.\n- If the instruction is unclear or is not an edit, return the note unchanged.\n\nDental vocabulary: " + DENTAL_TERMS.join(", ") + "\n\nSpoken instruction:\n" + instruction + "\n\nCurrent note:\n" + note;
+      const res = await sampler(prompt, { modelTier: "default", cache: false });
+      let out = String((res && res.text) || "").replace(/^```[a-z]*\n?|```$/g, "").trim();
+      if (!out || res.truncated) throw { code: "empty" };
+      undoStack.push(note); $("undoBtn").disabled = false;
+      $("noteText").value = out;
+      $("voiceState").textContent = "Done: “" + instruction + "”. Check it, then copy. Undo puts it back.";
+    } catch (e) {
+      const c = e && e.code;
+      $("voiceState").textContent = c === "not_granted" ? "AI editing wasn't allowed. Type the change instead." : c === "rate_limited" ? "Too many edits at once. Wait a moment and try again." : "That edit didn't go through. Try again or type it.";
+    } finally { voiceBusy = false; $("voiceBtn").disabled = false; }
+  }
+
+
+  // ---- Spoken prompts for missing items at Stop ----
+  let tts = null;
+  claude.use("tts").then(t => { tts = t; if (!t) $("speakOn").closest("label").hidden = true; });
+  try { if (localStorage.getItem("katahdin.speakOn") === "0") $("speakOn").checked = false; } catch (e) {}
+  $("speakOn").onchange = () => { try { localStorage.setItem("katahdin.speakOn", $("speakOn").checked ? "1" : "0"); } catch (e) {} };
+  function speakMissing(items){
+    if (!tts || !$("speakOn").checked || !items || !items.length) return;
+    const names = items.map(x => x.label.replace(/\s*\(.*?\)\s*/g, " ").trim());
+    const list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
+    tts.speak(`Recording paused. Still needed: ${list}. Say Katahdin resume to cover them, or tap Save anyway.`).catch(() => {});
+  }
+
+  // ---- Shared voice helper for the tool pop-ups (uses the same dictation as the recorder) ----
+  let toolDict = null, toolMode = null, toolHandlers = null;
+  dictReady.then(d => {
+    toolDict = d;
+    if (!d) { ["perioMic", "addMic"].forEach(id => $(id).hidden = true); return; }
+    d.onPartial(({text}) => { if (toolMode && toolHandlers) toolHandlers.partial(text); });
+    d.onFinal(({text}) => { if (toolMode && toolHandlers) toolHandlers.final(text); });
+    d.onState(({state}) => {
+      if (!toolMode) return;
+      const on = state === "listening" || state === "starting";
+      const btn = $(toolMode === "perio" ? "perioMic" : "addMic");
+      btn.classList.toggle("listening", on); btn.setAttribute("aria-pressed", String(on));
+      if (toolMode === "perio") btn.innerHTML = on ? "&#9632; Stop Charting" : "&#127908; Start Charting";
+      else btn.innerHTML = on ? "&#9632; Done" : "&#127908; Dictate";
+      if (state === "idle") { const h = toolHandlers; toolMode = null; toolHandlers = null; if (h && h.done) h.done(); }
+    });
+  });
+  function toolListen(mode, handlers){
+    if (!toolDict) return;
+    if (toolDict.active()) { const wasMine = toolMode === mode; toolDict.stop().catch(() => {}); if (wasMine) return; }
+    dictMode = "tool"; toolMode = mode; toolHandlers = handlers;
+    toolDict.start({ language: "en-US" }).catch(() => { toolMode = null; toolHandlers = null; });
+  }
+
+  // ---- Perio chart by voice ----
+  const UPPER = Array.from({length: 16}, (_, i) => i + 1), LOWER = Array.from({length: 16}, (_, i) => 32 - i);
+  const SITES_F = ["DB", "B", "MB"], SITES_L = ["DL", "L", "ML"];
+  let perio = {}, perioCur = { tooth: 1, site: 0 }, perioUndo = [];
+  const blankTooth = () => ({ d: [null, null, null, null, null, null], bop: [false, false, false, false, false, false], missing: false });
+  function perioReset(){ perio = {}; for (let t = 1; t <= 32; t++) perio[t] = blankTooth(); perioCur = { tooth: 1, site: 0 }; perioUndo = []; }
+  perioReset();
+  function siteName(i){ return i < 3 ? SITES_F[i] : SITES_L[i - 3]; }
+  function nextTooth(t){ let n = t; do { n = n + 1; } while (n <= 32 && perio[n].missing); return n <= 32 ? n : null; }
+  function renderPerio(){
+    const tbl = $("perioTable"); tbl.replaceChildren();
+    const addArch = (teeth, label) => {
+      const head = document.createElement("tr");
+      const th0 = document.createElement("th"); th0.textContent = label; head.appendChild(th0);
+      teeth.forEach(t => { const th = document.createElement("th"); th.colSpan = 3; th.textContent = "#" + t; head.appendChild(th); });
+      tbl.appendChild(head);
+      [["Facial", 0], ["Lingual", 3]].forEach(([nm, off]) => {
+        const tr = document.createElement("tr");
+        const lab = document.createElement("td"); lab.className = "rowlab"; lab.textContent = nm; tr.appendChild(lab);
+        teeth.forEach(t => {
+          for (let k = 0; k < 3; k++) {
+            const i = off + k, td = document.createElement("td"), v = perio[t].d[i];
+            td.textContent = perio[t].missing ? "" : (v == null ? "" : String(v));
+            if (perio[t].missing) td.classList.add("miss");
+            if (v != null && v >= 6) td.classList.add("d6"); else if (v != null && v >= 4) td.classList.add("d4");
+            if (perio[t].bop[i]) td.classList.add("bop");
+            if (perioCur.tooth === t && perioCur.site === i) td.classList.add("cur");
+            td.title = `#${t} ${siteName(i)}`;
+            td.onclick = () => { perioCur = { tooth: t, site: i }; renderPerio(); };
+            tr.appendChild(td);
+          }
+        });
+        tbl.appendChild(tr);
+      });
+    };
+    addArch(UPPER, "Upper"); addArch(LOWER, "Lower");
+    $("perioNow").textContent = perioCur.tooth ? `Next: tooth #${perioCur.tooth}, ${siteName(perioCur.site)}` : "Chart complete";
+  }
+  const NUMW = { zero:0, oh:0, one:1, two:2, to:2, too:2, three:3, four:4, for:4, five:5, six:6, seven:7, eight:8, ate:8, nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19, twenty:20, thirty:30 };
+  function wordsToTokens(text){
+    const raw = text.toLowerCase().replace(/[#,.;:]/g, " ").replace(/-/g, " ").split(/\s+/).filter(Boolean);
+    const out = [];
+    for (let i = 0; i < raw.length; i++) {
+      const w = raw[i];
+      if (w === "twenty" || w === "thirty") { const nx = NUMW[raw[i + 1]]; if (nx != null && nx < 10 && nx > 0) { out.push(String(NUMW[w] + nx)); i++; continue; } }
+      out.push(NUMW[w] != null ? String(NUMW[w]) : w);
+    }
+    return out;
+  }
+  function perioPut(v){
+    if (!perioCur.tooth) return;
+    perioUndo.push(JSON.stringify({ perio, perioCur }));
+    perio[perioCur.tooth].d[perioCur.site] = v;
+    if (perioCur.site < 5) perioCur.site++; else { const n = nextTooth(perioCur.tooth); perioCur = n ? { tooth: n, site: 0 } : { tooth: null, site: 0 }; }
+  }
+  function perioCommand(text){
+    const tk = wordsToTokens(text);
+    for (let i = 0; i < tk.length; i++) {
+      const w = tk[i];
+      if ((w === "tooth" || w === "number") && /^\d+$/.test(tk[i + 1] || "")) { const t = +tk[++i]; if (t >= 1 && t <= 32) { perioCur = { tooth: t, site: 0 }; } continue; }
+      if (w === "bleeding" || w === "bleed" || w === "bop") { const prev = perioCur.site > 0 ? { t: perioCur.tooth, s: perioCur.site - 1 } : null; const t = prev ? prev.t : (perioCur.tooth ? perioCur.tooth - 1 : 32), s = prev ? prev.s : 5; if (perio[t]) { perioUndo.push(JSON.stringify({ perio, perioCur })); perio[t].bop[s] = true; } continue; }
+      if (w === "missing" || w === "skip") { if (perioCur.tooth) { perioUndo.push(JSON.stringify({ perio, perioCur })); perio[perioCur.tooth] = Object.assign(blankTooth(), { missing: true }); const n = nextTooth(perioCur.tooth); perioCur = n ? { tooth: n, site: 0 } : { tooth: null, site: 0 }; } continue; }
+      if (w === "back" || w === "undo") { const u = perioUndo.pop(); if (u) { const o = JSON.parse(u); perio = o.perio; perioCur = o.perioCur; } continue; }
+      if (/^\d+$/.test(w)) {
+        if (w.length >= 3) { for (const ch of w) perioPut(+ch); }
+        else if (+w <= 15) perioPut(+w);
+        else for (const ch of w) perioPut(+ch);
+      }
+    }
+    renderPerio();
+  }
+  $("openPerioBtn").onclick = () => { renderPerio(); $("perioModal").classList.remove("hidden"); };
+  $("perioMic").onclick = () => {
+    if (rec && rec.state !== "inactive") { $("perioState").textContent = "Stop the recording first; charting uses the microphone too."; return; }
+    toolListen("perio", {
+      partial: t => { $("perioHeard").textContent = t; $("perioHeard").classList.remove("hidden"); },
+      final: t => { $("perioHeard").textContent = t; perioCommand(t); },
+      done: () => { $("perioState").textContent = "Charting stopped. Tap Start Charting to continue."; }
+    });
+    $("perioState").textContent = "Listening… say the depths. Tap Stop Charting when done.";
+  };
+  $("perioClear").onclick = () => { perioReset(); renderPerio(); $("perioState").textContent = "Chart cleared."; };
+  function perioSummary(){
+    const lines = [];
+    const pt = $("perioPatient").value.trim() || "Unnamed Patient";
+    lines.push(`Periodontal Charting - ${pt} - ${dateOfService()}`, `Provider: ${dest ? dest.name : "Not selected"}`, "");
+    let deep = [], bop = 0, sites = 0;
+    for (let t = 1; t <= 32; t++) {
+      const x = perio[t];
+      if (x.missing) { lines.push(`#${t}: missing`); continue; }
+      if (x.d.every(v => v == null)) continue;
+      const f = x.d.slice(0, 3).map(v => v ?? "-").join(" "), l = x.d.slice(3).map(v => v ?? "-").join(" ");
+      const b = x.bop.map((v, i) => v ? siteName(i) : null).filter(Boolean);
+      lines.push(`#${t}: F ${f} | L ${l}${b.length ? " | BOP " + b.join(", ") : ""}`);
+      x.d.forEach((v, i) => { if (v != null) { sites++; if (v >= 4) deep.push(`#${t} ${siteName(i)} ${v}mm`); } });
+      bop += x.bop.filter(Boolean).length;
+    }
+    lines.push("", `Sites recorded: ${sites}. Sites 4 mm or deeper: ${deep.length}${deep.length ? " (" + deep.join(", ") + ")" : ""}. Bleeding sites: ${bop}.`);
+    return lines.join("\n");
+  }
+  $("perioCopy").onclick = async () => { try { await navigator.clipboard.writeText(perioSummary()); $("perioState").textContent = "Summary copied."; } catch (e) { $("perioState").textContent = "Couldn't copy here. Use Save to Drive instead."; } };
+  $("perioSave").onclick = async () => {
+    if (!dest) { $("perioState").textContent = "Choose the doctor in Destination first."; return; }
+    if (!mcp) mcp = await claude.use("mcp");
+    if (!mcp) { $("perioState").textContent = "The Katahdin uploader can't reach Drive right now."; return; }
+    const pt = $("perioPatient").value.trim() || "Unnamed Patient";
+    $("perioState").textContent = "Saving to Drive…";
+    try {
+      await mcp.callTool("Google Drive", "create_file", { title: `${pt} - Perio Chart - ${dateOfService()}`, parentId: dest.notes, textContent: perioSummary(), contentMimeType: "text/plain" });
+      $("perioState").textContent = `Saved to ${dest.name}'s Chart Notes folder.`;
+    } catch (e) { $("perioState").textContent = "The perio chart didn't save. Check that Google Drive is connected and try again."; }
+  };
+
+  // ---- Add to an earlier note ----
+  let addPick = null, addOut = "";
+  $("openAddBtn").onclick = () => { $("addModal").classList.remove("hidden"); $("addState").textContent = dest ? `Searching ${dest.name}'s chart notes.` : "Choose the doctor in Destination first."; $("addSearch").focus(); };
+  $("addFind").onclick = async () => {
+    const name = $("addSearch").value.trim();
+    if (!dest) { $("addState").textContent = "Choose the doctor in Destination first."; return; }
+    if (!name) { $("addState").textContent = "Type the patient's name."; return; }
+    if (!mcp) mcp = await claude.use("mcp");
+    if (!mcp) { $("addState").textContent = "The Katahdin uploader can't reach Drive right now."; return; }
+    $("addState").textContent = "Searching…"; $("addList").replaceChildren();
+    try {
+      const res = await mcp.callTool("Google Drive", "search_files", { query: `mimeType = 'application/vnd.google-apps.document' and title contains '${qs(name)}' and title contains 'Chart Note' and fullText contains 'Provider: ${qs(dest.name)}'`, orderBy: "modifiedTime desc", pageSize: 10, excludeContentSnippets: true });
+      const files = (res && res.payload && res.payload.files) || [];
+      if (!files.length) { $("addState").textContent = "No chart notes found for that name."; return; }
+      $("addState").textContent = "Pick the note to add to:";
+      files.forEach(f => {
+        const b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.textContent = f.title || "Chart note";
+        b.onclick = async () => {
+          [...$("addList").children].forEach(x => x.classList.remove("sel")); b.classList.add("sel");
+          addPick = { id: f.id, title: f.title || "Chart note", parentId: f.parentId };
+          try { const c = await mcp.callTool("Google Drive", "read_file_content", { fileId: f.id }); $("addOrig").textContent = ((c && c.payload && c.payload.fileContent) || "").trim(); $("addOrig").classList.remove("hidden"); } catch (e) {}
+          $("addSave").disabled = false; $("addState").textContent = `Adding to: ${addPick.title}. Type or dictate the addition.`;
+        };
+        $("addList").appendChild(b);
+      });
+    } catch (e) { $("addState").textContent = "Search didn't work. Check that Google Drive is connected."; }
+  };
+  $("addMic").onclick = () => {
+    if (rec && rec.state !== "inactive") { $("addState").textContent = "Stop the recording first."; return; }
+    let base = $("addText").value.trim();
+    toolListen("add", {
+      partial: t => { $("addText").value = (base + " " + t).trim(); },
+      final: t => { base = (base + " " + t).trim(); $("addText").value = base; },
+      done: () => {}
+    });
+  };
+  $("addSave").onclick = async () => {
+    const said = $("addText").value.trim();
+    if (!addPick || !said) { $("addState").textContent = addPick ? "Type or dictate the addition first." : "Pick a note first."; return; }
+    if (!mcp) mcp = await claude.use("mcp");
+    const stamp = new Date().toLocaleString([], { year: "numeric", month: "2-digit", day: "2-digit", hour: "numeric", minute: "2-digit" });
+    let body = said;
+    try {
+      if (!sampler) sampler = await claude.use("sample");
+      if (sampler) {
+        $("addState").textContent = "Writing the addendum…";
+        const r = await sampler("Rewrite the clinician's dictated addition as a concise, professional dental chart note addendum in plain text (no markdown). Keep every fact exactly as said; add nothing. Use the dental vocabulary as a spelling reference. Tooth numbers as #14; anesthetics as generic (Brand).\n\nDental vocabulary: " + DENTAL_TERMS.join(", ") + "\n\nOriginal note (for context only):\n" + $("addOrig").textContent.slice(0, 6000) + "\n\nDictated addition:\n" + said, { modelTier: "default", cache: false });
+        const t = String((r && r.text) || "").trim(); if (t) body = t;
+      }
+    } catch (e) {}
+    addOut = `ADDENDUM to "${addPick.title}"\nAdded: ${stamp}\nProvider: ${dest ? dest.name : ""}\n\n${body}`;
+    $("addCopy").disabled = false;
+    if (!mcp) { $("addState").textContent = "Addendum ready to copy. The Katahdin uploader can't reach Drive right now, so it wasn't saved."; return; }
+    try {
+      await mcp.callTool("Google Drive", "create_file", { title: `${addPick.title} - Addendum ${dateOfService()}`, parentId: addPick.parentId || (dest && dest.notes), textContent: addOut, contentMimeType: "text/plain" });
+      $("addState").textContent = "Addendum saved next to the original note. Copy it into Curve too.";
+    } catch (e) { $("addState").textContent = "Addendum ready to copy, but it didn't save to Drive."; }
+  };
+  $("addCopy").onclick = async () => { try { await navigator.clipboard.writeText(addOut); $("addState").textContent = "Addendum copied."; } catch (e) {} };
+  ["perioModal", "addModal"].forEach(id => $(id).addEventListener("click", e => { if (e.target.id === id) $(id).classList.add("hidden"); }));
+
+
+
+  // ---- Acadia: letter of medical necessity ----
+  function isAcadiaNote(){ return /Appointment Type:\s*\**\s*(Airway|TMD)/i.test($("noteText").value); }
+  function syncAcadia(){
+    const hasNote = !!$("noteText").value.trim();
+    const a = (type && type.group === "Acadia") || (hasNote && isAcadiaNote());
+    $("lmnCard").hidden = !a;
+    $("lmnBtn").disabled = !hasNote;
+    $("lmnCardState").textContent = hasNote ? "Drafts a letter to the insurer from this visit's chart note." : "For Acadia visits. Ready once the chart note is done.";
+  }
+  $("noteText").addEventListener("input", syncAcadia); window.__syncAcadia = syncAcadia; syncAcadia();
+  setInterval(syncAcadia, 2000);
+  async function draftLmn(){
+    const note = $("noteText").value;
+    if (!sampler) sampler = await claude.use("sample");
+    if (!sampler) { $("lmnState").textContent = "Letter drafting isn't available here."; return; }
+    $("lmnText").value = ""; $("lmnState").textContent = "Drafting the letter…"; $("lmnRedo").disabled = true;
+    const doctor = (dest && dest.name) || "[Doctor]";
+    const prompt = "Write a letter of medical necessity from a dentist to a patient's medical insurance company, for dental sleep medicine and/or TMD treatment, using ONLY facts in the chart note and transcript below. Plain text, no markdown. Structure: date line '" + dateOfService() + "'; 'To: [Insurance company] Utilization Review'; 'Re: [Patient full name], DOB [date of birth], Member ID [member ID]'; a one-sentence purpose; Diagnosis (with ICD-10-CM codes if the diagnoses support them, marked 'verify'); History and symptoms, including effects on sleep, eating, work or daily life; Clinical and radiographic findings; Treatments already tried and their result; Requested treatment and why it is medically necessary, with the expected benefit and the risk of not treating; closing with an offer to provide records; signature block 'Sincerely,' then '" + doctor + "'. Where a needed fact is not in the note, write it as a bracketed placeholder such as [sleep study results and AHI] rather than inventing it. Use the patient name exactly as the note gives it.\n\nChart note:\n" + note.slice(0, 9000) + "\n\nTranscript:\n" + ($("rawText").textContent || "").slice(0, 9000);
+    try {
+      const r = await sampler(prompt, { modelTier: "default", cache: false, onText: ({ text }) => { $("lmnText").value = text; } });
+      $("lmnText").value = String((r && r.text) || "").trim();
+      $("lmnState").textContent = "Fill in the bracketed items and check every statement before signing.";
+    } catch (e) {
+      $("lmnState").textContent = e && e.code === "rate_limited" ? "Too many requests at once. Try Redraft in a moment." : "Couldn't draft the letter. Try Redraft.";
+    } finally { $("lmnRedo").disabled = false; }
+  }
+  $("lmnBtn").onclick = () => {
+    if (!$("noteText").value.trim()) { $("lmnCardState").textContent = "The chart note isn't ready yet."; return; }
+    $("lmnModal").classList.remove("hidden");
+    if (!$("lmnText").value.trim()) draftLmn();
+  };
+  $("lmnRedo").onclick = draftLmn;
+  $("lmnModal").addEventListener("click", e => { if (e.target.id === "lmnModal") $("lmnModal").classList.add("hidden"); });
+  $("lmnCopy").onclick = async () => { try { await navigator.clipboard.writeText($("lmnText").value); $("lmnState").textContent = "Letter copied."; } catch (e) { $("lmnState").textContent = "Couldn't copy here. Use Save to Drive instead."; } };
+  $("lmnSave").onclick = async () => {
+    if (!dest) { $("lmnState").textContent = "Choose the doctor in Destination first."; return; }
+    if (!mcp) mcp = await claude.use("mcp");
+    if (!mcp) { $("lmnState").textContent = "The Katahdin uploader can't reach Drive right now."; return; }
+    const m = $("noteText").value.match(/Patient(?: Name)?:\s*\**\s*([^\n*]+)/i);
+    const pt = (m && m[1].trim()) || "Patient";
+    $("lmnState").textContent = "Saving to Drive…";
+    try {
+      await mcp.callTool("Google Drive", "create_file", { title: `${pt} - Letter of Medical Necessity - ${dateOfService()}`, parentId: dest.notes, textContent: $("lmnText").value, contentMimeType: "text/plain" });
+      $("lmnState").textContent = `Saved to ${dest.name}'s Chart Notes folder.`;
+    } catch (e) { $("lmnState").textContent = "The letter didn't save. Check that Google Drive is connected and try again."; }
+  };
+
+  // ---- CDT code suggestions: added as the first line of the chart entry ----
+  $("cdtBtn").onclick = async () => {
+    const note = $("noteText").value;
+    if (!note.trim()) { $("voiceState").textContent = "There's no note yet."; return; }
+    if (!sampler) sampler = await claude.use("sample");
+    if (!sampler) { $("voiceState").textContent = "CDT suggestions aren't available here."; return; }
+    const medical = false;
+    $("cdtBtn").disabled = true; $("voiceState").textContent = medical ? "Finding medical codes…" : "Finding CDT codes…";
+    try {
+      const prompt = medical ? "You suggest medical billing codes for a dental sleep / TMD (medical insurance) chart entry. Give ICD-10-CM diagnosis codes for the diagnoses the note states, and CPT procedure codes (or CDT where a dental code is the norm) ONLY for services the note or transcript says were actually performed at this visit; nothing only discussed or planned. Do not invent findings. If unsure, give the likelier code and add ' confirm'. Answer with ONE line of plain text only, no commentary, in exactly this form:\nCDT: Dx G47.33, M26.621; Px 99203, 70355\nIf nothing codable is documented, answer exactly: CDT: none identified\n\nChart note:\n" + note.slice(0, 8000) + "\n\nTranscript:\n" + ($("rawText").textContent || "").slice(0, 8000) : "You suggest CDT procedure codes for a dental chart entry. Use ONLY procedures, exams and radiographs that the note or transcript says were actually performed at this visit. Do not code treatment that was only discussed, recommended or planned. Do not invent tooth numbers or surfaces. If you are unsure between two codes, give the likelier one and add ' confirm'. Answer with ONE line of plain text only, no commentary, in exactly this form:\nCDT: D2392 #14 MO; D0220; D0230\n(code, then tooth number and surfaces if any, separated by semicolons). If nothing billable was performed, answer exactly: CDT: none identified\n\nChart note:\n" + note.slice(0, 8000) + "\n\nTranscript:\n" + ($("rawText").textContent || "").slice(0, 8000);
+      const r = await sampler(prompt, { modelTier: "default", cache: false });
+      let line = String((r && r.text) || "").split("\n").map(x => x.trim()).find(x => /^CDT:/i.test(x)) || "";
+      if (!line) throw { code: "empty" };
+      line = line.replace(/^CDT:/i, medical ? "Codes (suggested, verify before billing):" : "CDT (suggested, verify before billing):");
+      undoStack.push(note); $("undoBtn").disabled = false;
+      const lines = note.split("\n");
+      if (/^(CDT|Codes) \(suggested/i.test(lines[0])) lines[0] = line; else lines.unshift(line);
+      $("noteText").value = lines.join("\n"); $("copyNoteBtn").disabled = false;
+      $("voiceState").textContent = (medical ? "Medical codes" : "CDT codes") + " added as the first line. Check them before billing; Undo removes them.";
+    } catch (e) {
+      $("voiceState").textContent = e && e.code === "rate_limited" ? "Too many requests at once. Try again in a moment." : "Couldn't suggest codes. Try again.";
+    } finally { $("cdtBtn").disabled = false; }
+  };
+
+  async function driveSearch(query){
+    const res = await mcp.callTool("Google Drive", "search_files", { query, orderBy: "modifiedTime asc", pageSize: 5, excludeContentSnippets: true });
+    const files = res && res.payload && res.payload.files;
+    return Array.isArray(files) ? files : [];
+  }
+  async function driveRead(id){
+    const res = await mcp.callTool("Google Drive", "read_file_content", { fileId: id });
+    return (res && res.payload) || {};
+  }
+  function watchResults(audioId, doctorName, savedIso, recSeconds){
+    clearResults();
+    const run = resultsRun;
+    startProgress(recSeconds);
+    setBox("raw", "Waiting for the transcript (usually 2 to 5 minutes)…", "");
+    setBox("note", "Waiting for the transcript first…", "");
+    let tries = 0, transcript = null;
+    const step = async () => {
+      if (run !== resultsRun) return;
+      tries++;
+      try {
+        if (!mcp) mcp = await claude.use("mcp");
+        if (!mcp) throw { code: "unavailable" };
+        if (!transcript) {
+          const found = await driveSearch(`mimeType = 'application/vnd.google-apps.document' and title contains 'Transcript' and fullText contains 'Doctor: ${qs(doctorName)}' and createdTime >= '${qs(savedIso)}'`);
+          if (run !== resultsRun) return;
+          for (const f of found) {
+            const c = await driveRead(f.id);
+            if (run !== resultsRun) return;
+            const body = c.fileContent || "";
+            // The transcript links to its audio file; skip one made for a different recording.
+            if (audioId && !body.includes(audioId)) continue;
+            transcript = { id: f.id, created: f.createdTime || "" };
+            finishProgress("raw");
+            setBox("raw", "Ready: " + (c.title || f.title || "Transcript"), "ok", body.trim(), c.viewUrl || f.viewUrl);
+            setBox("note", "Transcript is in. Waiting for the chart note…", "");
+            break;
+          }
+        }
+        if (transcript) {
+          const after = transcript.created ? ` and createdTime >= '${qs(transcript.created)}'` : "";
+          const notes = await driveSearch(`mimeType = 'application/vnd.google-apps.document' and title contains 'Chart Note' and fullText contains 'Provider: ${qs(doctorName)}'${after}`);
+          if (run !== resultsRun) return;
+          if (notes.length) {
+            const n = notes[0];
+            const c = await driveRead(n.id);
+            if (run !== resultsRun) return;
+            finishProgress("note");
+            setBox("note", "Ready: " + (c.title || n.title || "Chart note") + ". Review before pasting into Curve.", "ok", (c.fileContent || "").replace(/\n{3,}/g, "\n\n").trim(), c.viewUrl || n.viewUrl);
+            return;
+          }
+        }
+      } catch (e) {
+        const code = e && e.code;
+        if (code === "not_granted" || code === "unavailable" || code === "server_not_connected") {
+          stopProgress();
+          setBox(transcript ? "note" : "raw", "The Katahdin uploader can't reach Drive right now, so the results can't show here. Use the folders above.", "warn");
+          return;
+        }
+      }
+      if (tries >= RESULTS_MAX_TRIES) { stopProgress(); setBox(transcript ? "note" : "raw", "Still not ready after 15 minutes. Check the folders above.", "warn"); return; }
+      resultsTimer = setTimeout(step, RESULTS_EVERY_MS);
+    };
+    resultsTimer = setTimeout(step, RESULTS_EVERY_MS);
+  }
+
   async function upload(){
     if (!lastBlob) return;
     $("recBtn").disabled = true;
+    const uploadStartIso = new Date(Date.now() - 60000).toISOString();
     setStatus("Saving to Drive…");
     try {
-      const p = await sendToDrive(lastBlob, lastName, "recording");
+      if (!mcp) mcp = await claude.use("mcp");
+      if (!mcp) throw {code:"unavailable"};
+      const b64 = await toBase64(lastBlob);
+      const res = await mcp.callTool("Google Drive", "create_file", {
+        title: lastName,
+        parentId: lastFolder || dest.folder,
+        base64Content: b64,
+        contentMimeType: (lastBlob.type || "audio/webm").split(";")[0],
+        disableConversionToGoogleType: true
+      });
+      const p = res && res.payload;
       setStatus(`Saved to ${dest.name}'s Drive: ${lastName}. It is renamed to the patient's name after transcription.`, "ok");
       $("after").classList.add("hidden");
+      const savedAt = new Date().toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
+      $("savedTitle").textContent = `Saved to ${dest.name}'s Drive at ${savedAt}`;
+      $("savedDetail").textContent = `${lastName}, ${$("timer").textContent} long. The transcript and chart note follow in a few minutes.`;
+      $("savedBanner").classList.remove("hidden");
+      const audioId = (p && typeof p.id === "string" && p.id) || (p && typeof p.viewUrl === "string" && (p.viewUrl.match(/\/d\/([\w-]+)/) || [])[1]) || "";
+      const tParts = ($("timer").textContent || "").split(":").map(Number);
+      const recSeconds = tParts.length >= 2 && tParts.every(Number.isFinite) ? tParts.reduce((a, n) => a * 60 + n, 0) : NaN;
+      watchResults(audioId, dest.name, uploadStartIso, recSeconds);
       nextPatient();
-      if (p && typeof p.url === "string" && p.url.startsWith("https://")) {
-        const a = document.createElement("a"); a.href = p.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Open";
+      if (p && typeof p.viewUrl === "string" && p.viewUrl.startsWith("https://")) {
+        const a = document.createElement("a"); a.href = p.viewUrl; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Open";
         $("status").appendChild(a);
       }
     } catch(e){
-      const why = "Drive upload didn't go through.";
+      const code = e && e.code;
+      const why = code === "not_granted" ? "Drive access wasn't allowed." :
+                  code === "server_not_connected" ? "Google Drive isn't connected." :
+                  code === "unavailable" ? "The Katahdin uploader can't reach Drive right now." :
+                  "Drive upload didn't go through.";
+      $("savedBanner").classList.add("hidden");
       setStatus(why + " Your recording is still here. Try again or save a copy.", "warn");
       $("after").classList.remove("hidden");
     } finally {
@@ -1029,6 +1928,10 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
   $("retryBtn").onclick = upload;
   $("saveBtn").onclick = async () => {
     if (!lastBlob) return;
+    try {
+      if (!downloads) downloads = await claude.use("downloads");
+      if (downloads) { await downloads.save({filename:lastName, data:lastBlob}); setStatus("Copy saved.", "ok"); return; }
+    } catch {}
     const a = document.createElement("a"); a.href = URL.createObjectURL(lastBlob); a.download = lastName; a.click();
   };
   $("transcriptPick").onchange = async e => {
@@ -1040,11 +1943,19 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
     const mime = f.type || (ext === "pdf" ? "application/pdf" : ext === "docx" ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "text/plain");
     setStatus("Saving transcript to Drive…");
     try {
-      const res = await sendToDrive(f.type ? f : new Blob([f], {type: mime}), name, "transcript");
+      if (!mcp) mcp = await claude.use("mcp");
+      if (!mcp) throw {code:"unavailable"};
+      const b64 = await toBase64(f);
+      const res = await mcp.callTool("Google Drive", "create_file", {
+        title: name.replace(/\.[^.]+$/, ""),
+        parentId: dest.transcripts,
+        base64Content: b64,
+        contentMimeType: mime
+      });
       setStatus(`Transcript saved to ${dest.name}'s transcripts: ${name}`, "ok");
-      const p = res;
-      if (p && typeof p.url === "string" && p.url.startsWith("https://")) {
-        const a = document.createElement("a"); a.href = p.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Open";
+      const p = res && res.payload;
+      if (p && typeof p.viewUrl === "string" && p.viewUrl.startsWith("https://")) {
+        const a = document.createElement("a"); a.href = p.viewUrl; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Open";
         $("status").appendChild(a);
       }
     } catch (err) {

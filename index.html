@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Katahdin Dental">
+<title>Katahdin Dental Transcription Services</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="A one-tap audio recorder for dental operatories. Pick a destination doctor, an appointment type and the date of service, record the visit, and it saves to Google Drive for automatic transcription. Shows two matching cue cards below the record button: a pink assistant card and a green doctor card of prompts to say aloud.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef6f1;--surface:#ffffff;--ink:#0f2a20;--muted:#4f6b5f;--line:#d3e5db;
+  --accent:#0e8f63;--accent-ink:#ffffff;--rec:#d6332a;--ok:#0e8f63;--warn:#9a5b00;
+  --band:#0b3d2e;--band-ink:#ffffff;--glow:#3ddc97;
+  --pink-bg:#fdedf3;--pink-line:#f2c3d5;--pink-ink:#b23a6b;--pink-btn-ink:#ffffff;
+  --top-bg:#c9f5df;--top-line:#5fd3a0;--top-ink:#0a5c3e;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1a15;--surface:#13261e;--ink:#e8f5ee;--muted:#93b3a4;--line:#22392f;
+  --accent:#3ddc97;--accent-ink:#06261a;--rec:#ff5a4e;--ok:#3ddc97;--warn:#e2a23b;
+  --band:#06241a;--band-ink:#e8f5ee;--glow:#3ddc97;
+  --pink-bg:#2b1720;--pink-line:#4d2a3a;--pink-ink:#f59bc2;--pink-btn-ink:#2b1720;
+  --top-bg:#0f4a33;--top-line:#2fae78;--top-ink:#7ff0bd;
+}}
+:root[data-theme="dark"]{
+  --bg:#0c1a15;--surface:#13261e;--ink:#e8f5ee;--muted:#93b3a4;--line:#22392f;
+  --accent:#3ddc97;--accent-ink:#06261a;--rec:#ff5a4e;--ok:#3ddc97;--warn:#e2a23b;
+  --band:#06241a;--band-ink:#e8f5ee;--glow:#3ddc97;
+  --pink-bg:#2b1720;--pink-line:#4d2a3a;--pink-ink:#f59bc2;--pink-btn-ink:#2b1720;
+  --top-bg:#0f4a33;--top-line:#2fae78;--top-ink:#7ff0bd;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px max(5vw,16px) 48px}
+.brand{background:var(--band);color:var(--band-ink);text-align:center;padding-block:28px 26px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-bottom:4px solid var(--glow)}
+.brand h1{font-family:"Syne","Segoe UI",sans-serif;font-weight:800;font-size:clamp(28px,6vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.brand h1 span{display:block;font-weight:700;font-size:.55em;letter-spacing:.02em;color:var(--glow);margin-top:6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.rec{display:flex;flex-direction:column;align-items:center;gap:11px;padding:18px 16px}
+#recBtn{width:106px;height:106px;border-radius:50%;border:5px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+#recBtn .dot{width:58px;height:58px;border-radius:50%;background:var(--accent);transition:all .2s}
+#recBtn.on{border-color:var(--accent)}
+#recBtn.on .dot{width:36px;height:36px;border-radius:8px}
+.rec{max-width:720px;margin-inline:auto;width:100%}
+.rec h2{align-self:stretch;margin:0}
+.mic{display:flex;gap:8px;align-items:center;align-self:stretch}
+.mic select{flex:1}
+.mic .btn{padding:10px 12px;white-space:nowrap}
+.mic .btn:disabled{opacity:.6;cursor:default}
+.alt{align-self:stretch;border-top:1px solid var(--line);padding-top:12px;margin-top:4px;text-align:center}
+.alt-title{font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:8px}
+#recBtn:disabled{opacity:.5}
+#timer{font-variant-numeric:tabular-nums;font-size:1.6rem;font-weight:600}
+.wavebox{align-self:stretch;height:56px;position:relative;border-radius:10px;background:var(--bg)}
+#wave{position:absolute;inset:0;width:100%;height:100%}
+#status{min-height:1.4em;text-align:center;color:var(--muted)}
+#status.ok{color:var(--ok)}#status.warn{color:var(--warn)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button.btn,label.btn{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+select{font:inherit;width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+h2{font-size:1rem;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.cue ol{margin:0;padding-left:1.3em}
+.cue li{margin:6px 0;font-size:1.05rem}
+.cue li::marker{font-weight:700;color:var(--accent)}
+.cueEdit{width:100%;min-height:220px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.cue-desc{margin:0 0 12px;font-size:.95rem;line-height:1.4}
+.cues{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:stretch}
+@media (min-width:720px){.cues{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cuebox h2{gap:10px}
+.cuebox h2 .cueTitle{min-width:0}
+.cuebox.doctor{border-top:4px solid var(--accent)}
+.cuebox.assist{background:var(--pink-bg);border-color:var(--pink-line);border-top:4px solid var(--pink-ink)}
+.cuebox.assist h2{color:var(--pink-ink)}
+.cuebox.assist .cue li::marker{color:var(--pink-ink)}
+.cuebox.assist .cueEdit{background:var(--surface);border-color:var(--pink-line)}
+.cuebox.assist button.btn{border-color:var(--pink-line)}
+.cuebox.assist button.primary{background:var(--pink-ink);border-color:var(--pink-ink);color:var(--pink-btn-ink)}
+.stack>*+*{margin-top:16px}
+.hint{font-size:.8rem;color:var(--muted)}
+.hidden{display:none!important}
+a{color:var(--accent)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:560px){.pair{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:960px){.pair{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pair .card{background:var(--top-bg);border:1px solid var(--top-line)}
+.pair .card h2{justify-content:center;text-align:center;color:var(--top-ink);font-size:1.05rem}
+.pair .card .hint{text-align:center;color:var(--ink);opacity:.8}
+.pair select,.pair input[type=date]{background:var(--surface);border-color:var(--top-line)}
+input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);color:var(--ink);cursor:pointer;color-scheme:light dark}
+.pair .card.blank{border-style:dashed;display:flex;align-items:center;justify-content:center;min-height:110px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<header class="brand">
+  <h1>Katahdin Dental Transcription Services<span>Operatory Recorder and Note Creator</span></h1>
+</header>
+<main class="stack">
+
+  <div class="pair">
+    <section class="card" id="destCard">
+      <h2>Destination</h2>
+      <select id="destSelect" aria-label="Destination"></select>
+      <p class="hint" style="margin-bottom:0">Audio and transcript go to each doctor's shared Google Drive folder.</p>
+    </section>
+
+    <section class="card" id="typeCard">
+      <h2>Appointment Type</h2>
+      <select id="typeSelect" aria-label="Appointment type"></select>
+      <p class="hint" style="margin-bottom:0">Need another type? Email Dr. Roy with your suggestion.</p>
+    </section>
+
+    <section class="card" id="dosCard">
+      <h2>Date of Service</h2>
+      <input type="date" id="dosInput" aria-label="Date of service">
+      <p class="hint" style="margin-bottom:0" id="dosHint">Defaults to today's recording date. Pick another date to do a note for an earlier visit.</p>
+    </section>
+    <section class="card blank" id="slot4" aria-label="Option 4, coming soon">Coming soon</section>
+  </div>
+
+  <section class="card rec">
+    <h2>Recording</h2>
+    <div class="mic">
+      <select id="micSelect" aria-label="Microphone"><option value="">Default microphone</option></select>
+      <button class="btn" id="micRefresh" type="button" disabled title="Coming soon">Connect to Local Microphone (Coming Soon)</button>
+    </div>
+    <p class="hint" id="micMsg" style="margin:0;align-self:stretch">Choose which microphone this computer records from. Volume and levels are set in the computer's sound settings.</p>
+    <button id="recBtn" aria-label="Start recording"><span class="dot"></span></button>
+    <div class="wavebox"><canvas id="wave" aria-label="Microphone activity"></canvas></div>
+    <div id="timer">0:00</div>
+    <div id="status">Click to start recording</div>
+    <div class="row hidden" id="after">
+      <button class="btn primary" id="retryBtn">Try Drive Again</button>
+      <button class="btn" id="saveBtn">Save a Copy</button>
+    </div>
+    <div class="alt" id="fallback">
+      <div class="alt-title">Alternative Methods</div>
+      <div class="row">
+        <label class="btn">Upload a Recording
+          <input type="file" id="filePick" accept="audio/*,video/*" class="hidden"></label>
+        <label class="btn">Upload a Transcript
+          <input type="file" id="transcriptPick" accept=".txt,.doc,.docx,.pdf,.rtf,text/plain,application/pdf" class="hidden"></label>
+      </div>
+    </div>
+  </section>
+
+  <div id="cueCard">
+    <p class="hint cue-desc">Default prompts for this appointment type. Say them out loud while recording for a more accurate note.</p>
+    <div class="cues">
+      <section class="card cuebox assist" id="cue-assistant">
+        <h2><span class="cueTitle">Katahdin Dental Restorations Assistant Cue Card</span> <button class="btn editBtn">Edit</button></h2>
+        <div class="cue"></div>
+        <div class="cueEditWrap hidden">
+          <textarea class="cueEdit" aria-label="Assistant cue card prompts"></textarea>
+          <div class="row" style="justify-content:flex-start;margin-top:10px">
+            <button class="btn primary cueSave">Save Cue Card</button>
+            <button class="btn cueCancel">Cancel</button>
+            <button class="btn cueReset">Reset to Default</button>
+          </div>
+          <p class="hint">One prompt per line. Please contact Dr. Roy for suggestions.</p>
+        </div>
+      </section>
+      <section class="card cuebox doctor" id="cue-doctor">
+        <h2><span class="cueTitle">Katahdin Dental Restorations Doctor Cue Card</span> <button class="btn editBtn">Edit</button></h2>
+        <div class="cue"></div>
+        <div class="cueEditWrap hidden">
+          <textarea class="cueEdit" aria-label="Doctor cue card prompts"></textarea>
+          <div class="row" style="justify-content:flex-start;margin-top:10px">
+            <button class="btn primary cueSave">Save Cue Card</button>
+            <button class="btn cueCancel">Cancel</button>
+            <button class="btn cueReset">Reset to Default</button>
+          </div>
+          <p class="hint">One prompt per line. Please contact Dr. Roy for suggestions.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <p class="hint">Bookmark on each operatory computer. Transcripts appear a few minutes after saving.</p>
+</main>
+
+<script>
+(() => {
+  const DESTINATIONS = [
+    { id: "nick",      name: "Dr. Roy",       folder: "1RMiE0nv6F1q1yLfFj2JTyCVNepKYACkD", transcripts: "1tgcgG3GkJnEPCuzkLqnob8gM1vNJwkcr" },
+    { id: "stalker",   name: "Dr. Stalker",   folder: "1EFDz1TVxpaRSPdmGkGGpiJU4U7_AvosT", transcripts: "1Kj0fo2tfxHr9lT8RA7A5mRzEILqZmfe6" },
+    { id: "greenbaum", name: "Dr. Greenbaum", folder: "1giCVEeT1jSjbLZzTLBFA1C_nnfamLDz6", transcripts: "15ofcdZWgkaPX_T946iuZ69mI1s4Pv6G-" },
+    { id: "birde",     name: "Dr. Birde",     folder: "1hCWJCIllwffZ6_ONzkKbo5FgUbpTePrr", transcripts: "1_vYWrJmk_yZNP6-PaqGm81Y44cZQa_N7" },
+    { id: "leverett",  name: "Dr. Leverett",  folder: "1ozKyIO-EZaXJzlwZBM0Sks0ZkhPT_FgE", transcripts: "1YGWnrLLKvQYgZgtk_qMjcLUEW8kpJjKC" },
+    { id: "mender",    name: "Dr. Mender",    folder: "1VYNTUxTpV2HZPTrsyQ8upf51hRGzn0pI", transcripts: "1UZdWFVE34y_nFe8e6zROF6v2Eqnydclt" }
+  ];
+
+  const PROMPTS = {
+    procedure: {
+      assistant: [
+        "Chief complaint, in the patient's words",
+        "Medical history changes",
+        "Medications and allergies",
+        "Blood pressure, if taken",
+        "Tooth number(s) and findings",
+        "Radiographs taken",
+        "Steri-pack information (autoclave lot number)"
+      ],
+      doctor: [
+        "Number of anesthetic carpules and type, e.g. \"two carpules of lidocaine\"",
+        "Procedure done, step by step, and materials used",
+        "Patient tolerance",
+        "Post-op instructions given",
+        "Assessment / diagnosis",
+        "Plan: next visit"
+      ]
+    },
+    acadia: {
+      assistant: [
+        "Chief complaint, in the patient's words",
+        "Onset, duration and severity, in the patient's words",
+        "Medical history changes",
+        "Medications and allergies",
+        "Sleep and breathing: snoring, mouth breathing, daytime fatigue",
+        "Tooth number(s) and findings",
+        "Steri-pack information (autoclave lot number)"
+      ],
+      doctor: [
+        "Exam findings: extraoral, intraoral, airway, TMJ",
+        "Radiographs and other findings",
+        "Assessment / diagnosis",
+        "Plan: treatment, referrals, next visit"
+      ]
+    }
+  };
+  const ROLES = ["assistant", "doctor"];
+  const ROLE_NAME = { assistant: "Assistant", doctor: "Doctor" };
+  const PROCEDURE_PROMPTS = PROMPTS.procedure, ACADIA_PROMPTS = PROMPTS.acadia;
+  const GROUPS = [
+    { group: "Restorative", prompts: PROCEDURE_PROMPTS, types: [
+      { id: "restorations", name: "Restorations" },
+      { id: "crowns", name: "Crowns" },
+      { id: "build-ups", name: "Build-Ups" } ] },
+    { group: "Surgery", prompts: PROCEDURE_PROMPTS, types: [
+      { id: "extractions", name: "Extractions" },
+      { id: "crown-lengthening", name: "Crown Lengthening" } ] },
+    { group: "Endo", prompts: PROCEDURE_PROMPTS, types: [
+      { id: "pulpectomy", name: "Pulpectomy" },
+      { id: "full-treatment", name: "Full Treatment" } ] },
+    { group: "Acadia", prompts: ACADIA_PROMPTS, types: [
+      { id: "tmd", name: "TMD" },
+      { id: "airway", name: "Airway" },
+      { id: "airway-tmd", name: "Airway + TMD" } ] }
+  ];
+  const TYPES = GROUPS.flatMap(g => g.types.map(t => Object.assign({ group: g.group, prompts: g.prompts }, t)));
+  const fileLabel = t => (t.group === "Endo" && t.id === "full-treatment") ? "Endo Full Treatment" : t.name;
+  const cardTitle = (t, role) => `Katahdin Dental ${fileLabel(t)} ${ROLE_NAME[role]} Cue Card`;
+  const defaultLines = (t, role) => role === "assistant" ? [
+    "Say \"patient name\", then the patient's name",
+    `Say "appointment type, ${fileLabel(t)}"`,
+    ...t.prompts.assistant
+  ] : [...t.prompts.doctor];
+
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+    set(k,v){ try { localStorage.setItem(k,v); } catch {} },
+    del(k){ try { localStorage.removeItem(k); } catch {} }
+  };
+
+  let dest = DESTINATIONS.find(d => d.id === store.get("acadia-dest")) || DESTINATIONS[0];
+  let type = TYPES.find(t => t.id === store.get("acadia-type")) || TYPES[0];
+
+  DESTINATIONS.forEach(d => {
+    const o = document.createElement("option");
+    o.value = d.id; o.textContent = d.id === "nick" ? d.name + " (Default)" : d.name;
+    $("destSelect").appendChild(o);
+  });
+  $("destSelect").value = dest.id;
+  $("destSelect").onchange = () => {
+    dest = DESTINATIONS.find(d => d.id === $("destSelect").value) || DESTINATIONS[0];
+    store.set("acadia-dest", dest.id); renderHeader();
+  };
+
+  GROUPS.forEach(g => {
+    const og = document.createElement("optgroup");
+    og.label = g.group;
+    g.types.forEach(t => {
+      const o = document.createElement("option");
+      o.value = t.id; o.textContent = t.name;
+      og.appendChild(o);
+    });
+    $("typeSelect").appendChild(og);
+  });
+  $("typeSelect").value = type.id;
+  $("typeSelect").onchange = () => {
+    type = TYPES.find(t => t.id === $("typeSelect").value) || TYPES[0];
+    store.set("acadia-type", type.id); closeEdit(); renderCue(); renderHeader();
+  };
+
+  function renderHeader(){
+  }
+
+  // ---- Date of service ----
+  const ymd = d => { const p = n => String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
+  let dosPicked = false;
+  $("dosInput").value = ymd(new Date());
+  $("dosInput").max = ymd(new Date());
+  $("dosInput").onchange = () => { dosPicked = !!$("dosInput").value && $("dosInput").value !== ymd(new Date()); if (!$("dosInput").value) $("dosInput").value = ymd(new Date()); };
+  const dateOfService = () => dosPicked ? $("dosInput").value : ymd(new Date());
+
+  const cueKey = (role, t) => `acadia-cue-${role}-${t.id}`;
+  const box = role => $("cue-" + role);
+  const part = (role, sel) => box(role).querySelector(sel);
+  function cueLines(role){
+    const s = store.get(cueKey(role, type));
+    return s ? s.split("\n").map(x=>x.trim()).filter(Boolean) : defaultLines(type, role);
+  }
+  function renderCue(){
+    ROLES.forEach(role => {
+      part(role, ".cueTitle").textContent = cardTitle(type, role);
+      const ol = document.createElement("ol");
+      cueLines(role).forEach(t => { const li = document.createElement("li"); li.textContent = t; ol.appendChild(li); });
+      part(role, ".cue").replaceChildren(ol);
+    });
+  }
+  function closeEdit(role){
+    (role ? [role] : ROLES).forEach(r => {
+      part(r, ".cue").classList.remove("hidden");
+      part(r, ".cueEditWrap").classList.add("hidden");
+      part(r, ".editBtn").classList.remove("hidden");
+    });
+  }
+  ROLES.forEach(role => {
+    part(role, ".editBtn").onclick = () => {
+      part(role, ".cueEdit").value = cueLines(role).join("\n");
+      part(role, ".cue").classList.add("hidden");
+      part(role, ".cueEditWrap").classList.remove("hidden");
+      part(role, ".editBtn").classList.add("hidden");
+    };
+    part(role, ".cueSave").onclick = () => { store.set(cueKey(role, type), part(role, ".cueEdit").value); renderCue(); closeEdit(role); };
+    part(role, ".cueCancel").onclick = () => closeEdit(role);
+    part(role, ".cueReset").onclick = () => { store.del(cueKey(role, type)); renderCue(); closeEdit(role); };
+  });
+  renderCue();
+  renderHeader();
+
+  // ---- Microphone choice ----
+  async function listMics(askPermission, preferDJI){
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) { $("micMsg").textContent = "This browser can't list microphones. The default one will be used."; return; }
+    try {
+      if (askPermission) { const s = await navigator.mediaDevices.getUserMedia({audio:true}); s.getTracks().forEach(t => t.stop()); }
+      const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput");
+      const saved = store.get("acadia-mic") || "";
+      const sel = $("micSelect");
+      sel.replaceChildren();
+      const def = document.createElement("option"); def.value = ""; def.textContent = "Default microphone"; sel.appendChild(def);
+      devs.filter(d => d.deviceId && d.deviceId !== "default").forEach((d, i) => {
+        const o = document.createElement("option");
+        o.value = d.deviceId; o.textContent = d.label || `Microphone ${i + 1}`;
+        sel.appendChild(o);
+      });
+      sel.value = [...sel.options].some(o => o.value === saved) ? saved : "";
+      if (preferDJI) {
+        const dji = [...sel.options].find(o => /dji/i.test(o.textContent));
+        if (dji) {
+          sel.value = dji.value; store.set("acadia-mic", dji.value);
+          $("micMsg").textContent = `Connected to ${dji.textContent}. Volume and levels are set in the computer's sound settings.`;
+        } else {
+          $("micMsg").textContent = devs.length ? "No DJI microphone found. Check that the DJI receiver is plugged in and turned on, then try again, or pick another mic from the list." : "No microphones found. Check that one is plugged in.";
+        }
+      }
+    } catch (e) {
+      $("micMsg").textContent = "Microphone access was blocked, so mics can't be listed here. The default one will be used, or use Upload a Recording below.";
+    }
+  }
+  $("micSelect").onchange = () => store.set("acadia-mic", $("micSelect").value);
+
+  listMics(false);
+
+  const UPLOAD_URL = "https://script.google.com/macros/s/AKfycbzTBjYvJ9Nu6vHzhOjq6pP6naWnf649UWnvR4kGEnm2g-CIzV5pQNm5Dc6GQOfh9M7E/exec";
+  const UPLOAD_TOKEN = "nbMeq3mhSieXcLKpYIWZLijd";
+  async function sendToDrive(blob, name, kind){
+    const data = await toBase64(blob);
+    const body = JSON.stringify({ token: UPLOAD_TOKEN, dest: dest.id, kind, name, mimeType: (blob.type || "application/octet-stream").split(";")[0], data });
+    let r;
+    try { r = await fetch(UPLOAD_URL, { method: "POST", body }); }
+    catch (e) {
+      await fetch(UPLOAD_URL, { method: "POST", mode: "no-cors", body });
+      return { ok: true };
+    }
+    let j = null;
+    try { j = await r.json(); } catch (e) { return { ok: true }; }
+    if (!j || !j.ok) throw new Error((j && j.error) || "failed");
+    return j;
+  }
+
+  let rec = null, chunks = [], t0 = 0, tick = null, lastBlob = null, lastName = "", lastFolder = "";
+  const setStatus = (msg, cls="") => { const s = $("status"); s.textContent = msg; s.className = cls; };
+  const fmt = ms => { const s = Math.floor(ms/1000); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+
+  function pickType(){
+    const types = ["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg"];
+    if (!window.MediaRecorder) return "";
+    return types.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+  }
+  function extFor(mt){ return mt.includes("mp4") ? "m4a" : mt.includes("ogg") ? "ogg" : mt.includes("wav") ? "wav" : mt.includes("mpeg") ? "mp3" : "webm"; }
+  function stamp(){
+    const d = new Date(), p = n => String(n).padStart(2,"0");
+    return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`;
+  }
+  function makeName(mt){ return `Operatory Recording ${stamp()} - ${fileLabel(type)} - DOS ${dateOfService()}.${extFor(mt)}`; }
+
+  // ---- Live sound wave ----
+  let actx = null, analyser = null, waveRaf = 0;
+  const wave = $("wave");
+  function waveColor(){ return getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#0e8f63"; }
+  function drawWave(levels){
+    const dpr = window.devicePixelRatio || 1, W = wave.clientWidth, H = wave.clientHeight;
+    if (wave.width !== Math.round(W*dpr)) { wave.width = Math.round(W*dpr); wave.height = Math.round(H*dpr); }
+    const g = wave.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+    const n = Math.max(16, Math.floor(W / 7)), bw = W / n, mid = H / 2;
+    g.fillStyle = waveColor();
+    for (let i = 0; i < n; i++) {
+      const v = levels ? levels[Math.floor(i * levels.length / n)] : 0;
+      const h = Math.max(2, v * (H - 8));
+      g.globalAlpha = levels ? 0.45 + 0.55 * v : 0.35;
+      g.fillRect(i * bw + bw * 0.2, mid - h / 2, bw * 0.6, h);
+    }
+    g.globalAlpha = 1;
+  }
+  function startWave(stream){
+    try {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = actx.createMediaStreamSource(stream);
+      analyser = actx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.75;
+      src.connect(analyser);
+      const buf = new Uint8Array(analyser.frequencyBinCount);
+      const loop = () => {
+        analyser.getByteFrequencyData(buf);
+        const used = buf.slice(2, 64), levels = Array.from(used, x => Math.min(1, x / 200));
+        drawWave(levels);
+        waveRaf = requestAnimationFrame(loop);
+      };
+      loop();
+    } catch (e) { drawWave(null); }
+  }
+  function stopWave(){
+    cancelAnimationFrame(waveRaf); waveRaf = 0;
+    try { actx && actx.close(); } catch (e) {}
+    actx = null; analyser = null; drawWave(null);
+  }
+  new ResizeObserver(() => { if (!waveRaf) drawWave(null); }).observe(wave);
+  drawWave(null);
+
+  async function start(){
+    if (!navigator.mediaDevices || !window.MediaRecorder){
+      setStatus("Recording isn't available here. Use Upload a Recording below.", "warn"); return;
+    }
+    let stream;
+    const micId = $("micSelect").value;
+    const audio = {echoCancellation:false,noiseSuppression:true};
+    if (micId) audio.deviceId = {exact: micId};
+    try { stream = await navigator.mediaDevices.getUserMedia({audio}); }
+    catch(e){ setStatus("Microphone blocked. Allow it, or use Upload a Recording below.", "warn"); return; }
+    const mtPref = pickType();
+    try { rec = new MediaRecorder(stream, Object.assign({audioBitsPerSecond:32000}, mtPref ? {mimeType:mtPref} : {})); }
+    catch { rec = new MediaRecorder(stream); }
+    chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      stopWave();
+      stream.getTracks().forEach(t => t.stop());
+      const mt = rec.mimeType || mtPref || "audio/webm";
+      lastBlob = new Blob(chunks, {type: mt});
+      lastName = makeName(mt);
+      lastFolder = dest.folder;
+      upload();
+    };
+    startWave(stream);
+    rec.start(1000);
+    t0 = Date.now();
+    tick = setInterval(() => $("timer").textContent = fmt(Date.now()-t0), 250);
+    $("recBtn").classList.add("on"); $("recBtn").setAttribute("aria-label","Stop recording");
+    $("after").classList.add("hidden");
+    $("destSelect").disabled = true; $("typeSelect").disabled = true; $("dosInput").disabled = true; $("micSelect").disabled = true;
+    setStatus("Recording… click to stop");
+  }
+  function stop(){
+    if (rec && rec.state !== "inactive") rec.stop();
+    clearInterval(tick);
+    $("recBtn").classList.remove("on"); $("recBtn").setAttribute("aria-label","Start recording");
+    $("destSelect").disabled = false; $("typeSelect").disabled = false; $("dosInput").disabled = false; $("micSelect").disabled = false;
+  }
+  $("recBtn").onclick = () => (rec && rec.state === "recording") ? stop() : start();
+
+  function toBase64(blob){
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result).split(",")[1] || "");
+      r.onerror = rej;
+      r.readAsDataURL(blob);
+    });
+  }
+
+  async function upload(){
+    if (!lastBlob) return;
+    $("recBtn").disabled = true;
+    setStatus("Saving to Drive…");
+    try {
+      const p = await sendToDrive(lastBlob, lastName, "recording");
+      setStatus(`Saved to Drive: ${lastName}`, "ok");
+      $("after").classList.add("hidden");
+      if (p && typeof p.url === "string" && p.url.startsWith("https://")) {
+        const a = document.createElement("a"); a.href = p.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Open";
+        $("status").appendChild(a);
+      }
+    } catch(e){
+      const why = "Drive upload didn't go through.";
+      setStatus(why + " Your recording is still here. Try again or save a copy.", "warn");
+      $("after").classList.remove("hidden");
+    } finally {
+      $("recBtn").disabled = false;
+    }
+  }
+  $("retryBtn").onclick = upload;
+  $("saveBtn").onclick = async () => {
+    if (!lastBlob) return;
+    const a = document.createElement("a"); a.href = URL.createObjectURL(lastBlob); a.download = lastName; a.click();
+  };
+  $("transcriptPick").onchange = async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    e.target.value = "";
+    const ext = (f.name.includes(".") ? f.name.split(".").pop() : "txt").toLowerCase();
+    const name = `Uploaded Transcript ${stamp()} - ${fileLabel(type)} - DOS ${dateOfService()}.${ext}`;
+    const mime = f.type || (ext === "pdf" ? "application/pdf" : ext === "docx" ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "text/plain");
+    setStatus("Saving transcript to Drive…");
+    try {
+      const res = await sendToDrive(f.type ? f : new Blob([f], {type: mime}), name, "transcript");
+      setStatus(`Transcript saved to ${dest.name}'s transcripts: ${name}`, "ok");
+      const p = res;
+      if (p && typeof p.url === "string" && p.url.startsWith("https://")) {
+        const a = document.createElement("a"); a.href = p.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Open";
+        $("status").appendChild(a);
+      }
+    } catch (err) {
+      setStatus("The transcript didn't save to Drive. Check that Google Drive is connected and try again.", "warn");
+    }
+  };
+  $("filePick").onchange = e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    lastBlob = f;
+    const ext = (f.name.split(".").pop() || extFor(f.type || "")).toLowerCase();
+    lastName = makeName(f.type || "audio/mp4").replace(/\.[^.]+$/, "." + ext);
+    lastFolder = dest.folder;
+    e.target.value = "";
+    upload();
+  };
+})();
+</script>
+</body>
+</html>

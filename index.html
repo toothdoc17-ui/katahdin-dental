@@ -94,7 +94,8 @@ a.btn.up-link[aria-disabled]{opacity:.55;cursor:not-allowed}
 .saved-banner b{display:block}
 .saved-banner span{font-size:.88rem;opacity:.85;overflow-wrap:anywhere}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-button.btn,label.btn{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.btn,label.btn,a.btn{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+a.btn{display:inline-block;text-decoration:none;line-height:1.3}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 select{font:inherit;width:100%;padding:11px 42px 11px 14px;border-radius:10px;border:1px solid var(--line);background-color:var(--bg);color:var(--ink);cursor:pointer;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat}
 h2{font-size:1rem;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
@@ -337,7 +338,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   <div class="livebar" id="liveBar">
     <label data-tip="Listens while you record and checks off cue card items as they're said, so you can see what's still missing."><input type="checkbox" id="liveOn" checked> Live compliance check</label>
     <label data-tip="Control the recording by voice. Say: Katahdin pause, Katahdin resume, or Katahdin stop and save."><input type="checkbox" id="cmdOn" checked> Hands-free voice commands</label>
-    <label hidden data-tip="When you tap Stop, reads out loud any required cue card items that weren't covered yet."><input type="checkbox" id="speakOn"> Speak missing items</label>
+    <label hidden style="display:none" data-tip="When you tap Stop, reads out loud any required cue card items that weren't covered yet."><input type="checkbox" id="speakOn"> Speak missing items</label>
   </div>
 
   <div class="group-label" role="presentation"><span>2</span>Record</div>

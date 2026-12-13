@@ -71,6 +71,8 @@ main{max-width:1080px;margin:0 auto;padding:20px max(5vw,16px) 48px}
 .mic .btn:disabled{opacity:.6;cursor:default}
 .alt{align-self:stretch;border-top:1px solid var(--line);padding-top:12px;margin-top:4px;text-align:center}
 .alt-title{font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:8px}
+a.btn.up-link{text-decoration:none;color:inherit}
+a.btn.up-link[aria-disabled]{opacity:.55;cursor:not-allowed}
 .btn.alt-btn{background:color-mix(in srgb,var(--accent) 12%,var(--surface));border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
 [data-tip]{position:relative}
 [data-tip]:hover::after,[data-tip]:focus-within::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:260px;padding:8px 10px;border-radius:8px;background:#1d2b25;color:#fff;font-size:.82rem;font-weight:500;line-height:1.35;text-align:left;white-space:normal;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:50;pointer-events:none}
@@ -367,12 +369,12 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     <div class="alt" id="fallback">
       <div class="alt-title">Alternative Methods</div>
       <div class="row">
-        <label class="btn alt-btn" data-tip="Pick an audio file. It goes to this doctor's Recordings folder, then the transcript and chart note follow automatically.">Upload a Recording
-          <input type="file" id="filePick" accept="audio/*,video/*" class="hidden"></label>
-        <label class="btn alt-btn" data-tip="Pick a transcript (text, Word or PDF). It goes to this doctor's Drive and a chart note is written from it automatically.">Upload a Transcript
-          <input type="file" id="transcriptPick" accept=".txt,.doc,.docx,.pdf,.rtf,text/plain,application/pdf" class="hidden"></label>
+        <a class="btn alt-btn up-link" id="upRec" target="_blank" rel="noopener" aria-disabled="true" data-tip="Opens this doctor's Recordings folder in Google Drive. Drag in or upload an audio file there, and the transcript and chart note follow automatically.">Upload a Recording</a>
+        <a class="btn alt-btn up-link" id="upTx" target="_blank" rel="noopener" aria-disabled="true" data-tip="Opens this doctor's Recordings folder in Google Drive. Drag in or upload a transcript there (text, Word or PDF), and a chart note is written from it automatically.">Upload a Transcript</a>
+        <input type="file" id="filePick" accept="audio/*,video/*" class="hidden">
+        <input type="file" id="transcriptPick" accept=".txt,.doc,.docx,.pdf,.rtf,text/plain,application/pdf" class="hidden">
       </div>
-      <p class="hint" style="margin:8px 0 0">Either one starts the same process as recording here. Results show in Latest Recording below.</p>
+      <p class="hint" id="upHint" style="margin:8px 0 0">Choose a Destination above first. The button opens that doctor's Recordings folder in Google Drive. Drop the file in, and the transcript and chart note appear in the Transcripts and Chart Notes folders in a few minutes.</p>
     </div>
     <details class="guide">
       <summary class="guide-sum"><span class="gs-title">Ways to Record</span><span class="gs-sub">5 options. Tap to see them.</span></summary>
@@ -911,6 +913,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   function renderFolders(){
     const f = "https://drive.google.com/drive/folders/";
     const links = [["lnkRec", dest && dest.folder], ["lnkTr", dest && dest.transcripts], ["lnkNotes", dest && dest.notes]];
+    links.push(["upRec", dest && dest.folder], ["upTx", dest && dest.folder]);
     links.forEach(([id, folder]) => {
       const a = $(id);
       if (folder) { a.href = f + folder; a.removeAttribute("aria-disabled"); }
@@ -918,6 +921,10 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     });
     $("foldersWho").textContent = dest ? dest.name + "'s Drive Folders" : "Your Drive Folders";
     $("foldersHint").textContent = dest ? "" : "Choose a Destination above to open that doctor's folders."; $("foldersHint").hidden = !!dest;
+    $("upHint").textContent = dest
+      ? `Opens ${dest.name}'s Recordings folder in Google Drive. Drop the file in, and the transcript and chart note appear in the Transcripts and Chart Notes folders in a few minutes.`
+      : "Choose a Destination above first. The button opens that doctor's Recordings folder in Google Drive. Drop the file in, and the transcript and chart note appear in the Transcripts and Chart Notes folders in a few minutes.";
+    ["upRec","upTx"].forEach(id => { $(id).onclick = e => { if (!dest) { e.preventDefault(); setStatus("Choose a Destination first, then tap Upload.", "warn"); } }; });
   }
   // After a recording saves: keep the doctor, clear the appointment type for the next patient.
   function nextPatient(){

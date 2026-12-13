@@ -158,6 +158,30 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
 #recBtn .dot{width:78px;height:78px;background:var(--rec)}
 #recBtn.on .dot{width:44px;height:44px}
 }
+.livebar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;margin:12px 0 4px;font-size:.92rem}
+.livebar label{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}
+.livebar input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.seg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.seg-l{color:var(--muted)}
+.seg button{font:inherit;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.live h2{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pill{font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--line);color:var(--ink)}
+.pill.on{background:var(--rec);color:#fff}
+.pill.ok{background:var(--accent);color:var(--accent-ink)}
+.heard{font-size:.85rem;color:var(--muted);min-height:1.2em;margin:4px 0 10px;overflow-wrap:anywhere}
+.lgroup{margin:10px 0 4px;font-weight:700;font-size:.9rem}
+.litems{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:6px}
+.litem{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--surface);font-size:.92rem;line-height:1.3}
+.litem .box{flex:0 0 22px;height:22px;border-radius:6px;border:2px solid var(--muted);display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.litem.req .tag{color:var(--rec);font-weight:700;font-size:.72rem;margin-left:4px}
+.litem.done{opacity:.6}
+.litem.done .box{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.litem.na{opacity:.45;text-decoration:line-through}
+.litem.na .box{border-style:dashed}
+.litem.miss{border-color:var(--rec);box-shadow:0 0 0 2px color-mix(in srgb,var(--rec) 35%,transparent)}
+.stopwarn{border:2px solid var(--rec);border-radius:12px;padding:12px 14px;margin-top:6px;align-self:stretch}
+.stopwarn ul{margin:6px 0 10px 18px;padding:0}
 </style>
 </head>
 <body>
@@ -203,6 +227,14 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
       <p class="hint" style="margin-bottom:0" id="dosHint">Defaults to today's recording date. Pick another date to do a note for an earlier visit.</p>
     </section>
   </div>
+  <div class="livebar" id="liveBar">
+    <label><input type="checkbox" id="liveOn" checked> Live compliance check</label>
+    <div class="seg" role="group" aria-label="At Stop, if required items are missing">
+      <span class="seg-l">If items are missing at Stop:</span>
+      <button type="button" id="modeWarn" aria-pressed="true">Warn</button>
+      <button type="button" id="modeBlock" aria-pressed="false">Block</button>
+    </div>
+  </div>
 
   <section class="card rec">
     <h2>Recording</h2>
@@ -214,6 +246,15 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     <div class="wavebox"><canvas id="wave" aria-label="Microphone activity"></canvas></div>
     <div id="timer">0:00</div>
     <div id="status">Tap to record</div>
+    <div class="stopwarn hidden" id="stopWarn" role="alert">
+      <strong id="stopWarnTitle">Not covered yet:</strong>
+      <ul id="stopWarnList"></ul>
+      <div class="row" style="justify-content:flex-start">
+        <button class="btn primary" id="resumeBtn" type="button">Resume recording</button>
+        <button class="btn" id="saveAnywayBtn" type="button">Save anyway</button>
+      </div>
+      <p class="hint" id="stopWarnHint" style="margin:8px 0 0">Recording is paused. Resume to cover these, or tap an item below to mark it done or N/A.</p>
+    </div>
     <div class="row hidden" id="after">
       <button class="btn primary" id="retryBtn">Try Drive Again</button>
       <button class="btn" id="saveBtn">Save a Copy</button>
@@ -312,6 +353,13 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
       </section>
     </div>
   </div>
+
+  <section class="card live" id="liveCard">
+    <h2>Compliance Checklist <span class="pill" id="liveState">Off</span></h2>
+    <p class="hint" style="margin-top:0">Items check off as they're said during recording. Tap an item to mark it done or N/A. Red items are required. A documentation guide, not legal advice.</p>
+    <div class="heard" id="liveHeard" aria-live="polite"></div>
+    <div id="liveList"></div>
+  </section>
 
   <div id="popup" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="popupMsg">
     <div class="popup-box">
@@ -493,7 +541,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
   $("typeSelect").value = "";
   $("typeSelect").onchange = () => {
     type = TYPES.find(t => t.id === $("typeSelect").value) || null;
-    closeEdit(); renderCue(); renderHeader();
+    closeEdit(); renderCue(); renderHeader(); if (window.__buildLive) window.__buildLive();
   };
 
   function renderHeader(){ renderFolders(); if (afterInit) afterInit(); }
@@ -512,7 +560,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
   // After a recording saves: keep the doctor, clear the appointment type for the next patient.
   function nextPatient(){
     $("typeSelect").value = ""; type = null;
-    closeEdit(); renderCue();
+    closeEdit(); renderCue(); if (window.__buildLive) window.__buildLive();
     const n = document.createElement("span"); n.textContent = " Choose the next patient's appointment type.";
     $("status").appendChild(n);
   }
@@ -723,25 +771,209 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
     };
     startWave(stream);
     rec.start(1000);
+    liveBegin(stream);
     t0 = Date.now();
-    tick = setInterval(() => $("timer").textContent = fmt(Date.now()-t0), 250);
+    tick = setInterval(() => { if (rec && rec.state === "recording") $("timer").textContent = fmt(Date.now()-t0); }, 250);
     $("recBtn").classList.add("on"); $("recBtn").setAttribute("aria-label","Stop recording");
     $("after").classList.add("hidden");
     $("destSelect").disabled = true; $("typeSelect").disabled = true; $("dosInput").disabled = true; $("micSelect").disabled = true;
     setStatus("Recording… click to stop");
   }
   function stop(){
+    $("stopWarn").classList.add("hidden");
+    liveEnd();
     if (rec && rec.state !== "inactive") rec.stop();
     clearInterval(tick);
     $("recBtn").classList.remove("on"); $("recBtn").setAttribute("aria-label","Start recording");
     $("destSelect").disabled = false; $("typeSelect").disabled = false; $("dosInput").disabled = false; $("micSelect").disabled = false;
   }
   $("recBtn").onclick = () => {
-    if (rec && rec.state === "recording") return stop();
+    if (rec && rec.state === "recording") return requestStop();
+    if (rec && rec.state === "paused") return;
     const m = missingSelections();
     if (m.length) { updateReady(); showPopup(`Please choose ${m.map(x => x[1]).join(" and ")} above.`); return; }
     start();
   };
+
+
+  // ---- Live compliance checklist ----
+  // Streams audio to AssemblyAI (token from the Katahdin uploader) and ticks items as key words are heard.
+  const LIVE_URL = "https://script.google.com/macros/s/AKfycbzTBjYvJ9Nu6vHzhOjq6pP6naWnf649UWnvR4kGEnm2g-CIzV5pQNm5Dc6GQOfh9M7E/exec?action=livetoken&token=nbMeq3mhSieXcLKpYIWZLijd";
+  const PROC_GROUPS = ["Restorative", "Surgery", "Endo"];
+  const W = (...a) => new RegExp(a.join("|"), "i");
+  const CORE = [
+    { id:"name", label:"Patient name", req:true, re:W("patient'?s? name","name is") },
+    { id:"medhx", label:"Medical history reviewed", req:true, re:W("medical history","health history","no changes") },
+    { id:"meds", label:"Current medications", req:true, re:W("medication","\\bmeds\\b","taking") },
+    { id:"allergy", label:"Allergies", req:true, re:W("allerg","nkda","no known") },
+    { id:"cc", label:"Chief complaint (patient's words)", req:true, re:W("chief complaint","complain","says","reports","states","hurts","pain","sensitiv") },
+    { id:"teeth", label:"Findings with tooth number", req:true, re:W("(tooth|teeth|number|#)\\s*\\d{1,2}") },
+    { id:"xray", label:"Radiographs and findings", req:false, re:W("x-?ray","radiograph","\\bpa\\b","periapical","bitewing","\\bbwx?\\b","pano","cbct") },
+    { id:"dx", label:"Diagnosis", req:true, re:W("diagnos","impression","consistent with") },
+    { id:"anes", label:"Anesthetic: type and amount", req:"proc", re:W("lidocaine","xylocaine","articaine","septocaine","carbocaine","mepivacaine","marcaine","bupivacaine","carpule","anesthetic") },
+    { id:"service", label:"Service performed", req:"proc", re:W("placed","prepped","prepared","extracted","removed","restored","cemented","seated","filled","obturat","build-?up","sutur") },
+    { id:"tol", label:"Patient tolerance", req:true, re:W("tolerated","did (well|great|fine)","comfortable") },
+    { id:"comp", label:"Complications (or none)", req:true, re:W("complication","uneventful","no issues","without incident") },
+    { id:"postop", label:"Post-op instructions", req:true, re:W("post-?op","instructions","aftercare","home care") },
+    { id:"next", label:"Next visit", req:false, re:W("next (visit|appointment)","return","follow[- ]?up","come back","recall") },
+    { id:"vitals", label:"Vital signs", req:false, re:W("blood pressure","\\bbp\\b","pulse","vitals") },
+    { id:"steri", label:"Steri-pack lot number", req:false, re:W("steri","autoclave","lot number") },
+    { id:"rx", label:"Prescription details", req:false, re:W("prescri","\\brx\\b","ibuprofen","amoxicillin","antibiotic") }
+  ];
+  const CONSENT = [
+    { id:"c_proc", label:"Procedure explained", re:W("we('re| are) (going to|doing)","procedure","treatment plan","today we") },
+    { id:"c_risk", label:"Risks discussed", re:W("risk","could","possible","chance of") },
+    { id:"c_ben", label:"Benefits discussed", re:W("benefit","will help","relieve","save the tooth","keep the tooth") },
+    { id:"c_alt", label:"Alternatives, incl. no treatment", re:W("alternative","option","instead","no treatment","do nothing","leave it") },
+    { id:"c_q", label:"Questions answered / understanding", re:W("question","understand","repeat(ed)? back") },
+    { id:"c_ok", label:"Consent given / form signed", re:W("consent","agreed?","wants to proceed","go ahead","signed") }
+  ];
+  const REFUSAL_RE = W("declin","refus","does ?n[o']t want","not (going|wanting) to","wait on");
+  const REFUSAL = [
+    { id:"r_rec", label:"What was recommended", re:W("recommend") },
+    { id:"r_risk", label:"Risks of declining explained", re:W("risk","could","worse","fracture","infection","lose the tooth") },
+    { id:"r_why", label:"Patient's reason", re:W("because","reason","cost","afford","time","scared","anxious") },
+    { id:"r_und", label:"Understanding; refusal form signed or declined", re:W("understand","form") }
+  ];
+  const EXTRA = {
+    "limited-exam": [["Onset, duration, triggers", W("started","ago","since","onset","week","day")], ["Options discussed", W("option","could","recommend")], ["Patient's decision", W("decided","wants","chose","elect")]],
+    "restorations": [["Surfaces", W("surface","mesial","distal","occlusal","buccal","lingual","\\bmod\\b")], ["Material and shade", W("shade","composite","amalgam","a[1-4]\\b")], ["Isolation", W("isolat","rubber dam","isolite","dry ?field")], ["Occlusion checked", W("occlusion","bite","articulat")]],
+    "crowns": [["Impression or scan", W("impression","scan")], ["Shade", W("shade")], ["Temporary", W("temp")], ["Cement", W("cement")]],
+    "build-ups": [["Build-up material", W("core","composite","flowable","build-?up material")], ["Post or pins", W("\\bpost\\b","\\bpins?\\b")]],
+    "extractions": [["Simple or surgical", W("simple","surgical","section","bone")], ["Hemostasis", W("gauze","hemostasis","bleeding")], ["Sutures", W("sutur")], ["Dry socket / nerve risks", W("dry socket","nerve","numb\\b","numbness","paresthesia")]],
+    "crown-lengthening": [["Bone and tissue removed", W("bone","osseous","tissue")], ["Sutures", W("sutur")], ["Dressing", W("dressing","coe-?pa[ck]","perio ?pack")]],
+    "pulpectomy": [["Canals cleaned", W("canal","pulp")], ["Medicament and temporary", W("calcium hydroxide","medicament","formocresol","temp")]],
+    "full-treatment": [["Working lengths", W("working length","length")], ["Irrigant", W("irrigat","hypochlorite","bleach","naocl","chlorhexidine","edta")], ["Obturation", W("gutta","obturat","sealer")], ["Final restoration plan", W("crown","core","build-?up")]],
+    "tmd": [["Joint and muscle findings", W("jaw","joint","tmj","click","pop","muscle")], ["Range of motion", W("opening","range of motion","\\bmm\\b","millimet")], ["Appliance or plan", W("appliance","splint","guard")]],
+    "airway": [["Sleep / breathing complaints", W("snor","sleep","apnea","breath","tired")], ["Referral or sleep study", W("refer","sleep study","physician")], ["Appliance plan", W("appliance","oral appliance","mandibular")]],
+    "airway-tmd": [["Joint and muscle findings", W("jaw","joint","tmj","click","muscle")], ["Sleep / breathing complaints", W("snor","sleep","apnea","breath")], ["Referral or sleep study", W("refer","sleep study","physician")], ["Appliance plan", W("appliance","splint","guard")]]
+  };
+  let liveItems = [], liveFinal = "", livePartial = "", liveWs = null, liveCtx = null, liveProc = null, livePaused = false, liveRefusal = false;
+  let stopMode = store.get("katahdin.stopMode") === "block" ? "block" : "warn";
+  if (store.get("katahdin.liveOn") === "off") $("liveOn").checked = false;
+  function setMode(m){ stopMode = m; store.set("katahdin.stopMode", m); $("modeWarn").setAttribute("aria-pressed", String(m === "warn")); $("modeBlock").setAttribute("aria-pressed", String(m === "block")); }
+  $("modeWarn").onclick = () => setMode("warn"); $("modeBlock").onclick = () => setMode("block"); setMode(stopMode);
+  $("liveOn").onchange = () => { store.set("katahdin.liveOn", $("liveOn").checked ? "on" : "off"); renderLive(); };
+  function liveState(t, cls){ const el = $("liveState"); el.textContent = t; el.className = "pill" + (cls ? " " + cls : ""); }
+  function buildLive(){
+    const proc = !!(type && PROC_GROUPS.includes(type.group));
+    const mk = (x, req, group) => ({ id:x.id, label:x.label, re:x.re, req, group, st:"open" });
+    liveItems = CORE.map(x => mk(x, x.req === "proc" ? proc : !!x.req, "Every appointment"));
+    CONSENT.forEach(x => liveItems.push(mk(x, proc, "Informed consent")));
+    (type && EXTRA[type.id] || []).forEach((e, i) => liveItems.push({ id:"x" + i, label:e[0], re:e[1], req:false, group:(type ? fileLabel(type) : "") + " details", st:"open" }));
+    REFUSAL.forEach(x => liveItems.push(Object.assign(mk(x, true, "If treatment is declined"), { refusal:true })));
+    liveFinal = ""; livePartial = ""; liveRefusal = false; $("liveHeard").textContent = "";
+    renderLive();
+  }
+  function scanLive(){
+    const text = liveFinal + " " + livePartial;
+    if (REFUSAL_RE.test(text)) liveRefusal = true;
+    let changed = false;
+    liveItems.forEach(it => { if (it.st === "open" && (!it.refusal || liveRefusal) && it.re.test(text)) { it.st = "done"; it.auto = true; changed = true; } });
+    if (changed) renderLive();
+  }
+  function missingReq(){ return liveItems.filter(it => it.req && it.st === "open" && (!it.refusal || liveRefusal)); }
+  function renderLive(){
+    const on = $("liveOn").checked;
+    $("liveCard").classList.toggle("hidden", !on);
+    if (!on) return;
+    if (!type) { $("liveList").replaceChildren(Object.assign(document.createElement("p"), { className:"hint", textContent:"Select an appointment type above to see its checklist." })); return; }
+    const frag = document.createDocumentFragment(), groups = {};
+    const miss = new Set(missingReq().map(x => x.id));
+    liveItems.forEach(it => {
+      if (it.refusal && !liveRefusal) return;
+      if (!groups[it.group]) {
+        const h = document.createElement("div"); h.className = "lgroup"; h.textContent = it.group; frag.appendChild(h);
+        groups[it.group] = document.createElement("ul"); groups[it.group].className = "litems"; frag.appendChild(groups[it.group]);
+      }
+      const li = document.createElement("li");
+      li.className = "litem" + (it.req ? " req" : "") + (it.st === "done" ? " done" : it.st === "na" ? " na" : "") + (!$("stopWarn").classList.contains("hidden") && miss.has(it.id) ? " miss" : "");
+      li.tabIndex = 0; li.setAttribute("role", "button");
+      li.setAttribute("aria-label", it.label + (it.req ? ", required" : "") + ", " + (it.st === "done" ? "covered" : it.st === "na" ? "not applicable" : "not covered"));
+      const box = document.createElement("span"); box.className = "box"; box.textContent = it.st === "done" ? "✓" : it.st === "na" ? "–" : "";
+      const txt = document.createElement("span"); txt.textContent = it.label;
+      if (it.req) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "Required"; txt.appendChild(t); }
+      li.append(box, txt);
+      const cycle = () => { it.st = it.st === "open" ? "done" : it.st === "done" ? "na" : "open"; it.auto = false; renderLive(); refreshStopWarn(); };
+      li.onclick = cycle;
+      li.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycle(); } };
+      groups[it.group].appendChild(li);
+    });
+    $("liveList").replaceChildren(frag);
+    const left = missingReq().length;
+    if (!liveWs) liveState(left ? left + " required open" : "All required covered", left ? "" : "ok");
+  }
+  function downsample(buf, rate){
+    const ratio = rate / 16000, n = Math.floor(buf.length / ratio), out = new Int16Array(n);
+    for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, buf[Math.floor(i * ratio)])); out[i] = v < 0 ? v * 0x8000 : v * 0x7fff; }
+    return out;
+  }
+  async function liveBegin(stream){
+    if (!$("liveOn").checked) return;
+    if (!LIVE_URL) { liveState("Live check runs on the website"); return; }
+    liveState("Connecting…");
+    try {
+      const r = await fetch(LIVE_URL); const j = await r.json();
+      if (!j.ok || !j.token) throw new Error(j.error || "no token");
+      const ws = new WebSocket("wss://streaming.assemblyai.com/v3/ws?sample_rate=16000&encoding=pcm_s16le&format_turns=true&token=" + encodeURIComponent(j.token));
+      ws.binaryType = "arraybuffer"; liveWs = ws;
+      ws.onopen = () => {
+        liveState("Listening", "on");
+        liveCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = liveCtx.createMediaStreamSource(stream);
+        liveProc = liveCtx.createScriptProcessor(4096, 1, 1);
+        liveProc.onaudioprocess = e => { if (!livePaused && ws.readyState === 1) ws.send(downsample(e.inputBuffer.getChannelData(0), liveCtx.sampleRate).buffer); };
+        src.connect(liveProc); liveProc.connect(liveCtx.destination);
+      };
+      ws.onmessage = ev => {
+        let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+        if (m.type !== "Turn") return;
+        if (m.end_of_turn) { liveFinal += " " + (m.transcript || ""); livePartial = ""; } else livePartial = m.transcript || "";
+        $("liveHeard").textContent = "Heard: " + (livePartial || (m.transcript || "")).slice(-160);
+        scanLive();
+      };
+      ws.onerror = () => liveState("Live check unavailable");
+      ws.onclose = () => { if (liveWs === ws) { liveWs = null; renderLive(); } };
+    } catch (e) { liveWs = null; liveState("Live check unavailable"); }
+  }
+  function liveEnd(){
+    livePaused = false;
+    try { liveProc && liveProc.disconnect(); } catch (e) {}
+    try { liveCtx && liveCtx.close(); } catch (e) {}
+    liveProc = null; liveCtx = null;
+    const ws = liveWs; liveWs = null;
+    if (ws) { try { if (ws.readyState === 1) ws.send(JSON.stringify({ type:"Terminate" })); } catch (e) {} setTimeout(() => { try { ws.close(); } catch (e) {} }, 1500); }
+    renderLive();
+  }
+  function refreshStopWarn(){
+    if ($("stopWarn").classList.contains("hidden")) return;
+    const m = missingReq();
+    if (!m.length) { $("stopWarnTitle").textContent = "All required items are covered."; $("stopWarnList").replaceChildren(); $("saveAnywayBtn").textContent = "Save recording"; $("saveAnywayBtn").disabled = false; $("saveAnywayBtn").classList.remove("hidden"); return; }
+    $("stopWarnTitle").textContent = m.length + " required item" + (m.length > 1 ? "s" : "") + " not covered yet:";
+    $("stopWarnList").replaceChildren(...m.map(x => Object.assign(document.createElement("li"), { textContent:x.label })));
+    $("saveAnywayBtn").textContent = "Save anyway";
+    $("saveAnywayBtn").classList.toggle("hidden", stopMode === "block");
+    $("stopWarnHint").textContent = stopMode === "block" ? "Recording is paused. Resume to cover these, or tap each item below to mark it done or N/A before saving." : "Recording is paused. Resume to cover these, tap an item below to mark it done or N/A, or save anyway.";
+  }
+  function requestStop(){
+    if ($("liveOn").checked && type && missingReq().length && rec && rec.state === "recording") {
+      try { rec.pause(); } catch (e) { return stop(); }
+      livePaused = true; pausedAt = Date.now();
+      $("stopWarn").classList.remove("hidden"); refreshStopWarn(); renderLive();
+      setStatus("Paused", "warn");
+      return;
+    }
+    stop();
+  }
+  $("resumeBtn").onclick = () => {
+    $("stopWarn").classList.add("hidden");
+    if (rec && rec.state === "paused") { rec.resume(); t0 += Date.now() - pausedAt; }
+    livePaused = false; renderLive(); setStatus("Recording… tap to stop");
+  };
+  $("saveAnywayBtn").onclick = () => { $("stopWarn").classList.add("hidden"); stop(); };
+  let pausedAt = 0;
+  window.__buildLive = buildLive;
+  buildLive();
 
   function toBase64(blob){
     return new Promise((res, rej) => {

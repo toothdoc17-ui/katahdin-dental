@@ -182,6 +182,26 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
 .litem.miss{border-color:var(--rec);box-shadow:0 0 0 2px color-mix(in srgb,var(--rec) 35%,transparent)}
 .stopwarn{border:2px solid var(--rec);border-radius:12px;padding:12px 14px;margin-top:6px;align-self:stretch}
 .stopwarn ul{margin:6px 0 10px 18px;padding:0}
+/* Katahdin theme: the favicon's green-to-pink gradient, carried through the page */
+:root{--g1:#2fc484;--g2:#f06fa4;--g1d:#0e7a52;--g2d:#b83a72;--wash1:#eef8f2;--wash2:#fdf0f6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1d:#0d5e40;--g2d:#7d2550;--wash1:#0c1a15;--wash2:#1f1019}}
+:root[data-theme="dark"]{--g1d:#0d5e40;--g2d:#7d2550;--wash1:#0c1a15;--wash2:#1f1019}
+html,body{background:linear-gradient(170deg,var(--wash1) 0%,var(--wash1) 45%,var(--wash2) 100%) fixed;background-color:var(--bg)}
+.brand{background:linear-gradient(120deg,var(--g1d) 0%,#13664a 40%,var(--g2d) 100%);border-bottom:0}
+@supports (background:linear-gradient(in oklab,red,blue)){.brand{background:linear-gradient(in oklab 120deg,#0f8a5d,#c43f7c)}.btn.primary,.seg button[aria-pressed=true],.pill.ok{background:linear-gradient(in oklab 120deg,#0f8a5d,#c43f7c)}}
+.brand::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--g1),var(--g2))}
+.brand h1 span{color:#ffe3ef}
+.card{border-color:color-mix(in srgb,var(--g1) 18%,var(--line))}
+.pair .card{background:linear-gradient(160deg,color-mix(in srgb,var(--g1) 22%,var(--surface)),color-mix(in srgb,var(--g2) 14%,var(--surface)));border-color:color-mix(in srgb,var(--g1) 45%,var(--g2))}
+#recBtn{border:5px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,var(--g1),var(--g2)) border-box}
+.btn.primary{background:linear-gradient(120deg,var(--g1d),var(--g2d));border-color:transparent;color:#fff}
+.seg button[aria-pressed=true]{background:linear-gradient(120deg,var(--g1d),var(--g2d));border-color:transparent;color:#fff}
+.guide-sum,.guide summary{background:linear-gradient(120deg,color-mix(in srgb,var(--g1) 22%,var(--surface)),color-mix(in srgb,var(--g2) 18%,var(--surface)))}
+.folder-box{border-image:none;background:linear-gradient(160deg,var(--surface),color-mix(in srgb,var(--g2) 8%,var(--surface)))}
+a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)}
+.pill.ok{background:linear-gradient(120deg,var(--g1d),var(--g2d));color:#fff}
+.live{border-top:4px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(90deg,var(--g1),var(--g2)) border-box}
+.litem.done .box{background:linear-gradient(135deg,var(--g1),var(--g2));border-color:transparent;color:#fff}
 </style>
 </head>
 <body>

@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Katahdin Dental Transcription</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="claude:search" content="A one-tap audio recorder for dental operatories. Pick a destination doctor, an appointment type and the date of service, record the visit, and it saves to Google Drive for automatic transcription. Shows two matching cue cards below the record button: a pink assistant card and a green doctor card of prompts to say aloud.">
+<meta name="claude:search" content="A one-tap audio recorder for dental operatories. Pick a destination doctor, an appointment type and the date of service, record the visit, and it saves to Google Drive for automatic transcription. Shows two matching cue cards below the record button: an orange assistant card and a green doctor card of prompts to say aloud.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -21,21 +21,21 @@
   --bg:#eef6f1;--surface:#ffffff;--ink:#0f2a20;--muted:#4f6b5f;--line:#d3e5db;
   --accent:#0e8f63;--accent-ink:#ffffff;--rec:#d6332a;--ok:#0e8f63;--warn:#9a5b00;
   --band:#0b3d2e;--band-ink:#ffffff;--glow:#3ddc97;
-  --pink-bg:#fdedf3;--pink-line:#f2c3d5;--pink-ink:#b23a6b;--pink-btn-ink:#ffffff;
+  --pink-bg:#fff1e3;--pink-line:#f6cfa6;--pink-ink:#b5530f;--pink-btn-ink:#ffffff;
   --top-bg:#c9f5df;--top-line:#5fd3a0;--top-ink:#0a5c3e;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0c1a15;--surface:#13261e;--ink:#e8f5ee;--muted:#93b3a4;--line:#22392f;
   --accent:#3ddc97;--accent-ink:#06261a;--rec:#ff5a4e;--ok:#3ddc97;--warn:#e2a23b;
   --band:#06241a;--band-ink:#e8f5ee;--glow:#3ddc97;
-  --pink-bg:#2b1720;--pink-line:#4d2a3a;--pink-ink:#f59bc2;--pink-btn-ink:#2b1720;
+  --pink-bg:#2b1c10;--pink-line:#4d3320;--pink-ink:#f7b26a;--pink-btn-ink:#2b1c10;
   --top-bg:#0f4a33;--top-line:#2fae78;--top-ink:#7ff0bd;
 }}
 :root[data-theme="dark"]{
   --bg:#0c1a15;--surface:#13261e;--ink:#e8f5ee;--muted:#93b3a4;--line:#22392f;
   --accent:#3ddc97;--accent-ink:#06261a;--rec:#ff5a4e;--ok:#3ddc97;--warn:#e2a23b;
   --band:#06241a;--band-ink:#e8f5ee;--glow:#3ddc97;
-  --pink-bg:#2b1720;--pink-line:#4d2a3a;--pink-ink:#f59bc2;--pink-btn-ink:#2b1720;
+  --pink-bg:#2b1c10;--pink-line:#4d3320;--pink-ink:#f7b26a;--pink-btn-ink:#2b1c10;
   --top-bg:#0f4a33;--top-line:#2fae78;--top-ink:#7ff0bd;
 }
 *{box-sizing:border-box}
@@ -182,7 +182,7 @@ input[type=date]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;bo
 .litem.miss{border-color:var(--rec);box-shadow:0 0 0 2px color-mix(in srgb,var(--rec) 35%,transparent)}
 .stopwarn{border:2px solid var(--rec);border-radius:12px;padding:12px 14px;margin-top:6px;align-self:stretch}
 .stopwarn ul{margin:6px 0 10px 18px;padding:0}
-/* Katahdin theme: the favicon's green-to-pink gradient, carried through the page */
+/* Katahdin theme: the favicon's green-to-orange (Maine foliage) gradient, carried through the page */
 :root{--g1:#2fc484;--g2:#f28c28;--g1d:#0e7a52;--g2d:#b5530f;--wash1:#eef8f2;--wash2:#fdf3e8}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1d:#0d5e40;--g2d:#7a3a0c;--wash1:#0c1a15;--wash2:#1f160d}}
 :root[data-theme="dark"]{--g1d:#0d5e40;--g2d:#7a3a0c;--wash1:#0c1a15;--wash2:#1f160d}
@@ -209,7 +209,8 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
   <svg class="klogo" viewBox="0 0 120 120" role="img" aria-label="Katahdin inside a tooth, with a moving voice wave">
     <defs>
       <clipPath id="ktooth"><path d="M60 14C48 6 30 6 22 18C14 30 18 50 24 62C28 72 28 88 34 104C37 112 44 112 46 104L52 80C54 74 66 74 68 80L74 104C76 112 83 112 86 104C92 88 92 72 96 62C102 50 106 30 98 18C90 6 72 6 60 14Z"/></clipPath>
-      <linearGradient id="ksky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe3b6"/><stop offset="1" stop-color="#f6a3c4"/></linearGradient>
+      <linearGradient id="ksky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe3b6"/><stop offset="1" stop-color="#ffc58a"/></linearGradient>
+      <linearGradient id="kwave" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="100" y2="0"><stop offset="0" stop-color="#7fe3b6"/><stop offset=".35" stop-color="#7fe3b6"/><stop offset=".65" stop-color="#ffa449"/><stop offset="1" stop-color="#ff8c2a"/></linearGradient>
       <linearGradient id="kmtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d5a4a"/><stop offset="1" stop-color="#123a2c"/></linearGradient>
     </defs>
     <g clip-path="url(#ktooth)">
@@ -219,7 +220,7 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
       <path d="M8 62L20 50L28 42L32 38L36 43L44 37L51 33L58 24L65 31L75 38L87 45L100 52L114 60V120H8Z" fill="url(#kmtn)"/>
       <path d="M51 33L58 24L65 31L61 30L58 33L55 31Z" fill="#ffffff" opacity=".85"/>
       <path d="M8 64Q30 56 52 62T112 61V120H8Z" fill="#0b2e22"/>
-      <g fill="#7fe3b6"><rect class="kb" x="20" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.00s"/><rect class="kb" x="26" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.13s"/><rect class="kb" x="32" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.26s"/><rect class="kb" x="38" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.39s"/><rect class="kb" x="44" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.52s"/><rect class="kb" x="50" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.65s"/><rect class="kb" x="56" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.78s"/><rect class="kb" x="62" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.01s"/><rect class="kb" x="68" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.14s"/><rect class="kb" x="74" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.27s"/><rect class="kb" x="80" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.40s"/><rect class="kb" x="86" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.53s"/><rect class="kb" x="92" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.66s"/><rect class="kb" x="98" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.79s"/></g>
+      <g fill="url(#kwave)"><rect class="kb" x="20" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.00s"/><rect class="kb" x="26" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.13s"/><rect class="kb" x="32" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.26s"/><rect class="kb" x="38" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.39s"/><rect class="kb" x="44" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.52s"/><rect class="kb" x="50" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.65s"/><rect class="kb" x="56" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.78s"/><rect class="kb" x="62" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.01s"/><rect class="kb" x="68" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.14s"/><rect class="kb" x="74" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.27s"/><rect class="kb" x="80" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.40s"/><rect class="kb" x="86" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.53s"/><rect class="kb" x="92" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.66s"/><rect class="kb" x="98" y="62" width="3.4" height="18" rx="1.7" style="animation-delay:0.79s"/></g>
     </g>
     <path d="M60 14C48 6 30 6 22 18C14 30 18 50 24 62C28 72 28 88 34 104C37 112 44 112 46 104L52 80C54 74 66 74 68 80L74 104C76 112 83 112 86 104C92 88 92 72 96 62C102 50 106 30 98 18C90 6 72 6 60 14Z" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
     <path class="kspark" d="M104 8L106 14L112 16L106 18L104 24L102 18L96 16L102 14Z" fill="#ffffff"/>

@@ -625,8 +625,12 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 #dsModal .ds-card h3{margin:0;font:700 1.25rem/1.2 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink)}
 #dsModal .ds-card .x{margin-left:auto;border:0;background:none;font-size:1.5rem;color:var(--muted);cursor:pointer;min-width:44px;min-height:44px}
 #dsModal .ds-card .hd{display:flex;align-items:center;gap:10px}
-#dsModal .ways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-@media(max-width:640px){#dsModal .ways{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#dsModal .ways{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:760px){#dsModal .ways{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){#dsModal .ways{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#dsModal .ds-pl{font-size:.95rem;color:var(--ink);font-weight:800}
+#dsModal .ds-pl textarea{border:2px solid #0e8f8a;font-weight:400}
+#dsModal .ds-addlab{font:700 .74rem/1 -apple-system,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:-4px}
 #dsModal .ways button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 .92rem/1.2 -apple-system,sans-serif;cursor:pointer;min-height:76px}
 #dsModal .ways button span{font-weight:500;font-size:.74rem;color:var(--muted)}
 #dsModal .ways button[aria-pressed=true]{border-color:#0e8f8a;background:#e6f5f4;color:#0f3b4c}
@@ -1107,7 +1111,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
           <div>
             <h3>How it works</h3>
             <ol class="steps">
-              <li><span class="n">1</span><div><b>Start a New Patient Case</b>Speak the findings, upload a file from Drive or your device, paste notes, or tap Cue Cards to tick findings.</div></li>
+              <li><span class="n">1</span><div><b>Start with the Problem List</b>Every New Patient Case starts from the problem list. Type or paste it, snap a photo or screenshot of the odontogram, speak it, upload a file, or tick Cue Cards.</div></li>
               <li><span class="n">2</span><div><b>Set the three Diagnostic Directives</b>Perio Diagnosis, Biomechanical Stress and Caries Risk. No plan is built until all three are set.</div></li>
               <li><span class="n">3</span><div><b>Steer it with Directives</b>Strategy, Options, Pros &amp; Cons, Phasing, Influencer, Fee, Scope, Dental IQ and Voice. The defaults are already set.</div></li>
               <li><span class="n">4</span><div><b>Build, check and edit</b>The recommended option always sits second to last, and fees are wide estimates from your Fee Range Directory. Click any text to edit it.</div></li>
@@ -1256,14 +1260,23 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
             <label class="f">Patient name<input type="text" id="dsName" autocomplete="off" placeholder="First Last"></label>
             <label class="f">Date<input type="date" id="dsDate"></label>
           </div>
-          <div class="ways" role="group" aria-label="How to add findings">
-            <button type="button" data-way="voice" aria-pressed="true">&#127908; Voice<span>Talk through the case</span></button>
+          <label class="f ds-pl">Problem List · the starting point<textarea id="dsRaw" rows="7" placeholder="One problem per line, e.g.&#10;Missing #2, 3, 14, 15&#10;#4 and #13 hopeless, mobility 3&#10;Generalized bone loss&#10;Chief complaint, medical history and goals can go here too."></textarea></label>
+          <div class="ds-addlab">Build the Problem List with</div>
+          <div class="ways" role="group" aria-label="Ways to build the Problem List">
+            <button type="button" data-way="paste" aria-pressed="true">&#128203; Type / Paste<span>Write or paste the list</span></button>
+            <button type="button" data-way="odo" aria-pressed="false">&#129463; Odontogram<span>Photo or screenshot</span></button>
+            <button type="button" data-way="voice" aria-pressed="false">&#127908; Voice<span>Speak the list</span></button>
             <button type="button" data-way="upload" aria-pressed="false">&#128196; Upload<span>Drive or this device</span></button>
-            <button type="button" data-way="paste" aria-pressed="false">&#128203; Paste<span>Notes or a problem list</span></button>
             <button type="button" data-way="cues" aria-pressed="false">&#9745; Cue Cards<span>Tick the findings</span></button>
           </div>
-          <div class="way" data-pane="voice">
-            <p class="tg-d">Tap the mic and talk through the case: chief complaint, findings, medical history, goals. Findings that match a Cue Card are ticked as you speak.</p>
+          <div class="way" data-pane="odo" hidden>
+            <p class="tg-d">Take a photo or screenshot of the odontogram (the patient's tooth chart), then choose it here or paste it with Ctrl+V. Sherpa reads the charted conditions into the Problem List by tooth number. Check every line it adds.</p>
+            <label class="f">Odontogram photo or screenshot<input type="file" id="dsOdo" accept="image/*"></label>
+            <img id="dsOdoPrev" alt="Odontogram preview" hidden style="max-height:240px;max-width:100%;object-fit:contain;border-radius:8px;border:1px solid var(--line);align-self:flex-start">
+            <div class="acts" style="justify-content:flex-start"><button class="btn" id="dsOdoRead" type="button" disabled>Read the odontogram</button></div>
+          </div>
+          <div class="way" data-pane="voice" hidden>
+            <p class="tg-d">Tap the mic and speak the problem list, then the chief complaint, medical history and goals. Findings that match a Cue Card are ticked as you speak.</p>
             <button class="btn mic" id="dsMic" type="button">&#127908; Start talking</button>
             <div class="heard" id="dsHeard"></div>
           </div>
@@ -1277,18 +1290,17 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
             <p class="tg-d">Drive reads Google Docs, PDFs and Word files. From this device, use a text file, or put PDFs and Word files in Drive first.</p>
           </div>
           <div class="way" data-pane="paste" hidden>
-            <p class="tg-d">Paste anything: a chart note, a problem list, an old TPP P2, a perio summary.</p>
+            <p class="tg-d">Type the problem list in the box above, one problem per line, or paste one from a chart note, an old TPP P2 or a perio summary.</p>
           </div>
           <div class="way" data-pane="cues" hidden>
             <div class="cardbtns" id="dsCardBtns"></div>
             <div class="acts" style="justify-content:flex-start"><button class="btn" id="dsCueRefresh" type="button">Refresh cues from the Sheet</button><span class="ds-state" id="dsCueState"></span></div>
           </div>
-          <label class="f">Everything gathered so far (edit freely)<textarea id="dsRaw" rows="7" placeholder="Findings, chief complaint, medical history, goals…"></textarea></label>
           <details>
-            <summary class="tg-d" style="cursor:pointer">Case fields (filled when you tap Organize)</summary>
+            <summary class="tg-d" style="cursor:pointer">Organized case (filled when you tap Organize the Problem List)</summary>
             <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
               <label class="f">Chief complaint (patient's words)<input type="text" id="dsCC"></label>
-              <label class="f">Problems / findings (one per line)<textarea id="dsProblems" rows="5"></textarea></label>
+              <label class="f">Problem List, organized (one per line)<textarea id="dsProblems" rows="5"></textarea></label>
               <label class="f">Relevant medical<input type="text" id="dsMed"></label>
               <label class="f">Patient desires &amp; goals (patient's words)<input type="text" id="dsGoals"></label>
               <label class="f">Doctor's notes (not shown to patient)<textarea id="dsDocNotes" rows="2"></textarea></label>
@@ -1297,7 +1309,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
           <p class="ds-state" id="dsIntakeState" role="status" aria-live="polite"></p>
           <div class="acts">
             <button class="btn" id="dsExample" type="button">Load example</button>
-            <button class="btn" id="dsOrganize" type="button">Organize findings</button>
+            <button class="btn" id="dsOrganize" type="button">Organize the Problem List</button>
             <button class="btn primary" id="dsStart" type="button">Save &amp; set Directives &rarr;</button>
           </div>
         </div>
@@ -4157,7 +4169,7 @@ const clr=document.getElementById("clearResultsBtn");if(clr)clr.addEventListener
     $("dsName").value = draft.name; $("dsDate").value = draft.date || today();
     ["raw", "cc", "problems", "med", "goals", "docNotes"].forEach(k => { $(fieldId(k)).value = draft.intake[k] || ""; });
     $("dsHeard").textContent = ""; istate(""); $("dsDriveList").innerHTML = "";
-    setWay(c ? "paste" : "voice"); renderCardBtns(); pop("dsIntake", true);
+    setWay("paste"); renderCardBtns(); pop("dsIntake", true);
     setTimeout(() => $("dsName").focus(), 30);
   }
   const fieldId = k => ({ raw: "dsRaw", cc: "dsCC", problems: "dsProblems", med: "dsMed", goals: "dsGoals", docNotes: "dsDocNotes" })[k];
@@ -4264,7 +4276,7 @@ const clr=document.getElementById("clearResultsBtn");if(clr)clr.addEventListener
     let t = await f.text();
     if (/\.html?$/i.test(f.name)) t = new DOMParser().parseFromString(t, "text/html").body.innerText || t;
     addRaw(t); const hits = tickFromText(t); renderCardBtns();
-    istate(`Added ${f.name}.${hits.length ? " Ticked " + hits.length + " matching cues." : ""} Tap Organize findings to sort it into the case.`);
+    istate(`Added ${f.name}.${hits.length ? " Ticked " + hits.length + " matching cues." : ""} Tap Organize the Problem List to sort it into the case.`);
   };
   let mcp = null;
   const getMcp = async () => { if (!mcp && window.claude) mcp = await claude.use("mcp"); return mcp; };
@@ -4290,7 +4302,7 @@ const clr=document.getElementById("clearResultsBtn");if(clr)clr.addEventListener
       const p = r.payload; let t = typeof p === "string" ? p : (p && (p.content || p.text)) || payloadText(p);
       if (typeof t !== "string") t = payloadText(t);
       addRaw(t.slice(0, 20000)); const hits = tickFromText(t); renderCardBtns();
-      istate(`Read in.${hits.length ? " Ticked " + hits.length + " matching cues." : ""} Tap Organize findings to sort it into the case.`);
+      istate(`Read in.${hits.length ? " Ticked " + hits.length + " matching cues." : ""} Tap Organize the Problem List to sort it into the case.`);
     } catch (e2) { istate("That file couldn't be read."); }
   });
 
@@ -4323,14 +4335,14 @@ const clr=document.getElementById("clearResultsBtn");if(clr)clr.addEventListener
   const parseJson = t => { t = String(t || "").trim().replace(/^```(?:json)?\s*|\s*```$/g, ""); const a = t.indexOf("{"), b = t.lastIndexOf("}"); return JSON.parse(t.slice(a, b + 1)); };
   $("dsOrganize").onclick = async () => {
     readIntake();
-    if (!draft.intake.raw.trim()) { istate("Add something first: talk, upload, paste or tick cues."); return; }
+    if (!draft.intake.raw.trim()) { istate("Start with the Problem List: type it, snap the odontogram, speak it, upload it or tick Cue Cards."); return; }
     const s = await getSampler(); if (!s) { istate("The AI isn't available in this view. Fill the case fields by hand."); return; }
     const all = CUES.flatMap(c => c.secs.flatMap(x => x.cues.map(q => q.t)));
     istate("Organizing… about 10–20 seconds.");
     $("dsOrganize").disabled = true;
     try {
       const res = await s(`You organize a dentist's raw case notes for a treatment-planning tool. Use only what the notes say. Never invent findings.
-Return ONLY JSON: {"name":"patient name if stated else empty","cc":"chief complaint, in the patient's words if quoted","problems":["one finding per line, clinical shorthand, keep tooth numbers"],"med":"relevant medical history, short","goals":"patient desires and goals","docNotes":"doctor's planning notes or preferences","cues":[{"cue":"exact text from the CUE LIST","teeth":"tooth numbers or sites if stated"}]}
+Return ONLY JSON: {"name":"patient name if stated else empty","cc":"chief complaint, in the patient's words if quoted","problems":["the PROBLEM LIST: one problem per line, clinical shorthand, keep tooth numbers, most serious first"],"med":"relevant medical history, short","goals":"patient desires and goals","docNotes":"doctor's planning notes or preferences","cues":[{"cue":"exact text from the CUE LIST","teeth":"tooth numbers or sites if stated"}]}
 CUE LIST (pick only those clearly supported):
 ${all.join("\n")}
 
@@ -4346,11 +4358,49 @@ ${draft.intake.raw.slice(0, 15000)}`, { modelTier: "default", cache: false });
     } catch (e) { istate("That didn't come back in a usable form. Try again, or fill the fields by hand."); }
     finally { $("dsOrganize").disabled = false; }
   };
+  // Odontogram: a photo or screenshot of the patient's tooth chart, read into the Problem List.
+  let odoFile = null, odoUrl = "";
+  function setOdo(f){
+    if (!f || !/^image\//.test(f.type)) { istate("That isn't an image. Choose a photo or screenshot of the odontogram."); return; }
+    odoFile = f; if (odoUrl) URL.revokeObjectURL(odoUrl); odoUrl = URL.createObjectURL(f);
+    $("dsOdoPrev").src = odoUrl; $("dsOdoPrev").hidden = false; $("dsOdoRead").disabled = false;
+    istate("Odontogram ready. Tap Read the odontogram.");
+  }
+  $("dsOdo").onchange = () => setOdo($("dsOdo").files[0]);
+  $("dsIntake").addEventListener("paste", e => {
+    const it = Array.from((e.clipboardData && e.clipboardData.items) || []).find(x => /^image\//.test(x.type)); if (!it) return;
+    e.preventDefault(); setWay("odo"); setOdo(it.getAsFile());
+  });
+  $("dsOdoRead").onclick = async () => {
+    if (!odoFile) return;
+    const s = await getSampler();
+    const lim = s && typeof s.limits === "function" ? await s.limits().catch(() => null) : null;
+    if (!s || !lim || !lim.images) { istate("Reading chart images works in the Claude version of Katahdin. Type the Problem List from the chart for now."); return; }
+    const all = CUES.flatMap(c => c.secs.flatMap(x => x.cues.map(q => q.t)));
+    $("dsOdoRead").disabled = true; istate("Reading the odontogram… about 20–40 seconds.");
+    try {
+      const res = await s(`The image is a dental odontogram (a patient's tooth chart): a screenshot from practice-management software or a photo of a paper chart. Read it and turn it into a dentist's PROBLEM LIST.
+Return ONLY JSON: {"problems":["one problem per line in clinical shorthand with tooth numbers, e.g. '#19 MOD recurrent decay', '#30 fractured cusp', 'Missing #2, 3, 14, 15'"],"unclear":["marks you could not read with certainty, with '?'"],"notation":"Universal | FDI | Palmer | unknown","cues":[{"cue":"exact text from the CUE LIST","teeth":"tooth numbers"}]}
+Rules: use Universal numbering (1-32, A-T); if the chart uses FDI or Palmer, convert and set notation. List every charted problem or treatment-planned item (decay, fractures, failing or open restorations, missing, impacted, periapical lesions, root canals needing attention, implants, bridges, perio notes). Group missing teeth on one line. Do not list sound existing restorations unless the chart marks them for treatment. Never guess: put unclear marks in "unclear".
+CUE LIST:
+${all.join("\n")}`, { images: [odoFile], modelTier: "default", cache: false });
+      const j = parseJson(res && res.text);
+      const lines = (j.problems || []).map(String).filter(Boolean);
+      const unclear = (j.unclear || []).map(String).filter(Boolean);
+      if (!lines.length && !unclear.length) throw new Error("empty");
+      addRaw(lines.join("\n") + (unclear.length ? "\nCheck on chart: " + unclear.join("; ") : ""));
+      let n = 0; (j.cues || []).forEach(x => { const card = cardOf(x.cue); if (!card) return; const k = cueKey(card, x.cue); if (!draft.intake.cues[k]) { draft.intake.cues[k] = { teeth: x.teeth || "" }; n++; } });
+      renderCardBtns();
+      istate(`Added ${lines.length} problem${lines.length === 1 ? "" : "s"} from the odontogram${n ? ", ticked " + n + " cues" : ""}${j.notation && !/universal|unknown/i.test(j.notation) ? ", converted from " + j.notation + " numbering" : ""}. Check them against the chart.`);
+    } catch (e) { istate(e && e.code === "image_rejected" ? "That image couldn't be read. Try a clearer photo or a screenshot." : "The odontogram didn't come back in a usable form. Try a clearer image, or type the list."); }
+    finally { $("dsOdoRead").disabled = false; }
+  };
+
   $("dsExample").onclick = () => {
     $("dsName").value = $("dsName").value || "Sample Patient";
-    $("dsRaw").value = "Chief complaint: \"My upper teeth have issues and I want to fix them.\" Missing #2, 3, 14, 15. History of periodontal disease with generalized bone loss. #4 and #13 loose and painful, hopeless. Upper front teeth worn and the patient doesn't like how they look. TMJ arthritis, jaw instability. Sinuses pneumatized upper left and right, limited bone for implants. Lower arch in fair condition. Medical: multiple joint replacements, high cholesterol. Goals: \"Get things healthy and stable.\" Doctor note: upper arch first; six upper anteriors worth keeping; considering 2 implants per side after sinus lifts.";
+    $("dsRaw").value = "Missing #2, 3, 14, 15\n#4 and #13 mobile, painful, hopeless\nGeneralized horizontal bone loss (history of periodontitis)\nSinus pneumatization upper left and right, limited bone for implants\nUpper anteriors worn; patient dislikes appearance\nTMJ arthritis, jaw instability\nLower arch fair\nChief complaint: \"My upper teeth have issues and I want to fix them.\"\nMedical: multiple joint replacements, high cholesterol\nGoals: \"Get things healthy and stable.\"\nDoctor note: upper arch first; six upper anteriors worth keeping; considering 2 implants per side after sinus lifts.";
     const hits = tickFromText($("dsRaw").value); renderCardBtns();
-    istate("Example loaded" + (hits.length ? `, ${hits.length} cues ticked` : "") + ". Tap Organize findings, or Save.");
+    istate("Example loaded" + (hits.length ? `, ${hits.length} cues ticked` : "") + ". Tap Organize the Problem List, or Save.");
   };
   $("dsStart").onclick = () => {
     readIntake(); stopMic();
@@ -4364,7 +4414,7 @@ ${draft.intake.raw.slice(0, 15000)}`, { modelTier: "default", cache: false });
     if (!cur) return;
     $("dsPtName").textContent = (cur.name || "Patient") + " · " + fmtDate(cur.date);
     const cl = cueLines(cur.intake);
-    $("dsPtMini").textContent = [cur.intake.cc && "CC: " + cur.intake.cc, (cur.intake.problems || "").split("\n").filter(Boolean).slice(0, 4).join("\n"), cl.length ? cl.length + " cue findings ticked" : ""].filter(Boolean).join("\n") || "No findings yet. Tap Edit findings.";
+    $("dsPtMini").textContent = [cur.intake.cc && "CC: " + cur.intake.cc, "Problem List:\n" + ((cur.intake.problems || "").split("\n").filter(Boolean).slice(0, 4).join("\n") || "(empty)"), cl.length ? cl.length + " cue findings ticked" : ""].filter(Boolean).join("\n") || "No findings yet. Tap Edit findings.";
   }
   $("dsEditIntake").onclick = () => { if (cur) openIntake(cur); };
 
@@ -4517,7 +4567,7 @@ ${UNIT_FEES}
 CASE:
 Patient: ${c.name || "the patient"}
 Chief complaint: ${i.cc || "(not given)"}
-Problems / findings:
+PROBLEM LIST (the starting point: every problem must be addressed by the options or plan, or named as monitored):
 ${[i.problems, ...cl].filter(Boolean).join("\n") || "(none listed)"}
 Relevant medical: ${i.med || "(none)"}
 Patient desires and goals: ${i.goals || "(not given)"}
@@ -4587,7 +4637,7 @@ Doctor's notes (follow them; never quote them to the patient): ${i.docNotes || "
   $("dsBuild").onclick = async () => {
     if (busy || !cur) return;
     const miss = missingDiag(cur.dir); if (miss.length) { state("Set " + miss.join(", ") + " first."); return; }
-    if (!(cur.intake.problems || "").trim() && !cueLines(cur.intake).length) { state("Add findings first: tap Edit findings."); return; }
+    if (!(cur.intake.problems || "").trim() && !cueLines(cur.intake).length) { state("Add a Problem List first: tap Edit findings."); return; }
     const s = await getSampler(); if (!s) { state("The AI planner isn't available in this view."); return; }
     busy = true; $("dsBuild").disabled = true; state("Building the options workup… about 30–60 seconds.");
     try {

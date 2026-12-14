@@ -361,7 +361,10 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 #perioModal .pname .pnum{background:var(--ink);color:var(--surface)}
 #perioModal .btn.sm{padding:5px 10px;font-size:.9rem}
 #perioModal .pauto{margin-left:auto}
-#perioModal .pback{font-size:1rem;padding:7px 16px!important}
+#perioModal .modal-box{position:relative;padding-top:64px}
+#perioModal .pback{position:absolute;top:12px;right:16px;z-index:2;font-size:1.05rem;padding:9px 20px!important;background:#f76707!important;background-image:none!important;color:#fff!important;border:2px solid #fff!important;border-radius:999px;box-shadow:0 0 0 2px #f76707,0 4px 14px rgba(247,103,7,.45)}
+#perioModal .pback:hover{background:#e8590c!important;box-shadow:0 0 0 2px #e8590c,0 6px 18px rgba(232,89,12,.55)}
+#perioModal .pback:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .pbar2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:.85rem}
 .pbar2 .seg button{min-height:30px;padding:3px 14px;font-weight:700}
 .pmini{color:var(--muted)}.pmini b{color:#7c3aed}

@@ -266,7 +266,7 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
 .result-btn{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .result-btn .btn.big{font-size:1.05rem;padding:14px 22px;min-width:240px;font-weight:600}
 .result-btn .btn:disabled{opacity:.5;cursor:default}
-.result-btn .btn.working{--p:0%;opacity:1;cursor:progress;color:var(--ink);border-color:var(--accent);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 38%,var(--surface)) var(--p),var(--surface) var(--p));transition:background .9s linear;font-variant-numeric:tabular-nums}
+.result-btn .btn.working{--p:0%;opacity:1;cursor:progress;color:var(--ink);border-color:var(--accent);background:linear-gradient(90deg,transparent var(--p),var(--surface) var(--p)),linear-gradient(90deg,color-mix(in srgb,var(--warn) 60%,var(--surface)),color-mix(in srgb,var(--accent) 60%,var(--surface)));font-variant-numeric:tabular-nums}
 .result-btn .btn.done-flash{animation:doneflash .9s ease-out 1}
 @keyframes doneflash{0%{box-shadow:0 0 0 0 var(--accent)}100%{box-shadow:0 0 0 12px transparent}}
 @media(prefers-reduced-motion:reduce){.result-btn .btn.working{transition:none}.result-btn .btn.done-flash{animation:none}}
@@ -297,7 +297,7 @@ a.folder-box[href]:hover,a.folder-box[href]:focus-visible{border-color:var(--g2)
 .perio-head label{display:flex;gap:8px;align-items:center;font-weight:600;flex:1;min-width:220px}
 .perio-head input{flex:1;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .perio-now{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
-.perio-wrap{overflow:auto;max-height:52vh;border:1px solid var(--line);border-radius:10px}
+.perio-wrap{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:10px}
 table.perio{border-collapse:collapse;font-size:.78rem;font-variant-numeric:tabular-nums;width:100%}
 table.perio th,table.perio td{border:1px solid var(--line);padding:3px 2px;text-align:center;min-width:16px}
 table.perio th{background:var(--bg);position:sticky;top:0}
@@ -311,7 +311,73 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 .add-list button{text-align:left}
 .add-list button.sel{border-color:var(--accent);background:var(--top-bg)}
 .rb-text.small{min-height:110px;max-height:28vh}
-#perioMic.listening,#addMic.listening{background:var(--rec);border-color:var(--rec);color:#fff}
+#perioMic.listening,#addMic.listening,#missMic.listening{background:var(--rec);border-color:var(--rec);color:#fff}
+.miss-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--top-bg);border:2px solid var(--top-line)}
+.miss-bar label{font-weight:600;color:var(--top-ink)}
+.pc-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.pc-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+.pc-legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px;border-radius:2px}
+.pchart{display:grid;grid-template-columns:74px repeat(16,60px);font-size:.8rem;font-variant-numeric:tabular-nums;background:var(--surface);color:var(--ink);width:max-content}
+.pchart>div{border-bottom:1px solid var(--line)}
+.pc-lab{position:sticky;left:0;z-index:1;background:var(--bg);font-weight:700;padding:2px 6px;white-space:nowrap;display:flex;align-items:center;font-size:.78rem}
+.pc-lab.r-bleed{color:var(--rec)}.pc-lab.r-rec{color:#3f7d3a}.pc-lab.r-cal,.pc-lab.r-plq{color:#2563eb}.pc-lab.r-mob{color:#7a5c00}
+.pc-cell{display:flex;align-items:stretch;border-left:1px solid var(--line);min-height:22px}
+.pc-cell.mid,.pc-num.mid{border-left:3px solid var(--ink)}
+.pc-cell span{flex:1;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:4px}
+.pc-cell span:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.pc-cell span.cur{outline:2px solid var(--accent);outline-offset:-2px;background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.pc-cell span.d4{color:var(--warn);font-weight:700}
+.pc-cell span.d6{color:var(--rec);font-weight:800}
+.pc-cell span.pc-b{color:var(--rec);font-weight:800}
+.pc-cell span.pc-p{color:#2563eb;font-weight:800}
+.pc-cell.miss{background:repeating-linear-gradient(45deg,transparent,transparent 3px,var(--line) 3px,var(--line) 6px)}
+.pc-num{display:flex;align-items:center;justify-content:center;gap:4px;background:color-mix(in srgb,var(--muted) 22%,var(--surface));font-weight:700;cursor:pointer;border-left:1px solid var(--line);min-height:26px}
+.pc-num.cur{background:var(--accent);color:var(--accent-ink)}
+.pc-num .m{color:var(--rec);font-size:.72rem}
+.pc-art{grid-column:2/-1;line-height:0}
+.pc-art svg{display:block;color:var(--ink)}
+.pc-lab.art{min-height:84px;font-size:.95rem}
+.pc-in{width:100%;min-width:0;font:inherit;padding:0;border:1px solid var(--accent);border-radius:4px;text-align:center;background:var(--surface);color:var(--ink)}
+#perioNameMic.listening{background:var(--rec);border-color:var(--rec);color:#fff}
+#perioModal{padding:0;margin:0!important;z-index:60}
+#perioModal .modal-box{max-width:none;width:100%;height:100%;max-height:none;border-radius:0;border:0;padding:24px 16px 10px;overflow:hidden;gap:6px}
+#perioModal .perio-wrap{max-height:none;flex:1 1 auto;min-height:120px;overflow:hidden;border:0}
+.phead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.phead h3{flex:1;font-size:1.15rem}
+.pback{font-size:1.05rem;font-weight:700;padding:10px 18px!important}
+.pauto{font-size:.82rem;color:var(--ok);font-weight:600}
+.psteps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.psteps .s-half{grid-column:span 3}.psteps .s-full{grid-column:span 6}.psteps .s-third{grid-column:span 2}
+.psteps .s-third b{min-width:0}
+@media (max-width:900px){.psteps .s-half,.psteps .s-third{grid-column:span 6}}
+#perioModal .pstep{padding:4px 8px}
+#perioModal .pstep .phint{font-size:.84rem}
+#perioModal #perioState{margin:0;font-size:.85rem}
+.ptop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.pf{display:flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.pf.pname{border:2px solid var(--top-line);background:var(--top-bg)}
+.pf input{font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:150px}
+#perioModal .pnum{flex:none;min-width:26px;height:26px;padding:0 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:.85rem}
+#perioModal .pname .pnum{background:var(--ink);color:var(--surface)}
+#perioModal .btn.sm{padding:5px 10px;font-size:.9rem}
+#perioModal .pauto{margin-left:auto}
+#perioModal .pback{font-size:1rem;padding:7px 16px!important}
+.pbar2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:.85rem}
+.pbar2 .seg button{min-height:30px;padding:3px 14px;font-weight:700}
+.pmini{color:var(--muted)}.pmini b{color:#7c3aed}
+#perioModal .pf .pnum{background:#7c3aed;color:#fff}
+#perioModal .pname .pnum{background:var(--ink);color:var(--surface)}
+.pstep{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.pstep .pnum{flex:none;min-width:28px;height:28px;padding:0 9px;border-radius:999px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:.9rem}
+.pstep.pname{border-width:2px;border-color:var(--top-line);background:var(--top-bg)}
+.pstep.pname .pnum{background:var(--ink);color:var(--surface)}
+.pstep b{min-width:170px}
+.pstep input{flex:1;min-width:180px;font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.pstep .phint{flex:1;min-width:220px;color:var(--muted);font-size:.9rem}
+.pstep .btn{padding:7px 12px}
+.pchart .pc-cell{font-size:.95rem}
+.pchart .pc-cell span.cur{font-weight:800}
+.miss-bar input{flex:1;min-width:180px;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--top-line);background:var(--surface);color:var(--ink)}
 .recgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 .recside,.cueside{min-width:0}
 .cueside>*+*{margin-top:16px}
@@ -377,6 +443,42 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 .mpanel ol{margin:0;padding-left:20px;font-size:.88rem;line-height:1.45}
 .mpanel .alt{border-top:0;padding-top:0;margin-top:0;text-align:left}
 .mpanel .alt .row{justify-content:flex-start}
+
+.reasonrow{background:color-mix(in srgb,#3b82f6 9%,transparent);box-shadow:inset 4px 0 0 #3b82f6;padding-left:18px;margin-left:-18px;padding-right:18px;margin-right:-18px}
+.reasonrow .sctl select{border-color:#3b82f6;background-color:color-mix(in srgb,#3b82f6 8%,var(--surface))}
+.reasonrow.need{box-shadow:inset 4px 0 0 var(--pink-ink)}
+.recgrid.nocue{grid-template-columns:minmax(0,1fr)!important}
+.recgrid.nocue .cueside{display:none}
+.recgrid.nocue .rec{max-width:520px;margin-inline:auto}
+.emailbox{margin-top:12px;padding:12px 16px}
+.emrow{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.emtitle{font-weight:600}
+.emfields{margin-top:10px}
+.emfields input{width:100%;max-width:420px;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-sizing:border-box}
+.emnote{margin:6px 0 0;font-size:.85em;color:var(--muted)}
+/* Upload option inside the Recording box */
+.rec .alt{margin-top:6px;padding-top:12px;border-top:1px dashed var(--line)}
+.rec .alt .row{flex-direction:column;align-items:stretch;gap:6px}
+.rec .alt .btn{text-align:center;padding:8px 12px;font-size:.9rem}
+.rec .alt .hint{font-size:.74rem;line-height:1.35}
+.rec .alt [data-tip]:hover::after,.rec .alt [data-tip]:focus-within::after{max-width:220px}
+/* Section colors: 3 Results blue, 4 More Tools violet, 5 Reference rose (1 and 2 keep green and orange) */
+:root{--vio-bg:#f3effa;--vio-line:#cfc2e6;--vio-ink:#5b3f8c;--rose-bg:#fbeff3;--rose-line:#e8c1cf;--rose-ink:#8c3555}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--vio-bg:#1d1828;--vio-line:#3f3358;--vio-ink:#c7b3ea;--rose-bg:#2a161e;--rose-line:#57303f;--rose-ink:#eab0c4}}
+:root[data-theme="dark"]{--vio-bg:#1d1828;--vio-line:#3f3358;--vio-ink:#c7b3ea;--rose-bg:#2a161e;--rose-line:#57303f;--rose-ink:#eab0c4}
+.results{background:var(--info-bg);border:1px solid var(--info-line);border-radius:16px;padding:16px}
+.results>h2{color:var(--info-ink)}
+.results .card{border-color:var(--info-line)}
+.results .result-btn.raw,.results .result-btn.note,.results .result-btn.lmn{border-top:4px solid var(--info-ink)}
+.tools{background:var(--vio-bg);border:1px solid var(--vio-line);border-radius:16px;padding:16px}
+.tools .card{border-color:var(--vio-line);border-top:4px solid var(--vio-ink)}
+#folders{--info-bg:var(--rose-bg);--info-line:var(--rose-line);--info-ink:var(--rose-ink)}
+.group-label:has(+ .results) span{background:var(--info-ink);color:var(--info-bg)}
+.group-label:has(+ .results){color:var(--info-ink)}
+.group-label:has(+ .tools) span{background:var(--vio-ink);color:var(--vio-bg)}
+.group-label:has(+ .tools){color:var(--vio-ink)}
+.group-label:has(+ #folders) span{background:var(--rose-ink);color:var(--rose-bg)}
+.group-label:has(+ #folders){color:var(--rose-ink)}
 </style>
 </head>
 <body>
@@ -401,7 +503,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     <path class="kspark" d="M104 8L106 14L112 16L106 18L104 24L102 18L96 16L102 14Z" fill="#ffffff"/>
   </svg>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
-  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.13</small></h1>
+  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.19</small></h1>
 </header>
 <main class="stack">
   <div class="group-label" role="presentation"><span>1</span>Set Up</div>
@@ -417,6 +519,10 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       <div class="slabel"><b>Appointment Type</b><span class="tag req">Required</span><span class="info" tabindex="0" data-tip="Sets the cue card and chart note format. Need another type? Email Dr. Roy with your suggestion.">i</span></div>
       <div class="sctl"><select id="typeSelect" aria-label="Appointment type"></select></div>
     </div>
+    <div class="srow reasonrow hidden" id="reasonCard">
+      <div class="slabel"><b>Limited Exam Reason</b><span class="tag req">Required</span><span class="info" tabindex="0" data-tip="Picks a focused cue card and chart note template for this kind of visit.">i</span></div>
+      <div class="sctl"><select id="reasonSelect" aria-label="Limited Exam reason"></select></div>
+    </div>
     <div class="srow" id="dosCard">
       <div class="slabel"><b>Date of Service</b><span class="tag">Default: today</span><span class="info" tabindex="0" data-tip="Defaults to today's recording date. Pick another date to do a note for an earlier visit.">i</span></div>
       <div class="sctl"><input type="date" id="dosInput" aria-label="Date of service"></div>
@@ -429,6 +535,10 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     <label class="srow" for="liveOn">
       <span class="slabel"><b>Live Compliance Check</b><span class="tag">Default: on</span><span class="info" tabindex="0" data-tip="Listens while you record and checks off cue card items as they're said, so you can see what's still missing.">i</span></span>
       <span class="sctl"><input type="checkbox" class="switch" id="liveOn" checked></span>
+    </label>
+    <label class="srow" for="cueOn">
+      <span class="slabel"><b>Cue Cards</b><span class="tag">Default: on</span><span class="info" tabindex="0" data-tip="Shows the Cue Card beside the recorder: the prompts to say and the items to cover. Turn off to show the recorder alone.">i</span></span>
+      <span class="sctl"><input type="checkbox" class="switch" id="cueOn" checked></span>
     </label>
     <label class="srow" for="cmdOn">
       <span class="slabel"><b>Hands-Free Voice Commands</b><span class="tag">Default: on</span><span class="info" tabindex="0" data-tip="Control the recording by voice. Say: Katahdin pause, Katahdin resume, or Katahdin stop and save.">i</span></span>
@@ -461,6 +571,16 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     <div class="row hidden" id="after">
       <button class="btn primary" id="retryBtn">Try Drive Again</button>
       <button class="btn" id="saveBtn">Save a Copy</button>
+    </div>
+    <div class="alt" id="fallback">
+      <div class="alt-title">Or Upload a File Instead</div>
+      <div class="row">
+        <a class="btn alt-btn up-link" id="upRec" target="_blank" rel="noopener" aria-disabled="true" data-tip="Opens this doctor's Recordings folder in Google Drive. Drag in or upload an audio file there, and the transcript and chart note follow automatically.">Upload a Recording</a>
+        <a class="btn alt-btn up-link" id="upTx" target="_blank" rel="noopener" aria-disabled="true" data-tip="Opens this doctor's Recordings folder in Google Drive. Drag in or upload a transcript there (text, Word or PDF), and a chart note is written from it automatically.">Upload a Transcript</a>
+        <input type="file" id="filePick" accept="audio/*,video/*" class="hidden">
+        <input type="file" id="transcriptPick" accept=".txt,.doc,.docx,.pdf,.rtf,text/plain,application/pdf" class="hidden">
+      </div>
+      <p class="hint" id="upHint" style="margin:8px 0 0">Choose a Provider above first. The button opens that doctor's Recordings folder in Google Drive. Drop the file in, and the transcript and chart note appear in a few minutes.</p>
     </div>
   </section>
   </div>
@@ -508,18 +628,6 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   </div>
   </div>
 
-  <section class="card altcard" id="altCard">
-    <div class="alt" id="fallback">
-      <div class="alt-title">Upload a File Instead</div>
-  <div class="row">
-    <a class="btn alt-btn up-link" id="upRec" target="_blank" rel="noopener" aria-disabled="true" data-tip="Opens this doctor's Recordings folder in Google Drive. Drag in or upload an audio file there, and the transcript and chart note follow automatically.">Upload a Recording</a>
-    <a class="btn alt-btn up-link" id="upTx" target="_blank" rel="noopener" aria-disabled="true" data-tip="Opens this doctor's Recordings folder in Google Drive. Drag in or upload a transcript there (text, Word or PDF), and a chart note is written from it automatically.">Upload a Transcript</a>
-    <input type="file" id="filePick" accept="audio/*,video/*" class="hidden">
-    <input type="file" id="transcriptPick" accept=".txt,.doc,.docx,.pdf,.rtf,text/plain,application/pdf" class="hidden">
-  </div>
-  <p class="hint" id="upHint" style="margin:8px 0 0">Choose a Provider above first. The button opens that doctor's Recordings folder in Google Drive. Drop the file in, and the transcript and chart note appear in the Transcripts and Chart Notes folders in a few minutes.</p>
-</div>
-  </section>
 
   <div id="popup" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="popupMsg">
     <div class="popup-box">
@@ -546,6 +654,13 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
         <p class="rb-state" id="lmnCardState">For Acadia visits. Ready once the chart note is done.</p>
       </div>
     </div>
+    <div class="card emailbox" id="emailBox">
+      <label class="emrow" for="emailOn"><span class="emtitle">Email Summary to Patient</span><input type="checkbox" class="switch" id="emailOn"></label>
+      <div class="emfields" id="emailFields" style="display:none">
+        <input type="email" id="patientEmail" placeholder="patient@example.com" autocomplete="off">
+        <p class="emnote">Test mode: nothing is emailed to patients yet. Sending turns on after the BAAs are signed.</p>
+      </div>
+    </div>
     <div class="row" style="margin-top:12px"><button class="btn" id="clearResultsBtn" type="button">Clear</button></div>
   </section>
 
@@ -555,7 +670,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     <div class="result-boxes">
       <div class="card result-btn">
         <button class="btn big" id="openPerioBtn" type="button">&#129463; Perio Chart by Voice</button>
-        <p class="rb-state">Call out pocket depths and they fill the chart. Saves to the doctor's Chart Notes folder.</p>
+        <p class="rb-state">Call out pocket depths and they fill the chart. Saves to the doctor's Perio Charts folder.</p>
       </div>
       <div class="card result-btn">
         <button class="btn big" id="openAddBtn" type="button">&#10133; Add to an Earlier Note</button>
@@ -573,27 +688,31 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       <a class="folder-box" id="lnkRec" target="_blank" rel="noopener"><span class="fb-title">Recordings</span><span class="fb-sub">Audio files, by date</span></a>
       <a class="folder-box" id="lnkTr" target="_blank" rel="noopener"><span class="fb-title">Transcripts</span><span class="fb-sub">Word-for-word text, by date</span></a>
       <a class="folder-box" id="lnkNotes" target="_blank" rel="noopener"><span class="fb-title">Chart Notes</span><span class="fb-sub">ATEN and SOAP notes, by date</span></a>
+      <a class="folder-box" id="lnkPerio" target="_blank" rel="noopener"><span class="fb-title">Perio Charts</span><span class="fb-sub">Saved perio charts, by patient and date</span></a>
     </div>
   </section>
   <p class="hint">Bookmark this page on each operatory computer. Transcripts and chart notes appear in the folders on their own a few minutes after saving.</p>
 
   <div class="popup hidden result-modal" id="perioModal" role="dialog" aria-modal="true" aria-labelledby="perioTitle">
     <div class="popup-box modal-box wide">
-      <h3 id="perioTitle">Perio Chart by Voice</h3>
-      <div class="perio-head">
-        <label>Patient <input type="text" id="perioPatient" placeholder="First initial and last name" autocomplete="off"></label>
-        <span class="perio-now" id="perioNow">Tooth #1, DB</span>
+      <h3 id="perioTitle" hidden>Perio Chart</h3>
+      <div class="ptop">
+        <label class="pf pname"><span class="pnum">Patient</span><input type="text" id="perioPatient" placeholder="J. Smith" autocomplete="off" aria-label="Patient name"><button class="btn sm" id="perioNameMic" type="button" aria-pressed="false" title="Say the patient's name">&#127908;</button></label>
+        <div class="pf"><span class="pnum">1</span><b>Missing</b><input type="text" id="perioMissing" placeholder="1, 16, 17, 32" autocomplete="off" aria-label="Missing teeth"><button class="btn sm" id="missMic" type="button" aria-pressed="false" title="Say the missing teeth">&#127908;</button><button class="btn sm" id="missApply" type="button">Mark</button></div>
+        <div class="pf"><span class="pnum">2</span><b>Probings</b><button class="btn primary sm" id="perioMic" type="button" aria-pressed="false">&#127908; Start Charting</button></div>
+        <span class="pauto" id="perioAuto">Saves automatically</span><button class="btn sm" id="perioCopy" type="button">Copy</button><button class="btn sm" id="perioSave" type="button">Save to Drive</button><button class="btn sm" id="perioClear" type="button">Next Patient</button><button class="btn primary pback" id="perioBack" type="button">&larr; Return to Main Screen</button>
       </div>
-      <p class="rb-state" id="perioState">Tap Start Charting and say depths in order: three facial, then three lingual (for example "3 2 3, 4 3 3"). Say "tooth 14" to jump, "bleeding" to mark the last site, "missing" to skip a tooth, "back" to undo.</p>
-      <p class="voice-heard hidden" id="perioHeard"></p>
-      <div class="perio-wrap"><table class="perio" id="perioTable"></table></div>
-      <div class="row">
-        <button class="btn primary" id="perioMic" type="button" aria-pressed="false">&#127908; Start Charting</button>
-        <button class="btn" id="perioCopy" type="button">Copy Summary</button>
-        <button class="btn" id="perioSave" type="button">Save to Drive</button>
-        <button class="btn" id="perioClear" type="button">Clear Chart</button>
-        <button class="btn" type="button" data-close="perioModal">Close</button>
+      <div class="pbar2">
+        <div class="seg" role="group" aria-label="Arch"><button type="button" id="archUp" aria-pressed="true">Upper</button><button type="button" id="archLo" aria-pressed="false">Lower</button></div>
+        <span class="perio-now" id="perioNow">Next: #1 DB (upper facial)</span>
+        <span class="pmini"><b>3</b> BOP: say "bleeding" &middot; <b>4</b> CAL: say "recession 2 1 1" &middot; <b>5</b> Mobility I&ndash;III: say "mobility 2" &middot; Order: UF 1&rarr;16, UL 16&rarr;1, LF 32&rarr;17, LL 17&rarr;32</span>
+        <span class="rb-state" id="perioState"></span>
+        <span class="voice-heard hidden" id="perioHeard"></span>
       </div>
+      <div hidden><h3>Perio Chart</h3><span class="pauto" id="perioAuto">Saves automatically</span></div>
+      <p hidden>Enter missing teeth first, then tap Start Charting and call depths in order, three per tooth: upper facial #1 to #16, upper lingual #16 to #1, lower facial #32 to #17, lower lingual #17 to #32. Missing teeth are skipped. Say "bleeding" or "plaque" to mark the last site, "recession 2 1 1" for the tooth side just charted, "mobility 2", "tooth 14" to jump, "missing" to mark the current tooth missing, "back" to undo. You can also type depths on the keyboard, and tap a Rec or Mobility box to type a value.</p>
+      <div class="perio-wrap"><div class="pchart" id="perioChart"></div></div>
+      <span id="perioBack2" hidden></span>
     </div>
   </div>
 
@@ -783,42 +902,88 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 <script>
 (() => {
   const DESTINATIONS = [
-    { id: "nick",      name: "Dr. Roy",       folder: "1RMiE0nv6F1q1yLfFj2JTyCVNepKYACkD", transcripts: "1tgcgG3GkJnEPCuzkLqnob8gM1vNJwkcr", notes: "1mmI4oBie5_l2LqANV0ExmRTRsoEzqO6F" },
-    { id: "stalker",   name: "Dr. Stalker",   folder: "1EFDz1TVxpaRSPdmGkGGpiJU4U7_AvosT", transcripts: "1Kj0fo2tfxHr9lT8RA7A5mRzEILqZmfe6", notes: "1DWr6bmDzvjBJM7jKPM2OHeoQ448c1gJj" },
-    { id: "greenbaum", name: "Dr. Greenbaum", folder: "1giCVEeT1jSjbLZzTLBFA1C_nnfamLDz6", transcripts: "15ofcdZWgkaPX_T946iuZ69mI1s4Pv6G-", notes: "1winPQafG9sWTxTqgYV-g_NFgF1Xu-7l1" },
-    { id: "birde",     name: "Dr. Birde",     folder: "1hCWJCIllwffZ6_ONzkKbo5FgUbpTePrr", transcripts: "1_vYWrJmk_yZNP6-PaqGm81Y44cZQa_N7", notes: "1tntP7-Uzgb0AySm1GsxOs7U0oPOTpfpr" },
-    { id: "leverett",  name: "Dr. Leverett",  folder: "1ozKyIO-EZaXJzlwZBM0Sks0ZkhPT_FgE", transcripts: "1YGWnrLLKvQYgZgtk_qMjcLUEW8kpJjKC", notes: "10UBC-jYLMvCOQ3MiepC3JKzYCet3N8pn" },
-    { id: "mender",    name: "Dr. Mender",    folder: "1VYNTUxTpV2HZPTrsyQ8upf51hRGzn0pI", transcripts: "1UZdWFVE34y_nFe8e6zROF6v2Eqnydclt", notes: "1SI7NCEYriNozIizfnn9L9LaomMOSi-69" },
-    { id: "neil",       name: "Dr. Neil",       folder: "1kYUDGRBH69uN5ftE9clovEawUsJal4TL", transcripts: "1nySEkmf0_WJ6MdIBzet13MfoRpSGbNjo", notes: "1RL86KsiPYvwx8Lbsbp4fsjqUCZanqF1_" },
-    { id: "birchfield", name: "Dr. Birchfield", folder: "1GYWJh7ajkqeMCbKBMeq-lbL77BrPwSTz", transcripts: "1N1khv6SYFluJR7mXpzoOp019qiUEXzR1", notes: "1zTRHtTQ9Oerw4XF8foL9LiO2ssflmT8z" },
-    { id: "chang",      name: "Dr. Chang",      folder: "1GOw57WjA-ZYhkyOgd30mibZ3EUr3iwXy", transcripts: "19FPWntqKOSBWzZCcaSJuEOwNyhQI484O", notes: "1NMUyeRAuO3v03CJDlKk1r2H_adSDuUGx" },
-    { id: "craig",      name: "Dr. Craig",      folder: "13k2IQFcRMfPj2_S8fyQgIrzAnt3Tg-VG", transcripts: "1el3Ie-Lybe5aVNraUlle204kzo5HSqqP", notes: "1NgeIZBPxMF6On-Ou5APFE_7T6PxxIafp" },
-    { id: "ding",       name: "Dr. Ding",       folder: "1Z2FqEi_voN-L-_KIp_8k2MoMduRtTR11", transcripts: "1rvTGiBw7EnJh-NteyMoze9pREfJimsxk", notes: "1Q7bgZZhwgh_9YB_0Aq2WFZSRmL_z28E5" },
-    { id: "bryant",     name: "Dr. Bryant",     folder: "1xspIF7AsmerZ9PGZXo0rftXjicz_gaRt", transcripts: "1tuLyVIpNa7WiWS5amrfuoDr_JFlvocos", notes: "1STQxL-e2EcoZt7DzKebrRbMiQoLFjc7i" },
-    { id: "hicks",      name: "Dr. Hicks",      folder: "1fPoSuMlujFtErJHR-ftm7VC5reNaugPR", transcripts: "1iG30xIOof3qcd6sSlf2-YKi8pZ2SGySM", notes: "1c6KWyYTBLa7sCEFcN5h-O521fLp49soV" },
-    { id: "regan",      name: "Dr. Reagan",      group: "Prodigal Dentists", folder: "13rdzgzwVRp3lLQdzafmmcoElH8MGym5N", transcripts: "1AyU5eIp7FpVF2MlG1K6-hmOAVbbxQ-no", notes: "18FEV34oA9avDlxvt3TgygoDgwvz1D8mX" },
-    { id: "phillips",   name: "Dr. Phillips",   group: "Prodigal Dentists", folder: "1l_CSQEkNi-pdw5-4YxYhhuCwqvhYeR3S", transcripts: "1mCukHDbo8IG40z76eufmAQoQEzKTIpH1", notes: "1w1_9mvaZB8VssBhM6CDhzSpvGGmLVOsQ" },
-    { id: "labonte",    name: "Dr. Labonte",    group: "Prodigal Dentists", folder: "1oMTHLF8dmqemPn-pknJ6deuaDuVOnrQs", transcripts: "1MerWzOeaWxsfFIkKVRpBSbth1Ht930qy", notes: "1HfOdYfB473VxCZpJtzM_KmuqWODHK0mx" }
+    { id: "nick",      name: "Dr. Roy",       folder: "1RMiE0nv6F1q1yLfFj2JTyCVNepKYACkD", transcripts: "1tgcgG3GkJnEPCuzkLqnob8gM1vNJwkcr", notes: "1mmI4oBie5_l2LqANV0ExmRTRsoEzqO6F", perio: "1gxUT44bf3Z78PDV8d8LRttrEFGp78WYk" },
+    { id: "stalker",   name: "Dr. Stalker",   folder: "1EFDz1TVxpaRSPdmGkGGpiJU4U7_AvosT", transcripts: "1Kj0fo2tfxHr9lT8RA7A5mRzEILqZmfe6", notes: "1DWr6bmDzvjBJM7jKPM2OHeoQ448c1gJj", perio: "1KNlmEwAYrsVz3UiQKNYv8MRg3KD62om1" },
+    { id: "greenbaum", name: "Dr. Greenbaum", folder: "1giCVEeT1jSjbLZzTLBFA1C_nnfamLDz6", transcripts: "15ofcdZWgkaPX_T946iuZ69mI1s4Pv6G-", notes: "1winPQafG9sWTxTqgYV-g_NFgF1Xu-7l1", perio: "19xqOhqH-rkN3d-wZpS9F9KwKVET2-dTD" },
+    { id: "birde",     name: "Dr. Birde",     folder: "1hCWJCIllwffZ6_ONzkKbo5FgUbpTePrr", transcripts: "1_vYWrJmk_yZNP6-PaqGm81Y44cZQa_N7", notes: "1tntP7-Uzgb0AySm1GsxOs7U0oPOTpfpr", perio: "12eoyzXQ1OBoLQ3eujcV85fv1kOCJMITW" },
+    { id: "leverett",  name: "Dr. Leverett",  folder: "1ozKyIO-EZaXJzlwZBM0Sks0ZkhPT_FgE", transcripts: "1YGWnrLLKvQYgZgtk_qMjcLUEW8kpJjKC", notes: "10UBC-jYLMvCOQ3MiepC3JKzYCet3N8pn", perio: "1NKeZhAncN8Z8AK0R6J9rsxy2ZIAvgNl0" },
+    { id: "mender",    name: "Dr. Mender",    folder: "1VYNTUxTpV2HZPTrsyQ8upf51hRGzn0pI", transcripts: "1UZdWFVE34y_nFe8e6zROF6v2Eqnydclt", notes: "1SI7NCEYriNozIizfnn9L9LaomMOSi-69", perio: "1z_lUj4KDi7I5LCL46MhHd9g-XgfYv7Jp" },
+    { id: "neil",       name: "Dr. Neil",       folder: "1kYUDGRBH69uN5ftE9clovEawUsJal4TL", transcripts: "1nySEkmf0_WJ6MdIBzet13MfoRpSGbNjo", notes: "1RL86KsiPYvwx8Lbsbp4fsjqUCZanqF1_", perio: "1lDmrK7obxeseigANQIJrzcUSXRJjh7aD" },
+    { id: "birchfield", name: "Dr. Birchfield", folder: "1GYWJh7ajkqeMCbKBMeq-lbL77BrPwSTz", transcripts: "1N1khv6SYFluJR7mXpzoOp019qiUEXzR1", notes: "1zTRHtTQ9Oerw4XF8foL9LiO2ssflmT8z", perio: "147bizYpsVtT36h_MsN6GDtZ3orglnNcc" },
+    { id: "chang",      name: "Dr. Chang",      folder: "1GOw57WjA-ZYhkyOgd30mibZ3EUr3iwXy", transcripts: "19FPWntqKOSBWzZCcaSJuEOwNyhQI484O", notes: "1NMUyeRAuO3v03CJDlKk1r2H_adSDuUGx", perio: "1g49xh3PC7SKpfcvO_Y_ok-oHnq6evpmY" },
+    { id: "craig",      name: "Dr. Craig",      folder: "13k2IQFcRMfPj2_S8fyQgIrzAnt3Tg-VG", transcripts: "1el3Ie-Lybe5aVNraUlle204kzo5HSqqP", notes: "1NgeIZBPxMF6On-Ou5APFE_7T6PxxIafp", perio: "1INja_jVri582fEDMuJYbW_rDQQe0UY3L" },
+    { id: "ding",       name: "Dr. Ding",       folder: "1Z2FqEi_voN-L-_KIp_8k2MoMduRtTR11", transcripts: "1rvTGiBw7EnJh-NteyMoze9pREfJimsxk", notes: "1Q7bgZZhwgh_9YB_0Aq2WFZSRmL_z28E5", perio: "1DnTtJkXYPXsYbRfwrYL4L27ChGD1ongj" },
+    { id: "bryant",     name: "Dr. Bryant",     folder: "1xspIF7AsmerZ9PGZXo0rftXjicz_gaRt", transcripts: "1tuLyVIpNa7WiWS5amrfuoDr_JFlvocos", notes: "1STQxL-e2EcoZt7DzKebrRbMiQoLFjc7i", perio: "11opowvI-TKEeYJifn7MznSXZK_y1_zxI" },
+    { id: "hicks",      name: "Dr. Hicks",      folder: "1fPoSuMlujFtErJHR-ftm7VC5reNaugPR", transcripts: "1iG30xIOof3qcd6sSlf2-YKi8pZ2SGySM", notes: "1c6KWyYTBLa7sCEFcN5h-O521fLp49soV", perio: "1ROSdPKluhLSYGjpKC0F1gjN2XHuuFilJ" },
+    { id: "regan",      name: "Dr. Reagan",      group: "Prodigal Dentists", folder: "13rdzgzwVRp3lLQdzafmmcoElH8MGym5N", transcripts: "1AyU5eIp7FpVF2MlG1K6-hmOAVbbxQ-no", notes: "18FEV34oA9avDlxvt3TgygoDgwvz1D8mX", perio: "1bGpg1O9Bh5q8VAVNGsmvevmMqEqGNn1_" },
+    { id: "phillips",   name: "Dr. Phillips",   group: "Prodigal Dentists", folder: "1l_CSQEkNi-pdw5-4YxYhhuCwqvhYeR3S", transcripts: "1mCukHDbo8IG40z76eufmAQoQEzKTIpH1", notes: "1w1_9mvaZB8VssBhM6CDhzSpvGGmLVOsQ", perio: "1r2RBS7NdwJjyOjRwPgGbR1PihGVbWdKa" },
+    { id: "labonte",    name: "Dr. Labonte",    group: "Prodigal Dentists", folder: "1oMTHLF8dmqemPn-pknJ6deuaDuVOnrQs", transcripts: "1MerWzOeaWxsfFIkKVRpBSbth1Ht930qy", notes: "1HfOdYfB473VxCZpJtzM_KmuqWODHK0mx", perio: "1-aZ_Zl4CCFwI4XbFQ4fY-1Nqf2VYznBT" }
   ];
 
   const PROMPTS = {
     procedure: {
       assistant: [
-        "Chief complaint, in the patient's words",
-        "Medical history changes",
-        "Medications and allergies",
-        "Blood pressure, if taken",
-        "Tooth number(s) and findings",
-        "Radiographs taken",
+        "S: Chief complaint, in the patient's words",
+        "S: Medical history changes",
+        "S: Medications and allergies",
+        "O: Vitals: BP and HR",
+        "O: Tooth number(s) and findings",
+        "O: Radiographs taken",
         "Steri-pack information (autoclave lot number)"
       ],
       doctor: [
-        "Number of anesthetic carpules and type, e.g. \"two carpules of lidocaine\"",
-        "Procedure done, step by step, and materials used",
+        "Diagnosis to justify treatment",
+        "Consent: risks, benefits and alternatives discussed; patient consents",
+        "Say \"topical applied\" before injecting",
+        "LA: local anesthetic type, amount and injection site (e.g. \"two carpules of lidocaine, IANB\"); say \"no positive aspiration noted\"",
+        "Procedure: done step by step, and materials used",
         "Patient tolerance",
-        "Post-op instructions given",
-        "Assessment / diagnosis",
-        "Plan: next visit"
+        "Complications (or none)",
+        "Expected post-op course and post-op instructions given",
+        "Prescriptions (or none)",
+        "Next visit #1 and next visit #2"
+      ]
+    },
+    periodicExam: {
+      assistant: [
+        "S: Any concerns since the last visit, in the patient's words",
+        "S: Medical history changes",
+        "S: Medications and allergies",
+        "O: Vitals: BP and HR",
+        "O: Radiographs taken (type, for example bitewings)",
+        "Steri-pack information (autoclave lot number)"
+      ],
+      doctor: [
+        "O: Extraoral and intraoral exam, including oral cancer screening",
+        "O: Teeth: caries and existing restorations, by tooth number",
+        "O: Gums: probing, bleeding, recession",
+        "O: Radiographic findings",
+        "A: Assessment / diagnosis",
+        "P: Treatment needed, priority, recall",
+        "P: Prescriptions (or none)",
+        "P: Next visit #1 and next visit #2"
+      ]
+    },
+    newPatientExam: {
+      assistant: [
+        "S: Reason for the visit, in the patient's words",
+        "S: Dental history: last visit, past treatment, home care",
+        "S: Full medical history, medications and allergies",
+        "O: Vitals: BP and HR",
+        "O: Radiographs taken (for example full mouth series, panoramic, bitewings)",
+        "Steri-pack information (autoclave lot number)"
+      ],
+      doctor: [
+        "O: Extraoral exam: TMJ, muscles, lymph nodes, oral cancer screening",
+        "O: Intraoral soft tissue findings",
+        "O: Teeth: existing restorations, caries and missing teeth, by tooth number",
+        "O: Periodontal findings: probing, bleeding, recession, mobility",
+        "O: Occlusion",
+        "O: Radiographic findings",
+        "A: Diagnoses",
+        "P: Treatment plan options and order, patient's decision, referrals",
+        "P: Prescriptions (or none)",
+        "P: Next visit #1 and next visit #2"
       ]
     },
     limitedExam: {
@@ -827,7 +992,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
         "S: Onset, duration, severity and triggers (hot, cold, biting)",
         "S: Medical history changes",
         "S: Medications and allergies",
-        "O: Blood pressure, if taken",
+        "O: Vitals: BP and HR",
         "O: Tooth number(s) and area of concern",
         "O: Radiographs taken (type and area)",
         "Steri-pack information (autoclave lot number)"
@@ -836,7 +1001,9 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
         "O: Clinical findings: visual, percussion, palpation, cold test, mobility, probing",
         "O: Radiographic findings",
         "A: Assessment / diagnosis",
-        "P: Plan: treatment options discussed, patient's choice, referrals, next visit"
+        "P: Plan: treatment options discussed, patient's choice, referrals",
+        "P: Prescriptions (or none)",
+        "P: Next visit #1 and next visit #2"
       ]
     },
     acadia: {
@@ -845,6 +1012,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
         "Onset, duration and severity, in the patient's words",
         "Medical history changes",
         "Medications and allergies",
+        "Vitals: BP and HR",
         "Sleep and breathing: snoring, mouth breathing, daytime fatigue",
         "Tooth number(s) and findings",
         "Steri-pack information (autoclave lot number)"
@@ -854,7 +1022,9 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
         "Radiographs and other findings",
         "Assessment / diagnosis",
         "Medical necessity: how symptoms affect sleep, eating or work, and treatments already tried",
-        "Plan: treatment, referrals, next visit"
+        "Plan: treatment, referrals",
+        "Prescriptions (or none)",
+        "Next visit #1 and next visit #2"
       ]
     }
   };
@@ -863,6 +1033,8 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   const PROCEDURE_PROMPTS = PROMPTS.procedure, ACADIA_PROMPTS = PROMPTS.acadia;
   const GROUPS = [
     { group: "Exams", prompts: PROMPTS.limitedExam, types: [
+      { id: "periodic-exam", name: "Periodic Exam", prompts: PROMPTS.periodicExam },
+      { id: "new-patient-exam", name: "New Patient Exam", prompts: PROMPTS.newPatientExam },
       { id: "limited-exam", name: "Limited Exam" } ] },
     { group: "Restorative", prompts: PROCEDURE_PROMPTS, types: [
       { id: "restorations", name: "Restorations" },
@@ -870,7 +1042,12 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       { id: "build-ups", name: "Build-Ups" } ] },
     { group: "Surgery", prompts: PROCEDURE_PROMPTS, types: [
       { id: "extractions", name: "Extractions" },
-      { id: "crown-lengthening", name: "Crown Lengthening" } ] },
+      { id: "crown-lengthening", name: "Crown Lengthening" },
+      { id: "implants", name: "Implants" },
+      { id: "ridge-preservation", name: "Ridge (Socket) Preservation" },
+      { id: "sinus-lift", name: "Sinus Lift" },
+      { id: "biopsy", name: "Biopsy" },
+      { id: "other-surgery", name: "Other Surgery" } ] },
     { group: "Endo", prompts: PROCEDURE_PROMPTS, types: [
       { id: "pulpectomy", name: "Pulpectomy" },
       { id: "full-treatment", name: "Full Treatment" } ] },
@@ -880,14 +1057,43 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       { id: "airway-tmd", name: "Airway + TMD" } ] }
   ];
   const TYPES = GROUPS.flatMap(g => g.types.map(t => Object.assign({ group: g.group, prompts: g.prompts }, t)));
-  const fileLabel = t => (t.group === "Endo" && t.id === "full-treatment") ? "Endo Full Treatment" : t.name;
+  // Limited Exam reasons: each gives the cue card and the chart note a focused template.
+  const REASONS = [
+    { id: "painful-tooth", name: "Painful Tooth",
+      assistant: ["S: Pain type: sharp or dull, constant or comes and goes, lingers, wakes the patient at night"],
+      doctor: ["O: Tests on the tooth: cold, percussion, palpation, bite test", "A: Pulp and periapical diagnosis"] },
+    { id: "broken-tooth", name: "Broken Tooth",
+      assistant: ["S: When and how it broke; any pain or sensitivity"],
+      doctor: ["O: Fracture extent: cusp, below the gumline, nerve exposed", "A: Can the tooth be restored, and with what"] },
+    { id: "gum-pain", name: "Gum Pain",
+      assistant: ["S: Where, how long, bleeding or swelling"],
+      doctor: ["O: Probing depths, bleeding, pus, mobility in the area", "A: Gum or abscess diagnosis"] },
+    { id: "jaw-pain", name: "Jaw Pain",
+      assistant: ["S: Which side, clicking, locking, trouble opening, clenching or grinding"],
+      doctor: ["O: Jaw joint and muscle exam, opening in mm, deviation", "P: Consider TMD workup or Acadia referral"] },
+    { id: "other-reason", name: "Other",
+      assistant: ["S: Describe the concern in the patient's words"], doctor: [] }
+  ];
+  let reason = null;
+  // Extra prompts for single appointment types.
+  const TYPE_LINES = {
+    "restorations": { assistant: ["Please specify restoration type (for example, composite restoration, two surface)"] },
+    "implants": { assistant: ["Implant system, size and lot number"], doctor: ["Implant site, system, diameter and length, torque, healing abutment or cover screw, any graft"] },
+    "ridge-preservation": { assistant: ["Graft and membrane brand and lot numbers"], doctor: ["Socket site, graft material, membrane, sutures"] },
+    "sinus-lift": { assistant: ["Graft brand and lot number"], doctor: ["Approach (crestal or lateral window), sinus membrane intact or torn, graft, sutures"] },
+    "biopsy": { assistant: ["Specimen jar labeled and lab form filled out"], doctor: ["Lesion site, size and look, biopsy type, specimen sent to lab"] },
+    "other-surgery": { assistant: ["Name the procedure being done"] }
+  };
+  const fileLabel = t => ((t.group === "Endo" && t.id === "full-treatment") ? "Endo Full Treatment" : t.name) + (t.id === "limited-exam" && reason ? ` (${reason.name})` : "");
   const cardTitle = (t, role) => `Katahdin Dental ${fileLabel(t)} ${ROLE_NAME[role]} Cue Card`;
   const defaultLines = (t, role) => role === "assistant" ? [
     "Ask the patient's OK to record: \"Is it all right if we record today's visit to help write your notes?\" Then say \"patient consents to recording\"",
     "Say \"patient name\" with first initial and last name only, for HIPAA (for example, \"patient name J. Smith\"); spell difficult last names",
-    ...(t.id === "restorations" ? ["Please specify restoration type (for example, composite restoration, two surface)"] : []),
-    ...t.prompts.assistant
-  ] : [...t.prompts.doctor];
+    "Say \"assistant name\" and your first name (for example, \"assistant name Sarah\")",
+    ...((TYPE_LINES[t.id] || {}).assistant || []),
+    ...t.prompts.assistant,
+    ...(t.id === "limited-exam" && reason ? reason.assistant : [])
+  ] : [...t.prompts.doctor, ...((TYPE_LINES[t.id] || {}).doctor || []), ...(t.id === "limited-exam" && reason ? reason.doctor : [])];
 
   const $ = id => document.getElementById(id);
   (() => {
@@ -949,8 +1155,16 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     $("typeSelect").appendChild(og);
   });
   $("typeSelect").value = "";
+  addPlaceholder($("reasonSelect"), "Select a reason…");
+  REASONS.forEach(r => { const o = document.createElement("option"); o.value = r.id; o.textContent = r.name; $("reasonSelect").appendChild(o); });
+  function syncReasonRow(){ const show = !!(type && type.id === "limited-exam"); $("reasonCard").classList.toggle("hidden", !show); if (!show) { reason = null; $("reasonSelect").value = ""; } }
+  $("reasonSelect").onchange = () => {
+    reason = REASONS.find(r => r.id === $("reasonSelect").value) || null;
+    renderCue(); if (window.__buildLive) window.__buildLive(); updateReady();
+  };
   $("typeSelect").onchange = () => {
     type = TYPES.find(t => t.id === $("typeSelect").value) || null;
+    syncReasonRow();
     closeEdit(); renderCue(); renderHeader(); if (window.__buildLive) window.__buildLive();
     if (window.__syncAcadia) window.__syncAcadia();
   };
@@ -959,7 +1173,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   // Links to the chosen doctor's Recordings, Transcripts and Chart Notes folders in Drive.
   function renderFolders(){
     const f = "https://drive.google.com/drive/folders/";
-    const links = [["lnkRec", dest && dest.folder], ["lnkTr", dest && dest.transcripts], ["lnkNotes", dest && dest.notes]];
+    const links = [["lnkRec", dest && dest.folder], ["lnkTr", dest && dest.transcripts], ["lnkNotes", dest && dest.notes], ["lnkPerio", dest && dest.perio]];
     links.push(["upRec", dest && dest.folder], ["upTx", dest && dest.folder]);
     links.forEach(([id, folder]) => {
       const a = $(id);
@@ -975,7 +1189,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   }
   // After a recording saves: keep the doctor, clear the appointment type for the next patient.
   function nextPatient(){
-    $("typeSelect").value = ""; type = null;
+    $("typeSelect").value = ""; type = null; syncReasonRow();
     closeEdit(); renderCue(); if (window.__buildLive) window.__buildLive();
     setStatus("Choose the next patient's appointment type.", "ok");
   }
@@ -1085,12 +1299,13 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     const m = [];
     if (!dest) m.push(["destCard", "Provider"]);
     if (!type) m.push(["typeCard", "Appointment Type"]);
+    else if (type.id === "limited-exam" && !reason) m.push(["reasonCard", "Limited Exam Reason"]);
     if (!$("dosInput").value) m.push(["dosCard", "Date of Service"]);
     return m;
   };
   function updateReady(){
     const m = missingSelections();
-    ["destCard","typeCard","dosCard"].forEach(id => $(id).classList.toggle("need", m.some(x => x[0] === id)));
+    ["destCard","typeCard","reasonCard","dosCard"].forEach(id => $(id).classList.toggle("need", m.some(x => x[0] === id)));
     if (rec && rec.state === "recording") return;
     $("recBtn").classList.toggle("blocked", m.length > 0);
     $("recBtn").disabled = false;
@@ -1207,6 +1422,11 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 
   // Tapping an (i) in Set Up shows its tip without flipping the switch on that row.
   document.querySelectorAll(".srow .info").forEach(i => i.addEventListener("click", e => e.preventDefault()));
+  // Cue Cards switch: show or hide the Cue Card box beside the recorder (remembered on this device).
+  try { if (localStorage.getItem("katahdin.cueOn") === "0") $("cueOn").checked = false; } catch (e) {}
+  const syncCue = () => { document.querySelector(".recgrid").classList.toggle("nocue", !$("cueOn").checked); };
+  $("cueOn").onchange = () => { try { localStorage.setItem("katahdin.cueOn", $("cueOn").checked ? "1" : "0"); } catch (e) {} syncCue(); };
+  syncCue();
   // Tap or click an (i) to open its explanation; tap anywhere else to close it.
   document.addEventListener("click", e => {
     const t = e.target.closest && e.target.closest(".info");
@@ -1315,6 +1535,12 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     "crowns": [["Impression or scan", W("impression","scan")], ["Shade", W("shade")], ["Temporary", W("temp")], ["Cement", W("cement")]],
     "build-ups": [["Build-up material", W("core","composite","flowable","build-?up material")], ["Post or pins", W("\\bpost\\b","\\bpins?\\b")]],
     "extractions": [["Simple or surgical", W("simple","surgical","section","bone")], ["Hemostasis", W("gauze","hemostasis","bleeding")], ["Sutures", W("sutur")], ["Dry socket / nerve risks", W("dry socket","nerve","numb\\b","numbness","paresthesia")]],
+    "periodic-exam": [["Oral cancer screening", W("cancer screening","oral cancer","screening")], ["Gum findings", W("probing","bleeding","recession","pocket")], ["Recall interval", W("recall","six months","6 months","cleaning")]],
+    "new-patient-exam": [["Dental history", W("last (visit|cleaning|dentist)","dental history")], ["Oral cancer screening", W("cancer screening","oral cancer","screening")], ["Periodontal findings", W("probing","bleeding","recession","pocket")], ["Treatment plan", W("treatment plan","phase","sequence","first we")]],
+    "implants": [["Implant system and size", W("implant","diameter","length","\\bmm\\b")], ["Torque", W("torque","newton","\\bncm\\b")], ["Healing abutment or cover screw", W("healing abutment","cover screw")], ["Lot numbers", W("lot")]],
+    "ridge-preservation": [["Graft material", W("graft","allograft","xenograft","bone")], ["Membrane", W("membrane","collagen")], ["Sutures", W("sutur")]],
+    "sinus-lift": [["Approach", W("crestal","lateral","window","osteotome")], ["Sinus membrane", W("membrane","schneiderian","perforat","intact")], ["Graft material", W("graft","bone")]],
+    "biopsy": [["Lesion description", W("lesion","\\bmm\\b","white","red","ulcer")], ["Biopsy type", W("excision","incision","punch","biopsy")], ["Specimen sent to lab", W("specimen","lab","pathology")]],
     "crown-lengthening": [["Bone and tissue removed", W("bone","osseous","tissue")], ["Sutures", W("sutur")], ["Dressing", W("dressing","coe-?pa[ck]","perio ?pack")]],
     "pulpectomy": [["Canals cleaned", W("canal","pulp")], ["Medicament and temporary", W("calcium hydroxide","medicament","formocresol","temp")]],
     "full-treatment": [["Working lengths", W("working length","length")], ["Irrigant", W("irrigat","hypochlorite","bleach","naocl","chlorhexidine","edta")], ["Obturation", W("gutta","obturat","sealer")], ["Final restoration plan", W("crown","core","build-?up")]],
@@ -1345,6 +1571,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     if (REFUSAL_RE.test(text)) liveRefusal = true;
     let changed = false;
     liveItems.forEach(it => { if (it.st === "open" && (!it.refusal || liveRefusal) && it.re.test(text)) { it.st = "done"; it.auto = true; changed = true; } });
+    cueRows.forEach(r => { if (!r.items.length && r.st === "open" && r.hear && r.hear.test(text)) { r.st = "done"; changed = true; } });
     if (changed) renderLive();
   }
   function missingReq(){ return liveItems.filter(it => it.req && it.st === "open" && (!it.refusal || liveRefusal)); }
@@ -1383,10 +1610,24 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   let cueRows = [];
   // Narrow words for matching a compliance item to a cue prompt (live ticking still uses each item's own pattern).
   const LINK = { consent:/consent|ok to record/i, name:/patient name/i, medhx:/medical history|health history/i, meds:/medication/i, allergy:/allerg/i, cc:/chief complaint/i, teeth:/tooth number/i, xray:/radiograph|x-?ray/i, dx:/diagnos/i, anes:/anesthe/i, service:/service performed|procedure performed/i, tol:/toleran/i, comp:/complication/i, postop:/post-?op/i, next:/next visit/i, vitals:/blood pressure|vital/i, steri:/steri/i, rx:/prescri/i, c_proc:/procedure explained|explain the procedure/i, c_risk:/\brisks?\b/i, c_ben:/benefit/i, c_alt:/alternative/i, c_q:/questions?/i, c_ok:/consent form|form signed/i };
+  // Live ticking for a cue prompt that has no compliance item: hear the section word ("objective") or any of the
+  // prompt's own terms (e.g. "percussion", "cold test", "radiograph"). New prompts get this automatically.
+  const SECTION_WORD = { S:"subjective", O:"objective", A:"assessment|diagnos", P:"plan" };
+  const HEAR_STOP = /^(the|and|with|from|type|patient|patients|doctor|area|taken|that|this|what|when|done|used|given|each|other|their|today|options?|which|where|when|what|last|past|full|home|next|below|existing|missing|consider|describe|comes|goes|tooth|teeth|including|example|series|number|numbers|concern|concerns|words|visit|since|changes|needed|discussed)$/i;
+  function hearRe(text){
+    const m = text.match(/^([SOAP]):\s*(.*)$/); const body = m ? m[2] : text;
+    const parts = []; if (m) parts.push(SECTION_WORD[m[1]]);
+    body.split(/[:;,]|\bor\b|\band\b/).forEach(term => {
+      const w = (term.replace(/\([^)]*\)|["“”]/g, " ").match(/[A-Za-z]{4,}/g) || []).find(x => !HEAR_STOP.test(x));
+      if (w) parts.push(w.length > 6 ? w.slice(0, w.length - 2) : w);
+    });
+    const uniq = [...new Set(parts.map(x => x.toLowerCase()))];
+    return uniq.length ? new RegExp("\\b(" + uniq.join("|") + ")", "i") : null;
+  }
   function linkRows(){
     cueRows = [];
     if (!type) return;
-    ROLES.forEach(role => cueLines(role).forEach(t => cueRows.push({ role, text:t, items:[], st:"open" })));
+    ROLES.forEach(role => cueLines(role).forEach(t => cueRows.push({ role, text:t, items:[], st:"open", hear:hearRe(t) })));
     liveItems.forEach(it => {
       it.row = null; if (it.refusal) return;
       let re = LINK[it.id];
@@ -1583,7 +1824,20 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   $("noteText").addEventListener("input", () => { $("copyNoteBtn").disabled = !$("noteText").value; });
   $("copyNoteBtn").onclick = async () => {
     const t = $("noteText").value; if (!t) return;
-    try { await navigator.clipboard.writeText(t); }
+    // Copies two versions: formatted (bold labels, bold underlined section headings) for editors that keep formatting,
+    // and plain text with blank lines for editors that don't.
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const html = '<div style="font-family:Arial,sans-serif;font-size:11pt;line-height:1.4">' + t.split("\n").map(l => {
+      const s = l.trim();
+      if (!s) return "<p style=\"margin:0\">&nbsp;</p>";
+      if (/^[A-Z]\s*[-–—]\s*[A-Z][A-Z \/&]+$/.test(s) || /^(SUBJECTIVE|OBJECTIVE|PROCEDURE)$/.test(s)) return "<p style=\"margin:0 0 4pt 0\"><b><u>" + esc(s) + "</u></b></p>";
+      const m = s.match(/^([A-Z][^:]{1,90}:)(\s.*|)$/);
+      return "<p style=\"margin:0 0 3pt 0\">" + (m ? "<b>" + esc(m[1]) + "</b>" + esc(m[2]) : esc(s)) + "</p>";
+    }).join("") + "</div>";
+    try {
+      if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([t], { type: "text/plain" }) })]);
+      else await navigator.clipboard.writeText(t);
+    }
     catch (e) { $("noteText").focus(); $("noteText").select(); try { document.execCommand("copy"); } catch (e2) {} }
     $("copyNoteBtn").textContent = "Copied"; setTimeout(() => $("copyNoteBtn").textContent = "Copy Note for Curve", 2000);
   };
@@ -1695,63 +1949,181 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   let toolDict = null, toolMode = null, toolHandlers = null;
   dictReady.then(d => {
     toolDict = d;
-    if (!d) { ["perioMic", "addMic"].forEach(id => $(id).hidden = true); return; }
+    if (!d) { ["perioMic", "addMic", "missMic", "perioNameMic"].forEach(id => $(id).hidden = true); return; }
     d.onPartial(({text}) => { if (toolMode && toolHandlers) toolHandlers.partial(text); });
     d.onFinal(({text}) => { if (toolMode && toolHandlers) toolHandlers.final(text); });
     d.onState(({state}) => {
       if (!toolMode) return;
       const on = state === "listening" || state === "starting";
-      const btn = $(toolMode === "perio" ? "perioMic" : "addMic");
+      const TB = { name: ["perioNameMic", "&#9632; Done", "&#127908;"], perio: ["perioMic", "&#9632; Stop Charting", "&#127908; Start Charting"], add: ["addMic", "&#9632; Done", "&#127908; Dictate"], missing: ["missMic", "&#9632; Done", "&#127908;"] }[toolMode];
+      const btn = $(TB[0]);
       btn.classList.toggle("listening", on); btn.setAttribute("aria-pressed", String(on));
-      if (toolMode === "perio") btn.innerHTML = on ? "&#9632; Stop Charting" : "&#127908; Start Charting";
-      else btn.innerHTML = on ? "&#9632; Done" : "&#127908; Dictate";
+      btn.innerHTML = on ? TB[1] : TB[2];
       if (state === "idle") { const h = toolHandlers; toolMode = null; toolHandlers = null; if (h && h.done) h.done(); }
     });
   });
+  // Returns true when listening starts. A tap while any listening is on just stops it.
   function toolListen(mode, handlers){
-    if (!toolDict) return;
-    if (toolDict.active()) { const wasMine = toolMode === mode; toolDict.stop().catch(() => {}); if (wasMine) return; }
+    if (!toolDict) return false;
+    if (toolDict.active()) { toolDict.stop().catch(() => {}); return false; }
     dictMode = "tool"; toolMode = mode; toolHandlers = handlers;
     toolDict.start({ language: "en-US" }).catch(() => { toolMode = null; toolHandlers = null; });
+    return true;
   }
 
   // ---- Perio chart by voice ----
+  // Charting order (Universal numbers): upper facial #1 to #16, upper lingual #16 to #1,
+  // lower facial #32 to #17, lower lingual #17 to #32. Missing teeth are skipped.
+  // Each tooth stores six depths as [DB, B, MB, DL, L, ML].
   const UPPER = Array.from({length: 16}, (_, i) => i + 1), LOWER = Array.from({length: 16}, (_, i) => 32 - i);
-  const SITES_F = ["DB", "B", "MB"], SITES_L = ["DL", "L", "ML"];
-  let perio = {}, perioCur = { tooth: 1, site: 0 }, perioUndo = [];
-  const blankTooth = () => ({ d: [null, null, null, null, null, null], bop: [false, false, false, false, false, false], missing: false });
-  function perioReset(){ perio = {}; for (let t = 1; t <= 32; t++) perio[t] = blankTooth(); perioCur = { tooth: 1, site: 0 }; perioUndo = []; }
-  perioReset();
-  function siteName(i){ return i < 3 ? SITES_F[i] : SITES_L[i - 3]; }
-  function nextTooth(t){ let n = t; do { n = n + 1; } while (n <= 32 && perio[n].missing); return n <= 32 ? n : null; }
+  const SITE_NAMES = ["DB", "B", "MB", "DL", "L", "ML"];
+  const siteName = i => SITE_NAMES[i];
+  // Screen columns, left to right: on the patient's right side distal is on the left; on the left side mesial is.
+  const cols = (t, off) => (t <= 8 || t >= 25 ? [0, 1, 2] : [2, 1, 0]).map(k => off + k);
+  const PASSES = [
+    { name: "upper facial", teeth: UPPER, off: 0, back: false },
+    { name: "upper lingual", teeth: [...UPPER].reverse(), off: 3, back: true },
+    { name: "lower facial", teeth: LOWER, off: 0, back: false },
+    { name: "lower lingual", teeth: [...LOWER].reverse(), off: 3, back: true }
+  ];
+  const SEQ = [];
+  PASSES.forEach((p, pass) => p.teeth.forEach(t => { const c = cols(t, p.off); (p.back ? c.reverse() : c).forEach(site => SEQ.push({ tooth: t, site, pass })); }));
+  let perio = {}, perioCur = 0, perioLast = null, perioUndo = [];
+  const blankTooth = () => ({ d: [null, null, null, null, null, null], rec: [null, null, null, null, null, null], bop: [false, false, false, false, false, false], plq: [false, false, false, false, false, false], mob: null, missing: false });
+  let archView = "upper";
+  function perioReset(){ perio = {}; for (let t = 1; t <= 32; t++) perio[t] = blankTooth(); perioCur = 0; perioLast = null; perioUndo = []; archView = "upper"; }
+  // Show the arch being charted now.
+  function followArch(){ const s = curSpot(); if (s) archView = s.pass < 2 ? "upper" : "lower"; }
+  // ---- Autosave: every change is kept on this computer; Drive gets a copy when you return to the main screen ----
+  const PERIO_KEY = "katahdin.perio.v1";
+  let perioSavedJson = "", perioDriveJson = "";
+  const perioJson = () => JSON.stringify({ perio, patient: (document.getElementById("perioPatient") || {}).value || "" });
+  function perioPersist(){
+    const j = perioJson(); if (j === perioSavedJson) return; perioSavedJson = j;
+    try { localStorage.setItem(PERIO_KEY, JSON.stringify({ perio, perioCur, perioLast, patient: $("perioPatient").value })); } catch (e) {}
+    $("perioAuto").textContent = "✓ Saved automatically at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+  function perioRestore(){
+    try {
+      const o = JSON.parse(localStorage.getItem(PERIO_KEY) || "null");
+      if (!o || !o.perio || !o.perio[1]) return;
+      for (let t = 1; t <= 32; t++) perio[t] = Object.assign(blankTooth(), o.perio[t] || {});
+      perioCur = +o.perioCur || 0; perioLast = o.perioLast || null; $("perioPatient").value = o.patient || "";
+      perioSavedJson = perioJson();
+    } catch (e) {}
+  }
+  const perioHasData = () => Object.values(perio).some(x => x.d.some(v => v != null) || x.rec.some(v => v != null) || x.mob != null);
+  perioReset(); perioRestore();
+  // First charting spot at or after index i that is not on a missing tooth (SEQ.length when the chart is done).
+  function seqFrom(i){ while (i < SEQ.length && perio[SEQ[i].tooth].missing) i++; return i; }
+  const curSpot = () => perioCur < SEQ.length ? SEQ[perioCur] : null;
+  const perioSnap = () => perioUndo.push(JSON.stringify({ perio, perioCur, perioLast }));
+  const missingTeeth = () => Object.keys(perio).map(Number).filter(t => perio[t].missing).sort((a, b) => a - b);
+  function syncMissBox(){ $("perioMissing").value = missingTeeth().join(", "); }
+  function setMissing(t, on){
+    if (on && !perio[t].missing) perio[t] = Object.assign(blankTooth(), { missing: true });
+    else if (!on) perio[t].missing = false;
+    if (perioLast && perio[perioLast.tooth].missing) perioLast = null;
+  }
+  // Simple original tooth outlines, drawn root up with the CEJ at y=0 (flipped for the lower arch).
+  const TOOTH_ART = {
+    molar: ["M-20,0 L-21,18 Q-20,32 -10,32 L-6,28 L0,32 L6,28 L10,32 Q20,32 21,18 L20,0 Z", "M-18,0 Q-20,-30 -12,-50 Q-8,-52 -6,-30 L-2,-8 L2,-8 L6,-30 Q8,-52 12,-50 Q20,-30 18,0 Z"],
+    premolar: ["M-13,0 L-14,18 Q-12,32 0,33 Q12,32 14,18 L13,0 Z", "M-12,0 Q-10,-40 -2,-56 Q2,-58 4,-54 Q11,-40 12,0 Z"],
+    canine: ["M-12,0 L-13,16 Q-8,30 0,36 Q8,30 13,16 L12,0 Z", "M-11,0 Q-9,-45 -1,-64 Q2,-66 4,-62 Q10,-45 11,0 Z"],
+    incisor: ["M-11,0 L-12,24 Q-11,32 0,32 Q11,32 12,24 L11,0 Z", "M-9,0 Q-7,-38 -1,-52 Q2,-54 3,-50 Q8,-38 9,0 Z"]
+  };
+  const toothKind = t => { const p = t <= 16 ? (t <= 8 ? t : 17 - t) : (t <= 24 ? t - 16 : 33 - t); return p <= 3 ? "molar" : p <= 5 ? "premolar" : p === 6 ? "canine" : "incisor"; };
+  const svgEl = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  const CEJ = 50, MM = 3, ARTH = 84, TS = .62;
+  let CW = 60; // tooth column width, widened by fitPerio to fill the screen
+  function drawArt(teeth, off, spot){
+    const W = teeth.length * CW, svg = svgEl("svg", { width: W, height: ARTH, viewBox: `0 0 ${W} ${ARTH}`, "aria-hidden": "true" });
+    const g = svgEl("g", archView === "lower" ? { transform: `translate(0,${ARTH}) scale(1,-1)` } : {});
+    svg.appendChild(g);
+    for (let mm = 0; mm <= 12; mm++) g.appendChild(svgEl("line", { x1: 0, x2: W, y1: CEJ - mm * MM, y2: CEJ - mm * MM, stroke: "currentColor", "stroke-opacity": mm === 0 ? .3 : .07 }));
+    const gm = [], pk = []; let gmSeg = [], pkSeg = [];
+    const cut = () => { if (gmSeg.length) gm.push(gmSeg); if (pkSeg.length) pk.push(pkSeg); gmSeg = []; pkSeg = []; };
+    teeth.forEach((t, i) => {
+      const cx = i * CW + CW / 2, x = perio[t];
+      if (i === 8) g.appendChild(svgEl("line", { x1: i * CW, x2: i * CW, y1: 0, y2: ARTH, stroke: "currentColor", "stroke-width": 3 }));
+      if (spot && spot.tooth === t) g.appendChild(svgEl("rect", { x: i * CW, y: 0, width: CW, height: ARTH, style: "fill:var(--accent);fill-opacity:.12" }));
+      const [crown, root] = TOOTH_ART[toothKind(t)];
+      const tg = svgEl("g", { transform: `translate(${cx},${CEJ}) scale(${(t >= 23 && t <= 26 ? .8 : 1) * TS},${TS})`, "stroke-width": 1.4, opacity: x.missing ? .15 : 1 });
+      tg.appendChild(svgEl("path", { d: root, fill: "#efe6d6", stroke: "#9a8f7e" }));
+      tg.appendChild(svgEl("path", { d: crown, fill: "#fdfaf4", stroke: "#9a8f7e" }));
+      g.appendChild(tg);
+      if (x.missing) { g.appendChild(svgEl("path", { d: `M${cx - 10},24 L${cx + 10},72 M${cx + 10},24 L${cx - 10},72`, "stroke-width": 2.5, "stroke-linecap": "round", style: "stroke:var(--rec)" })); cut(); return; }
+      cols(t, off).forEach((s, k) => {
+        const px = cx + (k - 1) * CW / 3, gy = CEJ - (x.rec[s] || 0) * MM, d = x.d[s];
+        gmSeg.push(`${px},${gy}`);
+        if (d != null) pkSeg.push(`${px},${gy - d * MM}`); else if (pkSeg.length) { pk.push(pkSeg); pkSeg = []; }
+        if (x.bop[s]) g.appendChild(svgEl("circle", { cx: px, cy: CEJ + 18, r: 3, style: "fill:var(--rec)" }));
+        if (x.plq[s]) g.appendChild(svgEl("circle", { cx: px, cy: CEJ + 11, r: 2.4, fill: "#2563eb" }));
+      });
+    });
+    cut();
+    gm.forEach(p => g.appendChild(svgEl("polyline", { points: p.join(" "), fill: "none", stroke: "#b5530f", "stroke-width": 2 })));
+    pk.forEach(p => g.appendChild(svgEl("polyline", { points: p.join(" "), fill: "none", stroke: "#2563eb", "stroke-width": 2.2 })));
+    return svg;
+  }
+  const ROMAN = ["0", "I", "II", "III"];
+  // Tap a box to type a value (Enter saves, Esc cancels). Mobility also takes I, II or III.
+  function editCell(sp, get, set, lo, hi){
+    let closed = false;
+    const inp = document.createElement("input"); inp.className = "pc-in"; inp.value = get() ?? "";
+    sp.onclick = null; sp.replaceChildren(inp); inp.focus(); inp.select();
+    const done = save => {
+      if (closed) return; closed = true;
+      if (save) { const raw = inp.value.trim(), n = ({ i: 1, ii: 2, iii: 3 })[raw.toLowerCase()] ?? parseInt(raw, 10), v = raw === "" || isNaN(n) ? null : Math.max(lo, Math.min(hi, n)); if (v !== (get() ?? null)) { perioSnap(); set(v); } }
+      renderPerio();
+    };
+    inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); done(true); } else if (e.key === "Escape") { e.preventDefault(); done(false); } };
+    inp.onblur = () => done(true);
+    inp.onclick = e => e.stopPropagation();
+  }
   function renderPerio(){
-    const tbl = $("perioTable"); tbl.replaceChildren();
-    const addArch = (teeth, label) => {
-      const head = document.createElement("tr");
-      const th0 = document.createElement("th"); th0.textContent = label; head.appendChild(th0);
-      teeth.forEach(t => { const th = document.createElement("th"); th.colSpan = 3; th.textContent = "#" + t; head.appendChild(th); });
-      tbl.appendChild(head);
-      [["Facial", 0], ["Lingual", 3]].forEach(([nm, off]) => {
-        const tr = document.createElement("tr");
-        const lab = document.createElement("td"); lab.className = "rowlab"; lab.textContent = nm; tr.appendChild(lab);
-        teeth.forEach(t => {
-          for (let k = 0; k < 3; k++) {
-            const i = off + k, td = document.createElement("td"), v = perio[t].d[i];
-            td.textContent = perio[t].missing ? "" : (v == null ? "" : String(v));
-            if (perio[t].missing) td.classList.add("miss");
-            if (v != null && v >= 6) td.classList.add("d6"); else if (v != null && v >= 4) td.classList.add("d4");
-            if (perio[t].bop[i]) td.classList.add("bop");
-            if (perioCur.tooth === t && perioCur.site === i) td.classList.add("cur");
-            td.title = `#${t} ${siteName(i)}`;
-            td.onclick = () => { perioCur = { tooth: t, site: i }; renderPerio(); };
-            tr.appendChild(td);
-          }
-        });
-        tbl.appendChild(tr);
+    const spot = curSpot(), teeth = archView === "upper" ? UPPER : LOWER;
+    $("archUp").setAttribute("aria-pressed", String(archView === "upper")); $("archLo").setAttribute("aria-pressed", String(archView === "lower"));
+    const box = $("perioChart"); box.replaceChildren(); box.style.gridTemplateColumns = `74px repeat(16, ${CW}px)`;
+    const mk = (cls, txt) => { const d = document.createElement("div"); d.className = cls; if (txt != null) d.textContent = txt; return d; };
+    const row = (label, rc, off, fill) => {
+      box.appendChild(mk("pc-lab " + rc, label));
+      teeth.forEach((t, i) => {
+        const c = mk("pc-cell" + (i === 8 ? " mid" : "") + (perio[t].missing ? " miss" : ""));
+        if (!perio[t].missing) cols(t, off).forEach(s => { const sp = document.createElement("span"); sp.title = `#${t} ${siteName(s)}`; fill(sp, t, s); c.appendChild(sp); });
+        box.appendChild(c);
       });
     };
-    addArch(UPPER, "Upper"); addArch(LOWER, "Lower");
-    $("perioNow").textContent = perioCur.tooth ? `Next: tooth #${perioCur.tooth}, ${siteName(perioCur.site)}` : "Chart complete";
+    const toggle = key => (sp, t, s) => { const on = perio[t][key][s]; sp.textContent = on ? (key === "bop" ? "B" : "P") : ""; if (on) sp.className = key === "bop" ? "pc-b" : "pc-p"; sp.onclick = () => { perioSnap(); perio[t][key][s] = !on; renderPerio(); }; };
+    const depth = (sp, t, s) => {
+      const v = perio[t].d[s]; sp.textContent = v ?? "";
+      if (v != null && v >= 4) sp.classList.add(v >= 6 ? "d6" : "d4");
+      if (spot && spot.tooth === t && spot.site === s) sp.classList.add("cur");
+      sp.onclick = () => { const k = SEQ.findIndex(x => x.tooth === t && x.site === s); if (k >= 0) { perioCur = k; renderPerio(); } };
+    };
+    const recn = (sp, t, s) => { const v = perio[t].rec[s]; sp.textContent = v ?? ""; sp.onclick = () => editCell(sp, () => perio[t].rec[s], v => { perio[t].rec[s] = v; }, -5, 15); };
+    const cal = (sp, t, s) => { const d = perio[t].d[s]; sp.style.cursor = "default"; if (d == null) return; const v = d + (perio[t].rec[s] || 0); sp.textContent = v; if (v >= 5) sp.classList.add("d4"); };
+    const art = (label, off) => { box.appendChild(mk("pc-lab art", label)); const a = mk("pc-art"); a.appendChild(drawArt(teeth, off, spot)); box.appendChild(a); };
+    row("CAL", "r-cal", 0, cal); row("Rec", "r-rec", 0, recn); row("Depth", "", 0, depth); row("Bleed", "r-bleed", 0, toggle("bop"));
+    art("Facial", 0);
+    box.appendChild(mk("pc-lab", archView === "upper" ? "Upper" : "Lower"));
+    teeth.forEach((t, i) => {
+      const n = mk("pc-num" + (i === 8 ? " mid" : "") + (spot && spot.tooth === t ? " cur" : ""), String(t));
+      if (perio[t].missing) n.appendChild(Object.assign(document.createElement("span"), { className: "m", textContent: "M" }));
+      n.title = perio[t].missing ? `#${t} is marked missing. Tap to chart it.` : `Tap to mark #${t} missing`;
+      n.onclick = () => { perioSnap(); setMissing(t, !perio[t].missing); perioCur = seqFrom(perioCur); syncMissBox(); renderPerio(); };
+      box.appendChild(n);
+    });
+    art("Lingual", 3);
+    row("Bleed", "r-bleed", 3, toggle("bop")); row("Depth", "", 3, depth); row("Rec", "r-rec", 3, recn); row("CAL", "r-cal", 3, cal);
+    box.appendChild(mk("pc-lab r-mob", "Mobility"));
+    teeth.forEach((t, i) => {
+      const c = mk("pc-cell" + (i === 8 ? " mid" : "") + (perio[t].missing ? " miss" : ""));
+      if (!perio[t].missing) { const sp = document.createElement("span"); const v = perio[t].mob; sp.textContent = v == null ? "" : ROMAN[v]; if (v >= 2) sp.className = "d6"; sp.title = `#${t} mobility grade (0, I, II or III)`; sp.onclick = () => editCell(sp, () => perio[t].mob, v => { perio[t].mob = v; }, 0, 3); c.appendChild(sp); }
+      box.appendChild(c);
+    });
+    $("perioNow").textContent = spot ? `Next: #${spot.tooth} ${siteName(spot.site)} (${PASSES[spot.pass].name})` : "Chart complete";
+    perioPersist(); requestAnimationFrame(fitPerio);
   }
   const NUMW = { zero:0, oh:0, one:1, two:2, to:2, too:2, three:3, four:4, for:4, five:5, six:6, seven:7, eight:8, ate:8, nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19, twenty:20, thirty:30 };
   function wordsToTokens(text){
@@ -1765,19 +2137,40 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     return out;
   }
   function perioPut(v){
-    if (!perioCur.tooth) return;
-    perioUndo.push(JSON.stringify({ perio, perioCur }));
-    perio[perioCur.tooth].d[perioCur.site] = v;
-    if (perioCur.site < 5) perioCur.site++; else { const n = nextTooth(perioCur.tooth); perioCur = n ? { tooth: n, site: 0 } : { tooth: null, site: 0 }; }
+    const spot = curSpot(); if (!spot) return;
+    perioSnap();
+    perio[spot.tooth].d[spot.site] = v; perioLast = { tooth: spot.tooth, site: spot.site };
+    perioCur = seqFrom(perioCur + 1); followArch();
   }
   function perioCommand(text){
     const tk = wordsToTokens(text);
     for (let i = 0; i < tk.length; i++) {
       const w = tk[i];
-      if ((w === "tooth" || w === "number") && /^\d+$/.test(tk[i + 1] || "")) { const t = +tk[++i]; if (t >= 1 && t <= 32) { perioCur = { tooth: t, site: 0 }; } continue; }
-      if (w === "bleeding" || w === "bleed" || w === "bop") { const prev = perioCur.site > 0 ? { t: perioCur.tooth, s: perioCur.site - 1 } : null; const t = prev ? prev.t : (perioCur.tooth ? perioCur.tooth - 1 : 32), s = prev ? prev.s : 5; if (perio[t]) { perioUndo.push(JSON.stringify({ perio, perioCur })); perio[t].bop[s] = true; } continue; }
-      if (w === "missing" || w === "skip") { if (perioCur.tooth) { perioUndo.push(JSON.stringify({ perio, perioCur })); perio[perioCur.tooth] = Object.assign(blankTooth(), { missing: true }); const n = nextTooth(perioCur.tooth); perioCur = n ? { tooth: n, site: 0 } : { tooth: null, site: 0 }; } continue; }
-      if (w === "back" || w === "undo") { const u = perioUndo.pop(); if (u) { const o = JSON.parse(u); perio = o.perio; perioCur = o.perioCur; } continue; }
+      if ((w === "tooth" || w === "number") && /^\d+$/.test(tk[i + 1] || "")) {
+        const t = +tk[++i];
+        if (t >= 1 && t <= 32 && !perio[t].missing) {
+          // Jump to that tooth on the same surface (facial or lingual) being charted now.
+          const spot = curSpot(), pass = (t <= 16 ? 0 : 2) + (spot ? spot.pass % 2 : 0);
+          perioCur = SEQ.findIndex(x => x.tooth === t && x.pass === pass); followArch();
+        }
+        continue;
+      }
+      if (w === "plaque" || w === "plack") { if (perioLast) { perioSnap(); perio[perioLast.tooth].plq[perioLast.site] = true; } continue; }
+      if (w === "recession" || w === "rec") {
+        // Applies to the side (facial or lingual) of the tooth just charted, in charting order.
+        const ref = perioLast || curSpot(), vals = [];
+        while (vals.length < 3 && /^\d+$/.test(tk[i + 1] || "")) { const n = tk[++i]; if (n.length > 1 && +n > 15) { for (const ch of n) vals.push(+ch); } else vals.push(+n); }
+        if (ref && vals.length && !perio[ref.tooth].missing) {
+          perioSnap();
+          const fac = ref.site < 3, order = SEQ.filter(x => x.tooth === ref.tooth && (x.site < 3) === fac).map(x => x.site);
+          vals.slice(0, 3).forEach((v, k) => { perio[ref.tooth].rec[order[k]] = v; });
+        }
+        continue;
+      }
+      if (w === "mobility" || w === "mobile") { if (tk[i + 1] === "grade" || tk[i + 1] === "class") i++; const ref = perioLast || curSpot(); if (ref && /^\d+$/.test(tk[i + 1] || "")) { const n = +tk[++i]; if (n <= 3) { perioSnap(); perio[ref.tooth].mob = n; } } continue; }
+      if (w === "bleeding" || w === "bleed" || w === "bop") { if (perioLast) { perioSnap(); perio[perioLast.tooth].bop[perioLast.site] = true; } continue; }
+      if (w === "missing" || w === "skip") { const spot = curSpot(); if (spot) { perioSnap(); setMissing(spot.tooth, true); perioCur = seqFrom(perioCur); syncMissBox(); } continue; }
+      if (w === "back" || w === "undo") { const u = perioUndo.pop(); if (u) { const o = JSON.parse(u); perio = o.perio; perioCur = o.perioCur; perioLast = o.perioLast; syncMissBox(); } continue; }
       if (/^\d+$/.test(w)) {
         if (w.length >= 3) { for (const ch of w) perioPut(+ch); }
         else if (+w <= 15) perioPut(+w);
@@ -1786,29 +2179,110 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     }
     renderPerio();
   }
-  $("openPerioBtn").onclick = () => { renderPerio(); $("perioModal").classList.remove("hidden"); };
+  // ---- Missing teeth: say them or type them; they are skipped while charting ----
+  function parseTeeth(text){
+    const out = new Set();
+    wordsToTokens(String(text).replace(/\b(to|too|for|ate|oh)\b/gi, " ")).forEach(w => { if (/^\d+$/.test(w) && +w >= 1 && +w <= 32) out.add(+w); });
+    return [...out];
+  }
+  function applyMissing(list){
+    const want = new Set(list), now = missingTeeth();
+    if (now.length !== want.size || now.some(t => !want.has(t))) {
+      perioSnap();
+      for (let t = 1; t <= 32; t++) setMissing(t, want.has(t));
+      perioCur = seqFrom(perioCur);
+    }
+    syncMissBox(); renderPerio();
+    const m = missingTeeth();
+    $("perioState").textContent = m.length ? `Missing: ${m.map(t => "#" + t).join(", ")}. These teeth are skipped while charting.` : "No missing teeth marked.";
+  }
+  $("perioMissing").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); applyMissing(parseTeeth($("perioMissing").value)); } });
+  $("perioMissing").addEventListener("change", () => applyMissing(parseTeeth($("perioMissing").value)));
+  $("missApply").onclick = () => applyMissing(parseTeeth($("perioMissing").value));
+  $("missMic").onclick = () => {
+    if (rec && rec.state !== "inactive") { $("perioState").textContent = "Stop the recording first; voice entry uses the microphone too."; return; }
+    let base = $("perioMissing").value.trim();
+    const started = toolListen("missing", {
+      partial: t => { $("perioMissing").value = (base + " " + t).trim(); },
+      final: t => { base = (base + " " + t).trim(); applyMissing(parseTeeth(base)); base = $("perioMissing").value; },
+      done: () => applyMissing(parseTeeth($("perioMissing").value))
+    });
+    if (started) $("perioState").textContent = "Listening… say the missing tooth numbers, for example \"1, 16, 17, 32\". Tap Done when finished.";
+  };
+  $("archUp").onclick = () => { archView = "upper"; renderPerio(); };
+  $("archLo").onclick = () => { archView = "lower"; renderPerio(); };
+  // Keyboard: digits enter depths at the cursor, Backspace undoes, B marks bleeding, P marks plaque.
+  document.addEventListener("keydown", e => {
+    if ($("perioModal").classList.contains("hidden") || e.metaKey || e.ctrlKey || e.altKey) return;
+    const tg = e.target; if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.isContentEditable)) return;
+    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); perioPut(+e.key); renderPerio(); }
+    else if (e.key === "Backspace") { e.preventDefault(); perioCommand("back"); }
+    else if (e.key === "b" || e.key === "B") perioCommand("bleeding");
+    else if (e.key === "p" || e.key === "P") perioCommand("plaque");
+  });
+  // Patient name by voice or typing: first initial and last name.
+  function cleanName(t){
+    const s = String(t).replace(/^\s*patient'?s?\s+name\s*(is)?\s*/i, "").replace(/[.,!?]+$/, "").trim();
+    return s.split(/\s+/).filter(Boolean).map(x => x.replace(/\.$/, "")).map(x => x.length === 1 ? x.toUpperCase() + "." : x.charAt(0).toUpperCase() + x.slice(1)).join(" ");
+  }
+  $("perioNameMic").onclick = () => {
+    if (rec && rec.state !== "inactive") { $("perioState").textContent = "Stop the recording first; voice entry uses the microphone too."; return; }
+    const started = toolListen("name", {
+      partial: t => { $("perioPatient").value = cleanName(t); },
+      final: t => { $("perioPatient").value = cleanName(t); },
+      done: () => { perioPersist(); const v = $("perioPatient").value.trim(); $("perioState").textContent = v ? `Patient: ${v}. Fix it in the box if needed.` : "No name heard. Type it in the box instead."; }
+    });
+    if (started) $("perioState").textContent = "Listening… say the patient's first initial and last name, for example \"J. Smith\". Tap Done when finished.";
+  };
+  // Scale the whole chart to fit the space left on screen, so it is all visible at once.
+  function fitPerio(){
+    const wrap = document.querySelector("#perioModal .perio-wrap"), ch = $("perioChart");
+    if (!wrap || $("perioModal").classList.contains("hidden")) return;
+    ch.style.zoom = 1;
+    // Scale by height, then widen the tooth columns so the chart also fills the width.
+    const h = ch.scrollHeight, aw = wrap.clientWidth, ah = wrap.clientHeight;
+    if (!h || !aw || !ah) return;
+    let z = Math.min(2.6, ah / h), cw = Math.floor((aw / z - 76) / 16);
+    if (cw < 50) { cw = 50; z = aw / (76 + 16 * 50); }
+    cw = Math.min(cw, 150);
+    if (Math.abs(cw - CW) >= 2) { CW = cw; renderPerio(); return; }
+    ch.style.zoom = z > 0.2 ? z : 1;
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(fitPerio));
+  $("perioPatient").addEventListener("input", perioPersist);
+  $("openPerioBtn").onclick = () => { $("perioModal").classList.remove("hidden"); syncMissBox(); renderPerio(); };
+  function perioReturn(){ perioPersist(); $("perioModal").classList.add("hidden"); perioDriveSave(true); }
+  $("perioBack").onclick = perioReturn; $("perioBack2").onclick = perioReturn;
   $("perioMic").onclick = () => {
     if (rec && rec.state !== "inactive") { $("perioState").textContent = "Stop the recording first; charting uses the microphone too."; return; }
-    toolListen("perio", {
+    const started = toolListen("perio", {
       partial: t => { $("perioHeard").textContent = t; $("perioHeard").classList.remove("hidden"); },
       final: t => { $("perioHeard").textContent = t; perioCommand(t); },
       done: () => { $("perioState").textContent = "Charting stopped. Tap Start Charting to continue."; }
     });
-    $("perioState").textContent = "Listening… say the depths. Tap Stop Charting when done.";
+    if (started) $("perioState").textContent = "Listening… call the depths in order. Tap Stop Charting when done.";
   };
-  $("perioClear").onclick = () => { perioReset(); renderPerio(); $("perioState").textContent = "Chart cleared."; };
+  $("perioClear").onclick = async () => {
+    await perioDriveSave(true);
+    perioReset(); $("perioPatient").value = ""; try { localStorage.removeItem(PERIO_KEY); } catch (e) {}
+    perioDriveJson = ""; syncMissBox(); renderPerio(); $("perioState").textContent = "Chart cleared for the next patient. The last chart was saved to Drive.";
+  };
   function perioSummary(){
     const lines = [];
     const pt = $("perioPatient").value.trim() || "Unnamed Patient";
-    lines.push(`Periodontal Charting - ${pt} - ${dateOfService()}`, `Provider: ${dest ? dest.name : "Not selected"}`, "");
+    const missList = missingTeeth();
+    lines.push(`Periodontal Charting - ${pt} - ${dateOfService()}`, `Provider: ${dest ? dest.name : "Not selected"}`, `Missing teeth: ${missList.length ? missList.map(t => "#" + t).join(", ") : "none"}`, "");
     let deep = [], bop = 0, sites = 0;
     for (let t = 1; t <= 32; t++) {
       const x = perio[t];
-      if (x.missing) { lines.push(`#${t}: missing`); continue; }
-      if (x.d.every(v => v == null)) continue;
-      const f = x.d.slice(0, 3).map(v => v ?? "-").join(" "), l = x.d.slice(3).map(v => v ?? "-").join(" ");
+      if (x.missing) continue;
+      if (x.d.every(v => v == null) && x.rec.every(v => v == null) && x.mob == null) continue;
+      const f3 = (arr, a) => arr.slice(a, a + 3).map(v => v ?? "-").join(" ");
+      const calv = x.d.map((v, i) => v == null ? null : v + (x.rec[i] || 0));
       const b = x.bop.map((v, i) => v ? siteName(i) : null).filter(Boolean);
-      lines.push(`#${t}: F ${f} | L ${l}${b.length ? " | BOP " + b.join(", ") : ""}`);
+      const pq = x.plq.map((v, i) => v ? siteName(i) : null).filter(Boolean);
+      const recTxt = x.rec.some(v => v != null) ? ` | Rec F ${f3(x.rec, 0)} | L ${f3(x.rec, 3)} | CAL F ${f3(calv, 0)} | L ${f3(calv, 3)}` : "";
+      lines.push(`#${t}: PD F ${f3(x.d, 0)} | L ${f3(x.d, 3)}${recTxt}${x.mob != null ? " | Mobility grade " + ROMAN[x.mob] : ""}${b.length ? " | BOP " + b.join(", ") : ""}${pq.length ? " | Plaque " + pq.join(", ") : ""}`);
       x.d.forEach((v, i) => { if (v != null) { sites++; if (v >= 4) deep.push(`#${t} ${siteName(i)} ${v}mm`); } });
       bop += x.bop.filter(Boolean).length;
     }
@@ -1816,17 +2290,25 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     return lines.join("\n");
   }
   $("perioCopy").onclick = async () => { try { await navigator.clipboard.writeText(perioSummary()); $("perioState").textContent = "Summary copied."; } catch (e) { $("perioState").textContent = "Couldn't copy here. Use Save to Drive instead."; } };
-  $("perioSave").onclick = async () => {
-    if (!dest) { $("perioState").textContent = "Choose a Provider above first."; return; }
+  // Saves the chart to the doctor's Perio Charts folder. auto: only if something changed since the last Drive save;
+  // messages then go to the main screen's status line, since the chart window is closed.
+  async function perioDriveSave(auto){
+    const say = (m, cls) => { if (auto) setStatus(m, cls || ""); else $("perioState").textContent = m; };
+    const snap = perioJson();
+    if (auto && (snap === perioDriveJson || !perioHasData())) return true;
+    if (!dest) { say("Perio chart kept on this computer. Choose a Provider, then open the chart again to save it to Drive.", "warn"); return false; }
     if (!mcp) mcp = await claude.use("mcp");
-    if (!mcp) { $("perioState").textContent = "The Katahdin uploader can't reach Drive right now."; return; }
+    if (!mcp) { say("Perio chart kept on this computer. The Katahdin uploader can't reach Drive right now.", "warn"); return false; }
     const pt = $("perioPatient").value.trim() || "Unnamed Patient";
-    $("perioState").textContent = "Saving to Drive…";
+    say("Saving the perio chart to Drive…");
     try {
-      await mcp.callTool("Google Drive", "create_file", { title: `${pt} - Perio Chart - ${dateOfService()}`, parentId: dest.notes, textContent: perioSummary(), contentMimeType: "text/plain" });
-      $("perioState").textContent = `Saved to ${dest.name}'s Chart Notes folder.`;
-    } catch (e) { $("perioState").textContent = "The perio chart didn't save. Check that Google Drive is connected and try again."; }
-  };
+      await mcp.callTool("Google Drive", "create_file", { title: `${pt} - Perio Chart - ${dateOfService()}`, parentId: dest.perio || dest.notes, textContent: perioSummary(), contentMimeType: "text/plain" });
+      perioDriveJson = snap;
+      say(`Perio chart saved to ${dest.name}'s ${dest.perio ? "Perio Charts" : "Chart Notes"} folder.`, "ok");
+      return true;
+    } catch (e) { say("The perio chart didn't save to Drive (it is still kept on this computer). Check that Google Drive is connected and try again.", "warn"); return false; }
+  }
+  $("perioSave").onclick = () => perioDriveSave(false);
 
   // ---- Add to an earlier note ----
   let addPick = null, addOut = "";
@@ -1967,6 +2449,20 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     const files = res && res.payload && res.payload.files;
     return Array.isArray(files) ? files : [];
   }
+  // Chart note text for the pop-up and Copy: one blank line between sections, none doubled.
+  function tidyNote(t){
+    t = String(t || "").replace(/\r/g, "");
+    if ((t.match(/\n\n/g) || []).length > (t.match(/\n/g) || []).length * 0.4) t = t.replace(/\n\n/g, "\n");
+    const out = [];
+    for (const raw of t.split("\n")) {
+      const s = raw.replace(/\*\*/g, "").trim();
+      if (!s) { if (out.length && out[out.length - 1] !== "") out.push(""); continue; }
+      if ((/^[A-Z]\s*[-–—]\s*[A-Z][A-Z \/&]+$/.test(s) || /^(SUBJECTIVE|OBJECTIVE|PROCEDURE):?$|^Diagnosis to justify treatment:/.test(s)) && out.length && out[out.length - 1] !== "") out.push("");
+      out.push(s);
+    }
+    while (out.length && out[out.length - 1] === "") out.pop();
+    return out.join("\n");
+  }
   async function driveRead(id){
     const res = await mcp.callTool("Google Drive", "read_file_content", { fileId: id });
     return (res && res.payload) || {};
@@ -1985,7 +2481,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
         if (!mcp) mcp = await claude.use("mcp");
         if (!mcp) throw { code: "unavailable" };
         if (!transcript) {
-          // Title and date only: Drive's full-text index can lag several minutes behind a new doc. The body check below confirms the match.
+          // Title and date only: Drive's full-text index can lag minutes behind a new doc. The body check below confirms the match.
           const found = await driveSearch(`mimeType = 'application/vnd.google-apps.document' and title contains 'Transcript' and createdTime >= '${qs(savedIso)}'`);
           if (run !== resultsRun) return;
           for (const f of found) {
@@ -2013,7 +2509,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
           if (run !== resultsRun) return;
           if (n && c) {
             finishProgress("note");
-            setBox("note", "Ready: " + (c.title || n.title || "Chart note") + ". Review before pasting into Curve.", "ok", (c.fileContent || "").replace(/\n{3,}/g, "\n\n").trim(), c.viewUrl || n.viewUrl);
+            setBox("note", "Ready: " + (c.title || n.title || "Chart note") + ". Review before pasting into Curve.", "ok", tidyNote(c.fileContent), c.viewUrl || n.viewUrl);
             return;
           }
         }
@@ -2129,6 +2625,10 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     upload();
   };
 })();
+
+(function(){const on=document.getElementById("emailOn"),f=document.getElementById("emailFields"),em=document.getElementById("patientEmail");
+if(!on)return;on.addEventListener("change",()=>{f.style.display=on.checked?"":"none";if(on.checked)em.focus();});
+const clr=document.getElementById("clearResultsBtn");if(clr)clr.addEventListener("click",()=>{on.checked=false;em.value="";f.style.display="none";});})();
 </script>
 </body>
 </html>

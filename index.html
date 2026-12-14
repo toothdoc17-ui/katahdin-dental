@@ -75,7 +75,7 @@ a.btn.up-link{text-decoration:none;color:inherit}
 a.btn.up-link[aria-disabled]{opacity:.55;cursor:not-allowed}
 .btn.alt-btn{background:color-mix(in srgb,var(--accent) 12%,var(--surface));border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
 [data-tip]{position:relative}
-[data-tip]:hover::after,[data-tip]:focus-within::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:260px;padding:8px 10px;border-radius:8px;background:#1d2b25;color:#fff;font-size:.82rem;font-weight:500;line-height:1.35;text-align:left;white-space:normal;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:50;pointer-events:none}
+[data-tip]:hover::after,[data-tip]:focus-within::after,[data-tip].tip-open::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:260px;padding:8px 10px;border-radius:8px;background:#1d2b25;color:#fff;font-size:.82rem;font-weight:500;line-height:1.35;text-align:left;white-space:normal;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:50;pointer-events:none}
 #recBtn:disabled{opacity:.5}
 #recBtn.blocked{opacity:.55}
 #timer{font-variant-numeric:tabular-nums;font-size:1.6rem;font-weight:600}
@@ -97,6 +97,31 @@ a.btn.up-link[aria-disabled]{opacity:.55;cursor:not-allowed}
 button.btn,label.btn,a.btn{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 a.btn{display:inline-block;text-decoration:none;line-height:1.3}
 #saveAnywayBtn{background:color-mix(in srgb,var(--warn) 22%,var(--surface));border-color:var(--warn);color:var(--ink)}
+.setup{padding:6px 18px;background:linear-gradient(160deg,color-mix(in srgb,var(--g1) 14%,var(--surface)),color-mix(in srgb,var(--g2) 8%,var(--surface)));border-color:color-mix(in srgb,var(--g1) 40%,var(--line))}
+.setup-note{display:flex;align-items:center;gap:8px;margin:8px 0 4px;font-size:.88rem;color:var(--muted)}
+.setup-tick{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-size:.75rem;font-weight:700;flex:none}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);align-items:center;gap:6px 16px;padding:11px 0;border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
+.setup-note+.srow{border-top:0}
+.srow[hidden]{display:none!important}
+label.srow{cursor:pointer}
+.slabel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.slabel b{font-size:.98rem}
+.slabel .tag{font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}
+.slabel .tag.req{background:color-mix(in srgb,var(--pink-ink) 16%,transparent);color:var(--pink-ink)}
+.info{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--muted);color:var(--muted);font-size:.72rem;font-weight:700;line-height:1;cursor:help}
+.info:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.slabel [data-tip]:hover::after,.slabel [data-tip]:focus-within::after,.slabel [data-tip]:focus::after,.slabel [data-tip].tip-open::after{left:0;transform:none}
+.slabel [data-tip]:focus::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);width:max-content;max-width:260px;padding:8px 10px;border-radius:8px;background:#1d2b25;color:#fff;font-size:.82rem;font-weight:500;line-height:1.35;text-align:left;white-space:normal;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:50;pointer-events:none;font-style:normal;font-family:inherit}
+.sctl{display:flex;justify-content:flex-end;min-width:0}
+.sctl select,.sctl input[type=date]{background-color:var(--surface);border-color:var(--top-line)}
+.smsg{grid-column:1/-1;margin:0;font-size:.8rem;text-align:right}
+.srow.need{box-shadow:inset 4px 0 0 var(--pink-ink);padding-left:18px;margin-left:-18px;padding-right:18px;margin-right:-18px;background:color-mix(in srgb,var(--pink-ink) 7%,transparent)}
+.switch{-webkit-appearance:none;appearance:none;width:44px;height:26px;border-radius:999px;background:color-mix(in srgb,var(--muted) 35%,var(--surface));position:relative;cursor:pointer;transition:background .2s;margin:0;flex:none}
+.switch::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.switch:checked{background:var(--accent)}
+.switch:checked::before{transform:translateX(18px)}
+.switch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:600px){.srow{grid-template-columns:1fr;gap:6px}.srow:has(.switch){grid-template-columns:1fr auto}.sctl{justify-content:stretch}.srow:has(.switch) .sctl{justify-content:flex-end}#micRow{display:none!important}}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 select{font:inherit;width:100%;padding:11px 42px 11px 14px;border-radius:10px;border:1px solid var(--line);background-color:var(--bg);color:var(--ink);cursor:pointer;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat}
 h2{font-size:1rem;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
@@ -287,6 +312,71 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 .add-list button.sel{border-color:var(--accent);background:var(--top-bg)}
 .rb-text.small{min-height:110px;max-height:28vh}
 #perioMic.listening,#addMic.listening{background:var(--rec);border-color:var(--rec);color:#fff}
+.recgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.recside,.cueside{min-width:0}
+.cueside>*+*{margin-top:16px}
+.altcard{text-align:center}
+.altcard .alt{border-top:0;padding-top:0;margin-top:0}
+.h2l{display:inline-flex;align-items:center;gap:8px}
+.live h2 .info{font-size:.72rem}
+.live h2 [data-tip]:hover::after,.live h2 [data-tip]:focus::after,.live h2 [data-tip].tip-open::after{left:0;transform:none}
+.live h2 [data-tip]::after{font-size:.82rem;font-weight:500}
+@media (min-width:960px){
+.recgrid{grid-template-columns:270px minmax(0,1fr)}
+.recside{position:sticky;top:12px}
+.rec{max-width:none;gap:9px;padding:16px 14px}
+#recBtn{width:92px;height:92px}
+#recBtn .dot{width:50px;height:50px}
+#recBtn.on .dot{width:32px;height:32px}
+.wavebox{height:44px}
+#timer{font-size:1.4rem}
+#status{font-size:.9rem}
+.cue-desc{margin:0 0 8px;font-size:.88rem}
+.cues{gap:12px}
+.cuebox{padding:12px 14px}
+.cue li{margin:3px 0;font-size:.95rem}
+.live{padding:12px 14px}
+.seg.stoprule{margin:0 0 8px;padding:6px 10px;font-size:.8rem;gap:4px}
+.seg button{min-height:28px;padding:3px 10px}
+.heard{margin:2px 0 6px}
+.litems{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.litem{padding:6px 8px;font-size:.86rem}
+}
+
+@media (min-width:960px){
+.cuebox h2{font-size:.92rem;margin-bottom:6px}
+.cuebox .editBtn{padding:4px 10px;font-size:.8rem}
+.cue li{margin:1px 0;font-size:.9rem;line-height:1.3}
+.litems{gap:4px}
+.litem{padding:3px 8px;gap:6px;align-items:center;font-size:.84rem;line-height:1.25}
+.litem .box{flex:0 0 18px;height:18px;border-radius:5px;font-size:.75rem}
+}
+
+.merged .cuegroups{columns:3 230px;column-gap:18px}
+.merged .cgroup{break-inside:avoid;margin-bottom:12px;padding-top:2px}
+.merged .cgroup .lgroup{margin:0 0 6px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.merged .cgroup.assistant .lgroup{color:var(--pink-ink)}
+.merged .cgroup.doctor .lgroup{color:var(--accent)}
+.merged .litems{grid-template-columns:1fr!important;gap:4px}
+.merged .litem{align-items:flex-start}
+.merged .ltxt{min-width:0}
+.merged .lsub{display:block;font-size:.74rem;color:var(--muted);margin-top:2px}
+.litem.part .box{border-color:var(--accent);color:var(--accent)}
+.recgrid{align-items:stretch}
+.recside>.rec,.cueside>.merged{height:100%;box-sizing:border-box}
+.cueside>*+*{margin-top:0}
+@media (min-width:960px){.recgrid{grid-template-columns:240px minmax(0,1fr)}.recside{position:static}.recside>.rec{justify-content:flex-start}}
+
+.methodrow .mpanel{grid-column:1/-1}
+.methods{display:flex;flex-wrap:wrap;gap:6px}
+.mpill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);cursor:pointer;font-size:.88rem;font-weight:600}
+.mpill input{accent-color:var(--accent);margin:0}
+.mpill:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
+.mpill.soon{opacity:.5;cursor:not-allowed;font-weight:500}
+.mpanel{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px dashed var(--line)}
+.mpanel ol{margin:0;padding-left:20px;font-size:.88rem;line-height:1.45}
+.mpanel .alt{border-top:0;padding-top:0;margin-top:0;text-align:left}
+.mpanel .alt .row{justify-content:flex-start}
 </style>
 </head>
 <body>
@@ -317,38 +407,41 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   <div class="group-label" role="presentation"><span>1</span>Set Up</div>
   <p class="chrome-only" id="chromeOnly" role="note"><b>Use Google Chrome only.</b> On computers, iPhones and iPads, open this page in the Chrome browser. Other browsers, including Safari, are not supported.</p>
 
-  <div class="pair">
-    <section class="card" id="destCard">
-      <h2>Destination</h2>
-      <select id="destSelect" aria-label="Destination"></select>
-      <p class="hint" style="margin-bottom:0">Required. Audio and transcript go to each doctor's shared Google Drive folder.</p>
-    </section>
+  <section class="card setup" id="setupCard" aria-label="Set Up">
+    <p class="setup-note"><span class="setup-tick" aria-hidden="true">&#10003;</span>Ready with the usual settings. Choose a Provider and Appointment Type. Change the rest only if needed.</p>
+    <div class="srow" id="destCard">
+      <div class="slabel"><b>Provider</b><span class="tag req">Required</span><span class="info" tabindex="0" data-tip="Audio and transcript go to each doctor's shared Google Drive folder.">i</span></div>
+      <div class="sctl"><select id="destSelect" aria-label="Provider"></select></div>
+    </div>
+    <div class="srow" id="typeCard">
+      <div class="slabel"><b>Appointment Type</b><span class="tag req">Required</span><span class="info" tabindex="0" data-tip="Sets the cue card and chart note format. Need another type? Email Dr. Roy with your suggestion.">i</span></div>
+      <div class="sctl"><select id="typeSelect" aria-label="Appointment type"></select></div>
+    </div>
+    <div class="srow" id="dosCard">
+      <div class="slabel"><b>Date of Service</b><span class="tag">Default: today</span><span class="info" tabindex="0" data-tip="Defaults to today's recording date. Pick another date to do a note for an earlier visit.">i</span></div>
+      <div class="sctl"><input type="date" id="dosInput" aria-label="Date of service"></div>
+    </div>
+    <div class="srow" id="micRow">
+      <div class="slabel"><b>Microphone</b><span class="tag">Default</span><span class="info" tabindex="0" data-tip="Choose which microphone this computer records from. Volume and levels are set in the computer's sound settings.">i</span></div>
+      <div class="sctl"><select id="micSelect" aria-label="Microphone"><option value="">Default microphone</option></select></div>
+      <p class="hint smsg" id="micMsg">Volume and levels are set in the computer's sound settings.</p>
+    </div>
+    <label class="srow" for="liveOn">
+      <span class="slabel"><b>Live Compliance Check</b><span class="tag">Default: on</span><span class="info" tabindex="0" data-tip="Listens while you record and checks off cue card items as they're said, so you can see what's still missing.">i</span></span>
+      <span class="sctl"><input type="checkbox" class="switch" id="liveOn" checked></span>
+    </label>
+    <label class="srow" for="cmdOn">
+      <span class="slabel"><b>Hands-Free Voice Commands</b><span class="tag">Default: on</span><span class="info" tabindex="0" data-tip="Control the recording by voice. Say: Katahdin pause, Katahdin resume, or Katahdin stop and save.">i</span></span>
+      <span class="sctl"><input type="checkbox" class="switch" id="cmdOn" checked></span>
+    </label>
+    <label class="srow" hidden style="display:none" for="speakOn"><span class="slabel"><b>Speak Missing Items</b></span><span class="sctl"><input type="checkbox" class="switch" id="speakOn"></span></label>
+  </section>
 
-    <section class="card" id="typeCard">
-      <h2>Appointment Type</h2>
-      <select id="typeSelect" aria-label="Appointment type"></select>
-      <p class="hint" style="margin-bottom:0">Required. Need another type? Email Dr. Roy with your suggestion.</p>
-    </section>
-
-    <section class="card" id="dosCard">
-      <h2>Date of Service</h2>
-      <input type="date" id="dosInput" aria-label="Date of service">
-      <p class="hint" style="margin-bottom:0" id="dosHint">Defaults to today's recording date. Pick another date to do a note for an earlier visit.</p>
-    </section>
-  </div>
-  <div class="livebar" id="liveBar">
-    <label data-tip="Listens while you record and checks off cue card items as they're said, so you can see what's still missing."><input type="checkbox" id="liveOn" checked> Live compliance check</label>
-    <label data-tip="Control the recording by voice. Say: Katahdin pause, Katahdin resume, or Katahdin stop and save."><input type="checkbox" id="cmdOn" checked> Hands-free voice commands</label>
-    <label hidden style="display:none" data-tip="When you tap Stop, reads out loud any required cue card items that weren't covered yet."><input type="checkbox" id="speakOn"> Speak missing items</label>
-  </div>
-
-  <div class="group-label" role="presentation"><span>2</span>Record</div>
+  <div class="group-label" role="presentation"><span>2</span>Record Voice Transcript</div>
+  <div class="recgrid">
+  <div class="recside">
   <section class="card rec">
     <h2>Recording</h2>
-    <div class="mic">
-      <select id="micSelect" aria-label="Microphone"><option value="">Default microphone</option></select>
-    </div>
-    <p class="hint" id="micMsg" style="margin:0;align-self:stretch">Choose which microphone this computer records from. Volume and levels are set in the computer's sound settings.</p>
     <button id="recBtn" aria-label="Start recording"><span class="dot"></span></button>
     <div class="wavebox"><canvas id="wave" aria-label="Microphone activity"></canvas></div>
     <div id="timer">0:00</div>
@@ -369,72 +462,19 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       <button class="btn primary" id="retryBtn">Try Drive Again</button>
       <button class="btn" id="saveBtn">Save a Copy</button>
     </div>
-    <div class="alt" id="fallback">
-      <div class="alt-title">Alternative Methods</div>
-      <div class="row">
-        <a class="btn alt-btn up-link" id="upRec" target="_blank" rel="noopener" aria-disabled="true" data-tip="Opens this doctor's Recordings folder in Google Drive. Drag in or upload an audio file there, and the transcript and chart note follow automatically.">Upload a Recording</a>
-        <a class="btn alt-btn up-link" id="upTx" target="_blank" rel="noopener" aria-disabled="true" data-tip="Opens this doctor's Recordings folder in Google Drive. Drag in or upload a transcript there (text, Word or PDF), and a chart note is written from it automatically.">Upload a Transcript</a>
-        <input type="file" id="filePick" accept="audio/*,video/*" class="hidden">
-        <input type="file" id="transcriptPick" accept=".txt,.doc,.docx,.pdf,.rtf,text/plain,application/pdf" class="hidden">
-      </div>
-      <p class="hint" id="upHint" style="margin:8px 0 0">Choose a Destination above first. The button opens that doctor's Recordings folder in Google Drive. Drop the file in, and the transcript and chart note appear in the Transcripts and Chart Notes folders in a few minutes.</p>
-    </div>
-    <details class="guide">
-      <summary class="guide-sum"><span class="gs-title">Ways to Record</span><span class="gs-sub">5 options. Tap to see them.</span></summary>
-      <p class="guide-intro">Every option ends up in the same place: the doctor's Recordings folder, then a transcript and a chart note, filed by date. Tap an option to see its steps.</p>
-      <div class="ways">
-        <details class="way">
-          <summary class="way-head"><span class="way-num">1</span>Operatory computer (this page)</summary>
-          <ol>
-            <li>Open this page in <b>Google Chrome</b> on the operatory computer.</li>
-            <li>Choose the Destination, Appointment Type and Date of Service above.</li>
-            <li>Pick the microphone (for example the DJI receiver) from the list.</li>
-            <li>Click the red button, wait one second, then say "patient name" and the patient's first initial and last name only (HIPAA).</li>
-            <li>Follow the cue cards. Click the button again to stop. It saves to the doctor's Drive on its own.</li>
-          </ol>
-        </details>
-        <details class="way">
-          <summary class="way-head"><span class="way-num">2</span>iPhone or iPad, link in Chrome</summary>
-          <ol>
-            <li>Open the <b>Google Chrome</b> app (free in the App Store) and go to <b>toothdoc17-ui.github.io/katahdin-dental</b>. Don't use Safari.</li>
-            <li>Choose the Destination, Appointment Type and Date of Service.</li>
-            <li>Tap the red button. The first time, tap <b>Allow</b> for the microphone.</li>
-            <li>Wait one second, say "patient name" and the first initial and last name only (HIPAA), then go through the cue cards.</li>
-            <li>Need a break? Tap Pause, then Resume (or the record button), or say “Katahdin pause” and “Katahdin resume.” Tap the record button while recording, or say “Katahdin stop and save,” to finish. Keep the page open until the green Saved box appears.</li>
-          </ol>
-        </details>
-        <details class="way">
-          <summary class="way-head"><span class="way-num">3</span>iPhone home-screen app</summary>
-          <ol>
-            <li>In <b>Chrome</b>, open the link from option 2.</li>
-            <li>Tap the <b>Share</b> button in Chrome's address bar, then <b>Add to Home Screen</b>, then <b>Add</b>.</li>
-            <li>A Katahdin icon appears on the home screen. Tap it to open the recorder full screen, like an app.</li>
-            <li>Record exactly as in option 2.</li>
-          </ol>
-        </details>
-        <details class="way">
-          <summary class="way-head"><span class="way-num">4</span>iPhone Recordings shortcut (Dr. Roy)</summary>
-          <ol>
-            <li>Tap the Recordings shortcut on the home screen.</li>
-            <li>Recording starts right away. Wait one second, then say "patient name" and the first initial and last name only (HIPAA).</li>
-            <li>Tap <b>Stop</b>. The recording uploads to Dr. Roy's Drive on its own.</li>
-            <li>Shortcut recordings have no appointment type, so their chart note uses the ATEN format.</li>
-          </ol>
-        </details>
-        <details class="way">
-          <summary class="way-head"><span class="way-num">5</span>Upload a recording made elsewhere</summary>
-          <ol>
-            <li>Record with any app, for example Voice Memos.</li>
-            <li>On this page, choose the Destination, Appointment Type and Date of Service.</li>
-            <li>Click <b>Upload a Recording</b> and pick the audio file.</li>
-          </ol>
-        </details>
-      </div>
-    </details>
   </section>
-
-  <div id="cueCard">
-    <p class="hint cue-desc">Default prompts for this appointment type. Say them out loud while recording, and tap each one as it's covered.</p>
+  </div>
+  <div class="cueside">
+  <section class="card merged live" id="cueCard">
+    <h2><span class="h2l"><span class="cueTitle" id="mergedTitle">Katahdin Dental Cue Card</span> <span class="info" tabindex="0" data-tip="Say each prompt out loud while recording. Items tick off as they're heard. Tap an item to mark it done, tap again for N/A. If required items are missing when you tap Stop, you'll be asked to resume or save anyway. A documentation guide, not legal advice.">i</span></span> <span class="pill" id="liveState">Off</span></h2>
+    <div class="seg stoprule" hidden style="display:none" role="group" aria-label="If required items are missing when you tap Stop">
+      <span class="seg-l">At Stop, if required items are missing:</span>
+      <button type="button" id="modeWarn" aria-pressed="true">Warn, allow saving</button>
+      <button type="button" id="modeBlock" aria-pressed="false">Block until covered</button>
+    </div>
+    <div class="heard" id="liveHeard" aria-live="polite"></div>
+    <div id="liveList"></div>
+    <div class="legacy-cues" hidden style="display:none">
     <div class="cues">
       <section class="card cuebox assist" id="cue-assistant">
         <h2><span class="cueTitle">Katahdin Dental Restorations Assistant Cue Card</span> <button class="btn editBtn">Edit</button></h2>
@@ -463,18 +503,22 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
         </div>
       </section>
     </div>
+    </div>
+  </section>
+  </div>
   </div>
 
-  <section class="card live" id="liveCard">
-    <h2>Compliance Checklist <span class="pill" id="liveState">Off</span></h2>
-    <p class="hint" style="margin-top:0">Items check off as they're said. Tap an item to mark it done or N/A. Red items are required. A documentation guide, not legal advice.</p>
-    <div class="seg stoprule" role="group" aria-label="If required cue card items aren't covered when you tap Stop">
-      <span class="seg-l">If required cue card items aren't covered when you tap Stop:</span>
-      <button type="button" id="modeWarn" aria-pressed="true">Warn, allow saving</button>
-      <button type="button" id="modeBlock" aria-pressed="false">Block until covered</button>
-    </div>
-    <div class="heard" id="liveHeard" aria-live="polite"></div>
-    <div id="liveList"></div>
+  <section class="card altcard" id="altCard">
+    <div class="alt" id="fallback">
+      <div class="alt-title">Upload a File Instead</div>
+  <div class="row">
+    <a class="btn alt-btn up-link" id="upRec" target="_blank" rel="noopener" aria-disabled="true" data-tip="Opens this doctor's Recordings folder in Google Drive. Drag in or upload an audio file there, and the transcript and chart note follow automatically.">Upload a Recording</a>
+    <a class="btn alt-btn up-link" id="upTx" target="_blank" rel="noopener" aria-disabled="true" data-tip="Opens this doctor's Recordings folder in Google Drive. Drag in or upload a transcript there (text, Word or PDF), and a chart note is written from it automatically.">Upload a Transcript</a>
+    <input type="file" id="filePick" accept="audio/*,video/*" class="hidden">
+    <input type="file" id="transcriptPick" accept=".txt,.doc,.docx,.pdf,.rtf,text/plain,application/pdf" class="hidden">
+  </div>
+  <p class="hint" id="upHint" style="margin:8px 0 0">Choose a Provider above first. The button opens that doctor's Recordings folder in Google Drive. Drop the file in, and the transcript and chart note appear in the Transcripts and Chart Notes folders in a few minutes.</p>
+</div>
   </section>
 
   <div id="popup" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="popupMsg">
@@ -484,7 +528,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     </div>
   </div>
 
-  <div class="group-label" role="presentation"><span>3</span>Results</div>
+  <div class="group-label" role="presentation"><span>3</span>Results (Output)</div>
   <section class="results" id="results" aria-labelledby="resultsTitle">
     <h2 id="resultsTitle">Latest Recording: Transcript and Chart Note</h2>
     <p class="hint">After a recording saves, its raw transcript and finished chart note are ready here in a few minutes. Tap a button to read one in a pop-up window. Tap Clear when you're done so the next patient doesn't see it.</p>
@@ -524,7 +568,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   <section class="folders info" id="folders" aria-labelledby="foldersWho">
     <h2><span id="foldersWho">Your Drive Folders</span><span class="info-tag">For reference only</span></h2>
     <p class="info-note"><b>Nothing to do here.</b> Everything files itself automatically.<br><b>Looking for a past patient?</b> Open a folder below, then type the patient's last name in the Google Drive search bar.</p>
-    <p class="hint" id="foldersHint">Choose a Destination above to open that doctor's folders.</p>
+    <p class="hint" id="foldersHint">Choose a Provider above to open that doctor's folders.</p>
     <div class="folder-boxes">
       <a class="folder-box" id="lnkRec" target="_blank" rel="noopener"><span class="fb-title">Recordings</span><span class="fb-sub">Audio files, by date</span></a>
       <a class="folder-box" id="lnkTr" target="_blank" rel="noopener"><span class="fb-title">Transcripts</span><span class="fb-sub">Word-for-word text, by date</span></a>
@@ -560,7 +604,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
         <label>Patient <input type="text" id="addSearch" placeholder="First initial and last name" autocomplete="off"></label>
         <button class="btn" id="addFind" type="button">Find Notes</button>
       </div>
-      <p class="rb-state" id="addState">Uses the doctor chosen in Destination above.</p>
+      <p class="rb-state" id="addState">Uses the doctor chosen in Provider above.</p>
       <div class="add-list" id="addList"></div>
       <pre class="rb-text small hidden" id="addOrig" tabindex="0" aria-label="Original note"></pre>
       <textarea class="rb-text small" id="addText" placeholder="Type the addition, or tap Dictate and say it." aria-label="Addendum"></textarea>
@@ -923,11 +967,11 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
     });
     $("foldersWho").textContent = dest ? dest.name + "'s Drive Folders" : "Your Drive Folders";
-    $("foldersHint").textContent = dest ? "" : "Choose a Destination above to open that doctor's folders."; $("foldersHint").hidden = !!dest;
+    $("foldersHint").textContent = dest ? "" : "Choose a Provider above to open that doctor's folders."; $("foldersHint").hidden = !!dest;
     $("upHint").textContent = dest
       ? `Opens ${dest.name}'s Recordings folder in Google Drive. Drop the file in, and the transcript and chart note appear in the Transcripts and Chart Notes folders in a few minutes.`
-      : "Choose a Destination above first. The button opens that doctor's Recordings folder in Google Drive. Drop the file in, and the transcript and chart note appear in the Transcripts and Chart Notes folders in a few minutes.";
-    ["upRec","upTx"].forEach(id => { $(id).onclick = e => { if (!dest) { e.preventDefault(); setStatus("Choose a Destination first, then tap Upload.", "warn"); } }; });
+      : "Choose a Provider above first. The button opens that doctor's Recordings folder in Google Drive. Drop the file in, and the transcript and chart note appear in the Transcripts and Chart Notes folders in a few minutes.";
+    ["upRec","upTx"].forEach(id => { $(id).onclick = e => { if (!dest) { e.preventDefault(); setStatus("Choose a Provider first, then tap Upload.", "warn"); } }; });
   }
   // After a recording saves: keep the doctor, clear the appointment type for the next patient.
   function nextPatient(){
@@ -1039,7 +1083,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   const setStatus = (msg, cls="") => { const s = $("status"); s.textContent = msg; s.className = cls; };
   const missingSelections = () => {
     const m = [];
-    if (!dest) m.push(["destCard", "Destination"]);
+    if (!dest) m.push(["destCard", "Provider"]);
     if (!type) m.push(["typeCard", "Appointment Type"]);
     if (!$("dosInput").value) m.push(["dosCard", "Date of Service"]);
     return m;
@@ -1161,6 +1205,14 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     $("destSelect").disabled = false; $("typeSelect").disabled = false; $("dosInput").disabled = false; $("micSelect").disabled = false;
   }
 
+  // Tapping an (i) in Set Up shows its tip without flipping the switch on that row.
+  document.querySelectorAll(".srow .info").forEach(i => i.addEventListener("click", e => e.preventDefault()));
+  // Tap or click an (i) to open its explanation; tap anywhere else to close it.
+  document.addEventListener("click", e => {
+    const t = e.target.closest && e.target.closest(".info");
+    document.querySelectorAll(".info.tip-open").forEach(x => { if (x !== t) x.classList.remove("tip-open"); });
+    if (t) t.classList.toggle("tip-open");
+  });
   // ---- Hands-free voice commands while recording ----
   // Say "Katahdin pause", "Katahdin resume" or "Katahdin stop and save". The wake word keeps normal talk from triggering them.
   let dictMode = "idle", cmdDict = null, cmdBuffer = "", cmdLastAt = 0;
@@ -1271,9 +1323,9 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     "airway-tmd": [["Joint and muscle findings", W("jaw","joint","tmj","click","muscle")], ["Sleep / breathing complaints", W("snor","sleep","apnea","breath")], ["Referral or sleep study", W("refer","sleep study","physician")], ["Appliance plan", W("appliance","splint","guard")]]
   };
   let liveItems = [], liveFinal = "", livePartial = "", liveWs = null, liveCtx = null, liveProc = null, livePaused = false, liveRefusal = false;
-  let stopMode = store.get("katahdin.stopMode") === "block" ? "block" : "warn";
+  let stopMode = "warn"; // Missing items are asked about when Stop is tapped: Resume or Save anyway.
   if (store.get("katahdin.liveOn") === "off") $("liveOn").checked = false;
-  function setMode(m){ stopMode = m; store.set("katahdin.stopMode", m); $("modeWarn").setAttribute("aria-pressed", String(m === "warn")); $("modeBlock").setAttribute("aria-pressed", String(m === "block")); }
+  function setMode(m){ stopMode = "warn"; m = "warn"; $("modeWarn").setAttribute("aria-pressed", String(m === "warn")); $("modeBlock").setAttribute("aria-pressed", String(m === "block")); }
   $("modeWarn").onclick = () => setMode("warn"); $("modeBlock").onclick = () => setMode("block"); setMode(stopMode);
   $("liveOn").onchange = () => { store.set("katahdin.liveOn", $("liveOn").checked ? "on" : "off"); renderLive(); };
   function liveState(t, cls){ const el = $("liveState"); el.textContent = t; el.className = "pill" + (cls ? " " + cls : ""); }
@@ -1285,6 +1337,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     (type && EXTRA[type.id] || []).forEach((e, i) => liveItems.push({ id:"x" + i, label:e[0], re:e[1], req:false, group:(type ? fileLabel(type) : "") + " details", st:"open" }));
     REFUSAL.forEach(x => liveItems.push(Object.assign(mk(x, true, "If treatment is declined"), { refusal:true })));
     liveFinal = ""; livePartial = ""; liveRefusal = false; $("liveHeard").textContent = "";
+    linkRows();
     renderLive();
   }
   function scanLive(){
@@ -1296,10 +1349,10 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   }
   function missingReq(){ return liveItems.filter(it => it.req && it.st === "open" && (!it.refusal || liveRefusal)); }
   function renderLive(){
-    const on = $("liveOn").checked;
-    $("liveCard").classList.toggle("hidden", !on);
-    if (!on) return;
-    if (!type) { $("liveList").replaceChildren(Object.assign(document.createElement("p"), { className:"hint", textContent:"Select an appointment type above to see its checklist." })); return; }
+    if (type) $("mergedTitle").textContent = `Katahdin Dental ${fileLabel(type)} Cue Card`;
+    else $("mergedTitle").textContent = "Katahdin Dental Cue Card";
+    if (!type) { $("liveList").replaceChildren(Object.assign(document.createElement("p"), { className:"hint", textContent:"Select an appointment type above to see its cue card." })); if (!liveWs) liveState($("liveOn").checked ? "Off" : "Live check off"); return; }
+    return renderMerged();
     const frag = document.createDocumentFragment(), groups = {};
     const miss = new Set(missingReq().map(x => x.id));
     liveItems.forEach(it => {
@@ -1322,6 +1375,76 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       groups[it.group].appendChild(li);
     });
     $("liveList").replaceChildren(frag);
+    const left = missingReq().length;
+    if (!liveWs) liveState(left ? left + " required open" : "All required covered", left ? "" : "ok");
+  }
+  // One box: each cue prompt is a checkbox row. Compliance items attach to the first prompt that mentions them;
+  // the rest are listed under "Also cover", so nothing required is ever dropped.
+  let cueRows = [];
+  // Narrow words for matching a compliance item to a cue prompt (live ticking still uses each item's own pattern).
+  const LINK = { consent:/consent|ok to record/i, name:/patient name/i, medhx:/medical history|health history/i, meds:/medication/i, allergy:/allerg/i, cc:/chief complaint/i, teeth:/tooth number/i, xray:/radiograph|x-?ray/i, dx:/diagnos/i, anes:/anesthe/i, service:/service performed|procedure performed/i, tol:/toleran/i, comp:/complication/i, postop:/post-?op/i, next:/next visit/i, vitals:/blood pressure|vital/i, steri:/steri/i, rx:/prescri/i, c_proc:/procedure explained|explain the procedure/i, c_risk:/\brisks?\b/i, c_ben:/benefit/i, c_alt:/alternative/i, c_q:/questions?/i, c_ok:/consent form|form signed/i };
+  function linkRows(){
+    cueRows = [];
+    if (!type) return;
+    ROLES.forEach(role => cueLines(role).forEach(t => cueRows.push({ role, text:t, items:[], st:"open" })));
+    liveItems.forEach(it => {
+      it.row = null; if (it.refusal) return;
+      let re = LINK[it.id];
+      if (!re) { const w = (it.label.match(/[A-Za-z]{4,}/g) || []).find(x => !/^(patient|with|from|and)$/i.test(x)); re = w ? new RegExp("\\b" + w, "i") : null; }
+      const r = re && cueRows.find(r => re.test(r.text));
+      if (r) { r.items.push(it); it.row = r; }
+    });
+  }
+  function rowState(r){
+    if (!r.items.length) return r.st;
+    const d = r.items.filter(i => i.st === "done").length, n = r.items.filter(i => i.st === "na").length;
+    if (d + n === r.items.length) return d ? "done" : "na";
+    return d + n ? "part" : "open";
+  }
+  function makeRow(label, req, st, miss, sub, onCycle){
+    const li = document.createElement("li");
+    li.className = "litem" + (req ? " req" : "") + (st === "done" ? " done" : st === "na" ? " na" : st === "part" ? " part" : "") + (miss ? " miss" : "");
+    li.tabIndex = 0; li.setAttribute("role", "button");
+    li.setAttribute("aria-label", label + (req ? ", required" : "") + ", " + (st === "done" ? "covered" : st === "na" ? "not applicable" : st === "part" ? "partly covered" : "not covered"));
+    const box = document.createElement("span"); box.className = "box"; box.textContent = st === "done" ? "✓" : st === "na" ? "–" : st === "part" ? "•" : "";
+    const txt = document.createElement("span"); txt.className = "ltxt"; txt.textContent = label;
+    if (req) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "Required"; txt.appendChild(t); }
+    if (sub) { const s2 = document.createElement("span"); s2.className = "lsub"; s2.textContent = sub; txt.appendChild(s2); }
+    li.append(box, txt);
+    li.onclick = onCycle;
+    li.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onCycle(); } };
+    return li;
+  }
+  const nextSt = st => st === "done" ? "na" : st === "na" ? "open" : "done";
+  function renderMerged(){
+    if (!cueRows.length || cueRows.some(r => r.items.some(i => !liveItems.includes(i)))) linkRows();
+    const showMiss = !$("stopWarn").classList.contains("hidden");
+    const miss = new Set(missingReq().map(x => x.id));
+    const wrap = document.createElement("div"); wrap.className = "cuegroups";
+    const group = (title, cls) => { const g = document.createElement("div"); g.className = "cgroup " + (cls || ""); const h = document.createElement("div"); h.className = "lgroup"; h.textContent = title; const ul = document.createElement("ul"); ul.className = "litems"; g.append(h, ul); wrap.appendChild(g); return ul; };
+    ROLES.forEach(role => {
+      const rows = cueRows.filter(r => r.role === role); if (!rows.length) return;
+      const ul = group(ROLE_NAME[role], role);
+      rows.forEach(r => {
+        const st = rowState(r), req = r.items.some(i => i.req);
+        const sub = r.items.length > 1 ? r.items.map(i => (i.st === "done" ? "✓ " : i.st === "na" ? "– " : "") + i.label).join(" · ") : "";
+        ul.appendChild(makeRow(r.text, req, st, showMiss && r.items.some(i => miss.has(i.id)), sub, () => {
+          const n = nextSt(st === "part" ? "open" : st);
+          if (r.items.length) r.items.forEach(i => { i.st = n; i.auto = false; }); else r.st = n;
+          renderLive(); refreshStopWarn();
+        }));
+      });
+    });
+    const rest = liveItems.filter(it => !it.row && !it.refusal);
+    if (rest.length) {
+      const ul = group("Also cover", "also");
+      rest.forEach(it => ul.appendChild(makeRow(it.label, it.req, it.st, showMiss && miss.has(it.id), "", () => { it.st = nextSt(it.st); it.auto = false; renderLive(); refreshStopWarn(); })));
+    }
+    if (liveRefusal) {
+      const ul = group("If treatment is declined", "also");
+      liveItems.filter(it => it.refusal).forEach(it => ul.appendChild(makeRow(it.label, it.req, it.st, showMiss && miss.has(it.id), "", () => { it.st = nextSt(it.st); it.auto = false; renderLive(); refreshStopWarn(); })));
+    }
+    $("liveList").replaceChildren(wrap);
     const left = missingReq().length;
     if (!liveWs) liveState(left ? left + " required open" : "All required covered", left ? "" : "ok");
   }
@@ -1371,14 +1494,14 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     if ($("stopWarn").classList.contains("hidden")) return;
     const m = missingReq();
     if (!m.length) { $("stopWarnTitle").textContent = "All required items are covered."; $("stopWarnList").replaceChildren(); $("saveAnywayBtn").textContent = "Save recording"; $("saveAnywayBtn").disabled = false; $("saveAnywayBtn").classList.remove("hidden"); return; }
-    $("stopWarnTitle").textContent = m.length + " required item" + (m.length > 1 ? "s" : "") + " not covered yet:";
+    $("stopWarnTitle").textContent = m.length + " required item" + (m.length > 1 ? "s aren't" : " isn't") + " covered yet. Resume or save?";
     $("stopWarnList").replaceChildren(...m.map(x => Object.assign(document.createElement("li"), { textContent:x.label })));
     $("saveAnywayBtn").textContent = "Save anyway";
     $("saveAnywayBtn").classList.toggle("hidden", stopMode === "block");
-    $("stopWarnHint").textContent = stopMode === "block" ? "Recording is paused. Resume to cover these, or tap each item below to mark it done or N/A before saving." : "Recording is paused. Resume to cover these, tap an item below to mark it done or N/A, or save anyway.";
+    $("stopWarnHint").textContent = stopMode === "block" ? "Recording is paused. Resume to cover these, or tap each item below to mark it done or N/A before saving." : "Recording is paused. Resume to cover them, or tap an item in the Cue Card to mark it done or N/A.";
   }
   function requestStop(){
-    if ($("liveOn").checked && type && missingReq().length && rec && rec.state === "recording") {
+    if (type && missingReq().length && rec && rec.state === "recording") {
       try { rec.pause(); } catch (e) { return stop(); }
       livePaused = true; pausedAt = Date.now(); showPaused();
       $("stopWarn").classList.remove("hidden"); refreshStopWarn(); renderLive();
@@ -1694,7 +1817,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   }
   $("perioCopy").onclick = async () => { try { await navigator.clipboard.writeText(perioSummary()); $("perioState").textContent = "Summary copied."; } catch (e) { $("perioState").textContent = "Couldn't copy here. Use Save to Drive instead."; } };
   $("perioSave").onclick = async () => {
-    if (!dest) { $("perioState").textContent = "Choose the doctor in Destination first."; return; }
+    if (!dest) { $("perioState").textContent = "Choose a Provider above first."; return; }
     if (!mcp) mcp = await claude.use("mcp");
     if (!mcp) { $("perioState").textContent = "The Katahdin uploader can't reach Drive right now."; return; }
     const pt = $("perioPatient").value.trim() || "Unnamed Patient";
@@ -1707,10 +1830,10 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 
   // ---- Add to an earlier note ----
   let addPick = null, addOut = "";
-  $("openAddBtn").onclick = () => { $("addModal").classList.remove("hidden"); $("addState").textContent = dest ? `Searching ${dest.name}'s chart notes.` : "Choose the doctor in Destination first."; $("addSearch").focus(); };
+  $("openAddBtn").onclick = () => { $("addModal").classList.remove("hidden"); $("addState").textContent = dest ? `Searching ${dest.name}'s chart notes.` : "Choose a Provider above first."; $("addSearch").focus(); };
   $("addFind").onclick = async () => {
     const name = $("addSearch").value.trim();
-    if (!dest) { $("addState").textContent = "Choose the doctor in Destination first."; return; }
+    if (!dest) { $("addState").textContent = "Choose a Provider above first."; return; }
     if (!name) { $("addState").textContent = "Type the patient's name."; return; }
     if (!mcp) mcp = await claude.use("mcp");
     if (!mcp) { $("addState").textContent = "The Katahdin uploader can't reach Drive right now."; return; }
@@ -1803,7 +1926,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   $("lmnModal").addEventListener("click", e => { if (e.target.id === "lmnModal") $("lmnModal").classList.add("hidden"); });
   $("lmnCopy").onclick = async () => { try { await navigator.clipboard.writeText($("lmnText").value); $("lmnState").textContent = "Letter copied."; } catch (e) { $("lmnState").textContent = "Couldn't copy here. Use Save to Drive instead."; } };
   $("lmnSave").onclick = async () => {
-    if (!dest) { $("lmnState").textContent = "Choose the doctor in Destination first."; return; }
+    if (!dest) { $("lmnState").textContent = "Choose a Provider above first."; return; }
     if (!mcp) mcp = await claude.use("mcp");
     if (!mcp) { $("lmnState").textContent = "The Katahdin uploader can't reach Drive right now."; return; }
     const m = $("noteText").value.match(/Patient(?: Name)?:\s*\**\s*([^\n*]+)/i);

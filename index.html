@@ -1963,7 +1963,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   };
 
   async function driveSearch(query){
-    const res = await mcp.callTool("Google Drive", "search_files", { query, orderBy: "modifiedTime asc", pageSize: 5, excludeContentSnippets: true });
+    const res = await mcp.callTool("Google Drive", "search_files", { query, orderBy: "modifiedTime asc", pageSize: 10, excludeContentSnippets: true });
     const files = res && res.payload && res.payload.files;
     return Array.isArray(files) ? files : [];
   }
@@ -1985,15 +1985,17 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
         if (!mcp) mcp = await claude.use("mcp");
         if (!mcp) throw { code: "unavailable" };
         if (!transcript) {
-          const found = await driveSearch(`mimeType = 'application/vnd.google-apps.document' and title contains 'Transcript' and fullText contains 'Doctor: ${qs(doctorName)}' and createdTime >= '${qs(savedIso)}'`);
+          // Title and date only: Drive's full-text index can lag several minutes behind a new doc. The body check below confirms the match.
+          const found = await driveSearch(`mimeType = 'application/vnd.google-apps.document' and title contains 'Transcript' and createdTime >= '${qs(savedIso)}'`);
           if (run !== resultsRun) return;
           for (const f of found) {
             const c = await driveRead(f.id);
             if (run !== resultsRun) return;
             const body = c.fileContent || "";
             // The transcript links to its audio file; skip one made for a different recording.
-            if (audioId && !body.includes(audioId)) continue;
-            transcript = { id: f.id, created: f.createdTime || "" };
+            if (audioId ? !body.includes(audioId) : !body.includes("Doctor: " + doctorName)) continue;
+            const tTitle = c.title || f.title || "";
+            transcript = { id: f.id, created: f.createdTime || "", base: tTitle.replace(/^Transcript - /, "") };
             finishProgress("raw");
             setBox("raw", "Ready: " + (c.title || f.title || "Transcript"), "ok", body.trim(), c.viewUrl || f.viewUrl);
             setBox("note", "Transcript is in. Waiting for the chart note…", "");
@@ -2002,12 +2004,14 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
         }
         if (transcript) {
           const after = transcript.created ? ` and createdTime >= '${qs(transcript.created)}'` : "";
-          const notes = await driveSearch(`mimeType = 'application/vnd.google-apps.document' and title contains 'Chart Note' and fullText contains 'Provider: ${qs(doctorName)}'${after}`);
+          const notes = await driveSearch(`mimeType = 'application/vnd.google-apps.document' and title contains 'Chart Note'${after}`);
           if (run !== resultsRun) return;
-          if (notes.length) {
-            const n = notes[0];
-            const c = await driveRead(n.id);
-            if (run !== resultsRun) return;
+          // The note is named after the transcript ("<patient> - <type> - <date> - Chart Note"); else confirm the provider in its text.
+          let n = transcript.base ? notes.find(x => (x.title || "").startsWith(transcript.base)) : null, c = null;
+          if (n) c = await driveRead(n.id);
+          else for (const x of notes) { const cx = await driveRead(x.id); if (run !== resultsRun) return; if ((cx.fileContent || "").includes("Provider: " + doctorName)) { n = x; c = cx; break; } }
+          if (run !== resultsRun) return;
+          if (n && c) {
             finishProgress("note");
             setBox("note", "Ready: " + (c.title || n.title || "Chart note") + ". Review before pasting into Curve.", "ok", (c.fileContent || "").replace(/\n{3,}/g, "\n\n").trim(), c.viewUrl || n.viewUrl);
             return;

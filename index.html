@@ -96,7 +96,7 @@ a.btn.up-link[aria-disabled]{opacity:.55;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 button.btn,label.btn,a.btn{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 a.btn{display:inline-block;text-decoration:none;line-height:1.3}
-#saveAnywayBtn{background:color-mix(in srgb,var(--warn) 22%,var(--surface));border-color:var(--warn);color:var(--ink)}
+#saveAnywayBtn{background:color-mix(in srgb,var(--rec) 16%,var(--surface));border-color:color-mix(in srgb,var(--rec) 70%,var(--surface));color:var(--ink)}
 .setup{padding:6px 18px;background:linear-gradient(160deg,color-mix(in srgb,var(--g1) 14%,var(--surface)),color-mix(in srgb,var(--g2) 8%,var(--surface)));border-color:color-mix(in srgb,var(--g1) 40%,var(--line))}
 .setup-note{display:flex;align-items:center;gap:8px;margin:8px 0 4px;font-size:.88rem;color:var(--muted)}
 .setup-tick{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-size:.75rem;font-weight:700;flex:none}
@@ -234,6 +234,12 @@ input[type=date]{font:inherit;width:100%;padding:10px 14px;border-radius:10px;bo
 .litem.miss{border-color:var(--rec);box-shadow:0 0 0 2px color-mix(in srgb,var(--rec) 35%,transparent)}
 .stopwarn{border:2px solid var(--rec);border-radius:12px;padding:12px 14px;margin-top:6px;align-self:stretch}
 .stopwarn ul{margin:6px 0 10px 18px;padding:0}
+.stopwarn ul .adrow{list-style:none;margin:0 0 8px -18px}
+.stopwarn .adpick{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.stopwarn .adpick input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--ok, #2e7d32)}
+.stopwarn .adbox{margin:6px 0 0 26px;display:flex;gap:8px;align-items:flex-start}
+.stopwarn .adbox textarea{flex:1;min-height:52px}
+.stopwarn .adbox .admic{flex:none;white-space:nowrap}
 /* Katahdin theme: the favicon's green-to-orange (Maine foliage) gradient, carried through the page */
 :root{--g1:#2fc484;--g2:#f28c28;--g1d:#0e7a52;--g2d:#b5530f;--wash1:#eef8f2;--wash2:#fdf3e8}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1d:#0d5e40;--g2d:#7a3a0c;--wash1:#0c1a15;--wash2:#1f160d}}
@@ -460,6 +466,25 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 .recgrid.nocue .cueside{display:none}
 .recgrid.nocue .rec{max-width:520px;margin-inline:auto}
 .emailbox{margin-top:12px;padding:12px 16px}
+/* Open Action Items ("create action item" in a recording) */
+.actbox{margin-top:12px;padding:12px 16px}
+.actrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.actrow .emtitle{flex:1;display:flex;align-items:center;gap:8px}
+.actcount{min-width:1.6em;text-align:center;padding:2px 8px;border-radius:999px;background:var(--info-ink);color:var(--info-bg);font-size:.8rem;font-weight:700}
+.actcount.zero{opacity:.45}
+.actlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.actlist li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--info-line);border-radius:12px;background:var(--surface)}
+.actlist .at{flex:1;min-width:0}
+.actlist .at b{display:block;font-weight:600;overflow-wrap:anywhere}
+.actlist .at small{color:var(--muted);font-size:.82rem}
+.actlist .at a{font-size:.82rem;margin-left:6px}
+.actlist.done li{opacity:.65}
+.actlist.done .at b{text-decoration:line-through}
+.actadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actadd input{flex:1 1 180px;font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-width:0}
+.actadd input#actPt{flex:0 1 150px}
+#actDoneWrap{margin-top:10px}
+#actDoneWrap summary{cursor:pointer;color:var(--muted);font-size:.9rem}
 .emrow{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
 .emtitle{font-weight:600}
 .emfields{margin-top:10px}
@@ -776,7 +801,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     <path class="kspark" d="M104 8L106 14L112 16L106 18L104 24L102 18L96 16L102 14Z" fill="#ffffff"/>
   </svg>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
-  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.20</small></h1>
+  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.22</small></h1>
 </header>
 <main class="stack">
   <div class="group-label" role="presentation"><span>1</span>Set Up</div>
@@ -841,12 +866,13 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     <p class="hint hidden" id="cmdHint" style="margin:0;text-align:center"></p>
     <div class="saved-banner hidden" id="savedBanner" role="status"><div class="tick" aria-hidden="true">&#10003;</div><div><b id="savedTitle">Saved to Drive</b><span id="savedDetail"></span></div></div>
     <div class="stopwarn hidden" id="stopWarn" role="alert">
-      <strong id="stopWarnTitle">Not covered yet:</strong>
-      <ul id="stopWarnList"></ul>
-      <div class="row" style="justify-content:flex-start">
+      <div class="row" style="justify-content:flex-start;margin:0 0 10px">
         <button class="btn primary" id="resumeBtn" type="button">Resume recording</button>
         <button class="btn" id="saveAnywayBtn" type="button">Save anyway</button>
+        <button class="btn primary hidden" id="updateTxBtn" type="button" disabled>Update transcript before processing</button>
       </div>
+      <strong id="stopWarnTitle">Not covered yet:</strong>
+      <ul id="stopWarnList"></ul>
       <p class="hint" id="stopWarnHint" style="margin:8px 0 0">Recording is paused. Resume to cover these, or tap an item below to mark it done or N/A.</p>
     </div>
     <div class="row hidden" id="after">
@@ -873,6 +899,20 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   </section>
   </div>
   <div class="cueside">
+  <section class="card merged making" id="makingPanel" style="display:none" aria-live="polite">
+    <h2><span id="mkTitle">Creating your chart note…</span> <button class="btn" id="mkClose" type="button">Show Cue Card</button></h2>
+    <div class="mknew">
+      <button class="btn primary" id="mkNewPatient" type="button">Start New Patient</button>
+      <p class="hint" id="mkHint" style="margin:0">Don't worry, your current patient's data is being processed behind the curtain and will show up in Results (Output) below.</p>
+    </div>
+    <div class="mkstep" id="mkSave"><div class="mkhead"><b>1. Saving recording to Drive</b><span class="mkpct"></span></div><div class="mkbar"><div class="mkfill"></div></div></div>
+    <div class="mkstep" id="mkRaw"><div class="mkhead"><b>2. Creating transcript</b><span class="mkpct"></span></div><div class="mkbar"><div class="mkfill"></div></div><p class="mkmsg"></p></div>
+    <div class="mkstep" id="mkNote"><div class="mkhead"><b>3. Creating chart note</b><span class="mkpct"></span></div><div class="mkbar"><div class="mkfill"></div></div><p class="mkmsg"></p></div>
+    <div class="row" id="mkView" style="display:none;justify-content:flex-start;margin-top:6px">
+      <button class="btn primary" id="mkViewRaw" type="button">View Raw Transcript</button>
+      <button class="btn primary" id="mkViewNote" type="button">View Final Chart Note</button>
+    </div>
+  </section>
   <section class="card merged live" id="cueCard">
     <h2><span class="h2l"><span class="cueTitle" id="mergedTitle">Katahdin Dental Cue Card</span> <span class="info" tabindex="0" data-tip="Say each prompt out loud while recording. Items tick off as they're heard. Tap an item to mark it done, tap again for N/A. If required items are missing when you tap Stop, you'll be asked to resume or save anyway. A documentation guide, not legal advice.">i</span></span> <span class="pill" id="liveState">Off</span></h2>
     <div class="seg stoprule" hidden style="display:none" role="group" aria-label="If required items are missing when you tap Stop">
@@ -948,6 +988,24 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       <div class="emfields" id="emailFields" style="display:none">
         <input type="email" id="patientEmail" placeholder="patient@example.com" autocomplete="off">
         <p class="emnote">Test mode: nothing is emailed to patients yet. Sending turns on after the BAAs are signed.</p>
+      </div>
+    </div>
+    <div class="card actbox" id="actBox">
+      <div class="actrow">
+        <span class="emtitle">Open Action Items <span class="info" tabindex="0" data-tip="Say &quot;create action item&quot; while recording, then the task (for example, &quot;create action item order an impression coping for #30&quot;). It lands here for this doctor with the patient, date and visit. Tap Done when it's finished. The list stays hidden until you tap Show, so the next patient doesn't see it.">i</span></span>
+        <span class="actcount zero" id="actCount" aria-label="Open action items">0</span>
+        <button class="btn" id="actToggle" type="button" aria-expanded="false">Show</button>
+      </div>
+      <div id="actBody" style="display:none">
+        <p class="emnote" id="actState">Choose a Provider above to see that doctor's list.</p>
+        <ul class="actlist" id="actList"></ul>
+        <div class="actadd">
+          <input id="actPt" placeholder="Patient (J. Smith)" autocomplete="off">
+          <input id="actNew" placeholder="Add an action item…" autocomplete="off">
+          <button class="btn" id="actAdd" type="button">Add</button>
+          <button class="btn" id="actRefresh" type="button">Refresh</button>
+        </div>
+        <details id="actDoneWrap"><summary>Done (<span id="actDoneN">0</span>)</summary><ul class="actlist done" id="actDoneList"></ul></details>
       </div>
     </div>
     <div class="row" style="margin-top:12px"><button class="btn" id="clearResultsBtn" type="button">Clear</button></div>
@@ -1445,7 +1503,23 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     </div>
   </div>
 </main>
-
+<style>
+.making h2{gap:10px}
+.making #mkClose{padding:5px 12px;font-size:.82rem}
+.mkstep{margin:0 0 16px}
+.mkhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;font-size:1.02rem}
+.mkpct{font-variant-numeric:tabular-nums;font-weight:700;color:var(--muted)}
+.mkbar{height:16px;border-radius:999px;background:color-mix(in srgb,var(--muted) 16%,var(--surface));overflow:hidden}
+.mkfill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--warn),var(--accent));transition:width .9s linear}
+.mkstep.wait{opacity:.55}
+.mkstep.now .mkpct{color:var(--accent)}
+.mkstep.done .mkpct{color:var(--ok)}
+.mkstep.warn .mkpct{color:var(--warn)}
+.mkmsg{margin:4px 0 0;font-size:.8rem;color:var(--muted);min-height:0}
+.mkmsg:empty{display:none}
+.mknew{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:10px 12px;border-radius:12px;background:var(--top-bg);border:1px solid var(--top-line)}
+.mknew .hint{flex:1;min-width:200px;color:var(--top-ink)}
+</style>
 <script>
 // Katahdin website bridge: gives this page the same abilities it has inside Claude,
 // using the Katahdin Apps Script (Drive search/read/save, Claude AI) and the browser
@@ -1565,6 +1639,61 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   window.claude = { use: name => made[name] || (made[name] = (makers[name] ? makers[name]() : Promise.resolve(null)).catch(() => null)) };
 })();
 </script>
+<script>
+// Progress panel: replaces the Cue Card while the recording saves and the transcript and chart note are made.
+// It mirrors the Results (Output) buttons, so it needs no hooks into the recorder code.
+(function(){
+  const $ = id => document.getElementById(id);
+  const panel = $("makingPanel"), cue = $("cueCard"), rawB = $("openRawBtn"), noteB = $("openNoteBtn");
+  if (!panel || !cue || !rawB || !noteB) return;
+  let active = false;
+  const pct = b => { const m = (b.textContent || "").match(/(\d+)\s*%/); return m ? Math.min(100, +m[1]) : null; };
+  function setStep(id, state, p, msg){
+    const el = $(id); el.className = "mkstep " + state;
+    el.querySelector(".mkfill").style.width = (state === "done" ? 100 : (p || 0)) + "%";
+    el.querySelector(".mkpct").textContent = state === "done" ? "Done" : state === "warn" ? "Check" : state === "now" ? (p != null ? p + "%" : "Working…") : "Waiting";
+    const m = el.querySelector(".mkmsg"); if (m) m.textContent = msg || "";
+  }
+  function show(on){ panel.style.display = on ? "" : "none"; cue.style.display = on ? "none" : ""; }
+  function update(){
+    const st = ($("status") && $("status").textContent) || "";
+    const saving = /Saving to Drive/i.test(st);
+    const rawW = rawB.classList.contains("working"), noteW = noteB.classList.contains("working");
+    const rs = $("rawState"), ns = $("noteState");
+    const rawOk = !!rs && rs.classList.contains("ok"), noteOk = !!ns && ns.classList.contains("ok");
+    const rawWarn = !!rs && rs.classList.contains("warn"), noteWarn = !!ns && ns.classList.contains("warn");
+    if (!active && (saving || rawW || noteW)) active = true;
+    if (!active) return;
+    show(true);
+    const saved = !saving && (rawW || noteW || rawOk || noteOk || rawWarn || noteWarn);
+    setStep("mkSave", saved ? "done" : "now", null);
+    setStep("mkRaw", rawOk ? "done" : rawWarn ? "warn" : rawW ? "now" : "wait", rawW ? pct(rawB) : null, rawWarn ? rs.textContent : "");
+    setStep("mkNote", noteOk ? "done" : noteWarn ? "warn" : noteW ? "now" : "wait", noteW ? pct(noteB) : null, noteWarn ? ns.textContent : "");
+    $("mkTitle").textContent = noteOk ? "Chart note ready" : (rawWarn || noteWarn) ? "Needs a look" : "Creating your chart note…";
+    $("mkView").style.display = (rawOk || noteOk) ? "" : "none";
+    $("mkViewRaw").disabled = rawB.disabled; $("mkViewNote").disabled = noteB.disabled;
+  }
+  function close(){ active = false; show(false); }
+  $("mkClose").onclick = close;
+  // Start New Patient: reset the page for the next visit while this one keeps processing.
+  $("mkNewPatient").onclick = () => {
+    close();
+    if (window.__katahdinNext) window.__katahdinNext();
+    const t = $("timer"); if (t) { t.textContent = "0:00"; t.classList.remove("paused"); }
+    ["savedBanner", "stopWarn"].forEach(id => { const n = $(id); if (n) n.classList.add("hidden"); });
+    const h = $("liveHeard"); if (h) h.textContent = "";
+    const s = $("status"); if (s) { s.textContent = "Ready for the next patient. The last patient's transcript and chart note will show up in Results (Output) when they're done."; s.className = "ok"; }
+    const setup = $("setupCard"); if (setup) setup.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  $("mkViewRaw").onclick = () => rawB.click();
+  $("mkViewNote").onclick = () => noteB.click();
+  const obs = new MutationObserver(update);
+  [rawB, noteB, $("rawState"), $("noteState"), $("status")].forEach(n => n && obs.observe(n, { attributes: true, childList: true, characterData: true, subtree: true }));
+  const rec = $("recBtn"); if (rec) rec.addEventListener("click", () => { if (active && !/Saving/i.test(($("status") || {}).textContent || "")) close(); });
+  const clr = $("clearResultsBtn"); if (clr) clr.addEventListener("click", close);
+})();
+</script>
+
 <script>
 (() => {
   const DESTINATIONS = [
@@ -1697,6 +1826,25 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   const ROLES = ["assistant", "doctor"];
   const ROLE_NAME = { assistant: "Assistant", doctor: "Doctor" };
   const PROCEDURE_PROMPTS = PROMPTS.procedure, ACADIA_PROMPTS = PROMPTS.acadia;
+  // Consults (Nick, Dec 14): exam-style visits to discuss a treatment option.
+  const CONSULT_PROMPTS = {
+    assistant: [
+      "S: Chief concern and goals, in the patient's words",
+      "S: Medical history changes",
+      "S: Medications and allergies",
+      "O: Vitals: BP and HR",
+      "O: Records taken: radiographs, CBCT, photos, scan"
+    ],
+    doctor: [
+      "O: Exam findings related to the concern",
+      "A: Diagnosis",
+      "P: Options discussed, with risks, benefits and alternatives",
+      "P: Phases, timeline and estimated fees discussed",
+      "P: Patient's decision; questions answered",
+      "P: Prescriptions (or none)",
+      "P: Next visit #1 and next visit #2"
+    ]
+  };
   const GROUPS = [
     { group: "Exams", prompts: PROMPTS.limitedExam, types: [
       { id: "periodic-exam", name: "Periodic Exam", prompts: PROMPTS.periodicExam },
@@ -1721,7 +1869,15 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     { group: "Acadia", prompts: ACADIA_PROMPTS, types: [
       { id: "tmd", name: "TMD" },
       { id: "airway", name: "Airway" },
-      { id: "airway-tmd", name: "Airway + TMD" } ] }
+      { id: "airway-tmd", name: "Airway + TMD" } ] },
+    { group: "Consults", prompts: CONSULT_PROMPTS, types: [
+      { id: "implant-consult", name: "Implant Consult" },
+      { id: "fmr-consult", name: "Full Mouth Reconstruction Consult" },
+      { id: "all-on-x-consult", name: "All-on-X Consult" },
+      { id: "esthetic-consult", name: "Esthetic Upgrade Consult" },
+      { id: "invisalign-consult", name: "Invisalign Consult" },
+      { id: "sedation-consult", name: "Sedation Consult" },
+      { id: "other-consult", name: "Other Consult" } ] }
   ];
   const TYPES = GROUPS.flatMap(g => g.types.map(t => Object.assign({ group: g.group, prompts: g.prompts }, t)));
   // Limited Exam reasons: each gives the cue card and the chart note a focused template.
@@ -1752,6 +1908,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   const LEGAL_IDS = new Set(["consent", "name", "dx", "c_risk", "c_ben", "c_alt", "c_ok"]);
   // Narrow live-hearing words for identifier cues, so "implant" alone does not tick them all.
   const HEAR_FIX = [
+    [/^Follow-up for later\?/, /action item/i],
     [/^Implant manufacturer/, /manufactur|nobel|straumann|zimmer|biohorizons|hiossen|neodent|megagen|osstem|dentsply|astra|keystone|bicon|blue sky/i],
     [/^Implant model/, /implant model|\bmodel\b|tapered|bone level|tissue level/i],
     [/^Implant platform/, /platform/i],
@@ -1764,6 +1921,19 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   ];
   // Cue Card Interactive: per-type lists for the live dropdowns. Source files: Cue Card Interactive/<type>/ in the project.
   const INTERACTIVE = {"periodic-exam":{"subjective":["Any problems or concerns since the last visit","Medical history changes, medications, allergies","Sensitivity, pain, bleeding gums","Home care: brushing, flossing, fluoride","Grinding, clenching, snoring"],"objective":["Oral cancer screening: normal or findings","Periodontal: probing, bleeding, recession","Caries and existing restorations by tooth number","Occlusion and wear","Radiographs taken and findings"],"diagnosis":["No new findings","Caries (tooth #, surfaces)","Gingivitis","Periodontitis (stage and grade)","Fractured or failing restoration","Attrition or bruxism"],"risks":["Risks of no treatment: decay grows, may need root canal or extraction","Untreated gum disease leads to bone and tooth loss"],"benefits":["Finds problems early, when treatment is smaller","Keeps teeth and gums healthy"],"alternatives":["Treat now","Monitor and re-check at next recall","No treatment (risks explained)"],"next":[["No treatment needed","Recall exam and cleaning in 6 months"],["Gum disease present","Periodontal maintenance every 3 to 4 months"],["Treatment needed","Schedule treatment from the plan"]]},"new-patient-exam":{"subjective":["Chief complaint and goals, in the patient's words","Dental history: last visit, past treatment, problems with dentistry","Medical history, medications, allergies","Habits: tobacco, grinding, diet","Snoring, sleep, jaw pain"],"objective":["Extraoral and intraoral exam, oral cancer screening","Full periodontal charting","Caries, existing restorations, missing teeth","Occlusion, wear, TMJ","Full radiograph series (FMX or pano + BWs) and findings"],"diagnosis":["Caries (tooth #s)","Gingivitis","Periodontitis (stage and grade)","Missing teeth","Failing restorations","Bruxism or occlusal wear","TMD signs"],"risks":["Risks of no treatment: decay and gum disease get worse","Delaying treatment can mean bigger, more costly treatment"],"benefits":["Complete picture of oral health","A treatment plan in the right order"],"alternatives":["Phased treatment plan","Treat urgent problems only","Referral to a specialist","No treatment (risks explained)"],"next":[["Healthy gums","Cleaning, then recall in 6 months"],["Gum disease","Scaling and root planing, re-evaluate in 4 to 6 weeks"],["Treatment needed","Treatment consult or first treatment visit"]]},"limited-exam":{"subjective":["Chief complaint, in the patient's words","Onset, how long, how bad (0 to 10)","What makes it worse: hot, cold, biting, sweets","Swelling, fever, trouble swallowing or opening","Pain medicine taken"],"objective":["Tooth number and area","Cold test, percussion, palpation, bite test","Probing and mobility","Swelling or sinus tract","PA radiograph and findings"],"diagnosis":["Reversible pulpitis","Symptomatic irreversible pulpitis","Pulp necrosis with apical periodontitis","Acute apical abscess","Cracked tooth","Periodontal abscess","Pericoronitis","Fractured tooth or restoration"],"risks":["Risks of no treatment: pain, infection, spread of swelling, tooth loss"],"benefits":["Relieves pain","Treats infection","Saves the tooth when possible"],"alternatives":["Root canal","Extraction","Restoration or crown","Palliative care or medication only","Referral","No treatment (risks explained)"],"next":[["Pulpitis or necrosis","Root canal or extraction visit"],["Fracture, restorable","Build-up and crown"],["Antibiotics given","Definitive treatment once swelling is down"],["Referral","Specialist referral sent; follow up on it"]]},"restorations":{"subjective":["Sensitivity or pain on the tooth","Food trapping, broken filling"],"objective":["Tooth number and surfaces","Caries depth, near the nerve or not","Isolation used","Shade and material","Occlusion checked"],"diagnosis":["Primary caries","Recurrent caries","Fractured restoration","Abfraction or erosion lesion","Fractured cusp"],"risks":["Sensitivity to cold or biting for a few weeks","Nerve may need a root canal later, more likely with deep decay","Filling may wear, chip or fail","Bite may need an adjustment","Numbness, cheek or lip biting while numb"],"benefits":["Stops decay","Restores tooth shape and chewing","Prevents bigger treatment later"],"alternatives":["Different material (composite, amalgam, glass ionomer)","Crown or onlay","Monitor small lesion with fluoride","Extraction","No treatment (risks explained)"],"next":[["Deep restoration near the nerve","Check symptoms in 2 to 4 weeks, PA if symptoms"],["More treatment planned","Next restoration from the plan"],["Done","Recall in 6 months"]]},"crowns":{"subjective":["Pain, sensitivity, cracked tooth symptoms"],"objective":["Tooth number","Existing restoration, fracture, remaining tooth structure","Margin, impression or scan","Shade","Temporary and cement"],"diagnosis":["Fractured tooth","Large failing restoration","Cracked tooth","Root canal treated tooth needing coverage","Excessive wear"],"risks":["Sensitivity","Tooth may need a root canal later","Temporary may come off or break","Crown may chip, loosen or need replacing","Gum recession may show the margin","Bite adjustment"],"benefits":["Protects the tooth from breaking","Restores chewing and appearance"],"alternatives":["Onlay or large filling","Extraction and implant or bridge","No treatment (risks explained)"],"next":[["Crown prep with temporary","Crown seat in 2 to 3 weeks"],["Crown seated","Recall; bite check if needed"]]},"build-ups":{"subjective":["Pain or sensitivity"],"objective":["Tooth number","Remaining tooth structure","Material, post or pins"],"diagnosis":["Lost tooth structure needing a core for a crown","After root canal"],"risks":["Sensitivity","Tooth may still fracture","May need root canal later"],"benefits":["Gives the crown a solid foundation"],"alternatives":["Crown lengthening","Extraction","No treatment (risks explained)"],"next":[["Build-up done","Crown prep"]]},"extractions":{"subjective":["Chief complaint: pain, swelling, broken tooth","Blood thinners, bisphosphonates, bleeding problems","Prior reactions to anesthetic"],"objective":["Tooth number","Pre-op radiograph shows the whole root","Mobility, probing, caries, percussion, palpation","Swelling or infection","Simple or surgical; sectioned; bone removed"],"diagnosis":["Non-restorable caries","Fractured tooth, not restorable","Periodontal disease with bone loss and mobility","Acute or chronic infection (abscess)","Impacted or symptomatic third molar","Pericoronitis","Orthodontic reasons","Failed root canal, not retreatable","Prosthetic planning (denture, implant)"],"risks":["Pain, swelling and bruising for a few days","Bleeding","Infection","Dry socket (alveolar osteitis)","Numbness or tingling of lip, chin or tongue (nerve injury), usually temporary, rarely permanent","Damage to nearby teeth, fillings or crowns","Root tip left in place, or a broken instrument","Sinus opening (upper back teeth)","Jaw fracture (rare)","Jaw stiffness or soreness of the jaw joint","Osteonecrosis of the jaw (bisphosphonate or other antiresorptive history)"],"benefits":["Removes the source of pain or infection","Stops spread of infection","Makes room for the treatment plan"],"alternatives":["Root canal and crown","Periodontal treatment","Referral to an oral surgeon","Socket preservation graft after extraction","No treatment (risks explained)"],"next":[["Non-resorbable sutures","Suture removal and post-op check in 7 to 10 days"],["Resorbable sutures or no sutures","Post-op check as needed (phone call next day)"],["Implant planned","Implant consult and CBCT in 3 to 4 months"],["Tooth to be replaced","Discuss bridge, partial or implant"]]},"crown-lengthening":{"subjective":["Reason: not enough tooth for a crown, or gummy smile"],"objective":["Tooth number","Flap, bone removed (osseous) or tissue only","Sutures and dressing"],"diagnosis":["Inadequate clinical crown for retention","Caries or fracture below the gumline","Biologic width (supracrestal tissue) violation","Excess gingival display"],"risks":["Pain, swelling, bleeding","Infection","Sensitivity of exposed roots","Longer looking teeth, black triangles","Tooth may get looser","Gums may rebound"],"benefits":["Lets the crown fit on healthy tooth","Healthier gums around the crown"],"alternatives":["Orthodontic extrusion","Extraction and implant or bridge","No treatment (risks explained)"],"next":[["Sutures or dressing placed","Suture and dressing removal in 7 to 10 days"],["Healing done","Crown prep after 6 to 8 weeks (3 months in the front)"]]},"implants":{"subjective":["Blood thinners, bisphosphonates, diabetes, smoking","Expectations and timeline"],"objective":["Site (tooth number)","CBCT reviewed: bone height and width, nerve, sinus","Implant manufacturer, model, platform size, REF, lot","Diameter and length, insertion torque (Ncm)","One-stage (healing cap) or two-stage (cover screw)","Graft used: name, REF, lot"],"diagnosis":["Missing tooth (tooth #)","Non-restorable tooth, extracted","Edentulous ridge"],"risks":["Pain, swelling, bruising","Bleeding","Infection","Implant does not integrate (failure)","Numbness of lip, chin or tongue (nerve injury)","Sinus perforation (upper back)","Damage to nearby teeth","Peri-implantitis later (higher with gum disease or smoking)","Need for grafting or more surgery","Swallowed or inhaled small parts","Osteonecrosis (antiresorptive history)"],"benefits":["Replaces the tooth without cutting other teeth","Preserves bone","Stable chewing"],"alternatives":["Bridge","Removable partial denture","Leave the space (risks: drifting teeth)","No treatment (risks explained)"],"next":[["One-stage, healing cap placed","No suture removal; PA radiograph in 3 months to check integration"],["Two-stage, cover screw and sutures","Suture removal in 10 to 14 days; uncover in 3 to 6 months"],["Graft placed with implant","Longer healing: PA or CBCT in 4 to 6 months"],["Integrated","Implant restoration: scan or impression"]]},"ridge-preservation":{"subjective":["Plan for an implant later"],"objective":["Socket site","Bone graft name, REF, lot","Membrane name, REF, lot","Sutures"],"diagnosis":["Extraction site needing bone for a future implant","Thin buccal wall","Defect after extraction"],"risks":["Pain, swelling and bruising","Bleeding","Infection","Graft particles coming out or graft not taking","Membrane exposure","Need for more grafting before an implant","Numbness of lip, chin or tongue (nerve injury)","Material from human or animal source (patient told)"],"benefits":["Keeps bone width and height for an implant","Better gum shape for a bridge or implant"],"alternatives":["Let the socket heal on its own","Graft later at the time of the implant","No treatment (risks explained)"],"next":[["Non-resorbable sutures","Suture removal in 10 to 14 days"],["Healing done","CBCT and implant consult in 3 to 4 months"]]},"sinus-lift":{"subjective":["Sinus history, allergies, congestion","Smoking"],"objective":["Site","Crestal or lateral window","Sinus membrane intact or torn","Bone graft name, REF, lot","Membrane name, REF, lot","Implant placed at same time or not"],"diagnosis":["Not enough bone height under the sinus for an implant","Sinus pneumatization"],"risks":["Pain, swelling and bruising","Bleeding","Infection","Graft particles coming out or graft not taking","Membrane exposure","Need for more grafting before an implant","Numbness of lip, chin or tongue (nerve injury)","Material from human or animal source (patient told)","Sinus membrane tear","Sinusitis or sinus infection","Nosebleed","Graft loss into the sinus"],"benefits":["Makes room for an implant in the upper back jaw"],"alternatives":["Short implant","Tilted implants","Bridge or partial denture","No treatment (risks explained)"],"next":[["Sutures placed","Suture removal in 10 to 14 days; sinus precautions (no nose blowing, no straws)"],["Lateral window, no implant","CBCT and implant in 6 to 9 months"],["Crestal lift with implant","PA in 4 to 6 months"]]},"ridge-augmentation":{"subjective":["Plan for an implant later"],"objective":["Site, horizontal or vertical defect","Bone graft name, REF, lot","Membrane name, REF, lot; tacks or screws","Tension-free closure, sutures"],"diagnosis":["Ridge too thin or short for an implant","Defect after extraction or trauma"],"risks":["Pain, swelling and bruising","Bleeding","Infection","Graft particles coming out or graft not taking","Membrane exposure","Need for more grafting before an implant","Numbness of lip, chin or tongue (nerve injury)","Material from human or animal source (patient told)","Wound opening and graft exposure","Partial graft loss"],"benefits":["Builds bone so an implant can be placed","Better support for gums and teeth"],"alternatives":["Narrow or short implant","Bridge or partial denture","No treatment (risks explained)"],"next":[["Sutures placed","Suture removal in 10 to 14 days (often 2 weeks)"],["Healing done","CBCT and implant planning in 4 to 6 months"]]},"biopsy":{"subjective":["How long the lesion has been there, changes, pain","Tobacco and alcohol use"],"objective":["Site, size (mm), color, texture","Incisional or excisional","Specimen jar labeled, lab form sent"],"diagnosis":["Lesion of unknown cause needing diagnosis","Persistent white or red patch","Non-healing ulcer","Growth or swelling"],"risks":["Pain, swelling, bleeding","Infection","Scar","Numbness","Result may need another biopsy or more treatment"],"benefits":["Gives a definite diagnosis","Early treatment if serious"],"alternatives":["Watch and re-check in 2 weeks","Referral to oral surgeon","Brush biopsy","No treatment (risks explained)"],"next":[["Sutures placed","Suture removal in 7 to 10 days"],["Always","Review pathology results with the patient in 1 to 2 weeks"]]},"other-surgery":{"subjective":["Chief complaint"],"objective":["Site and procedure","Materials used: name, REF, lot"],"diagnosis":["Diagnosis supporting the procedure"],"risks":["Pain, swelling, bleeding","Infection","Nerve injury","Need for more treatment"],"benefits":["Treats the problem found"],"alternatives":["Referral","No treatment (risks explained)"],"next":[["Non-resorbable sutures","Suture removal and post-op check in 7 to 10 days"],["No sutures","Post-op check as needed"]]},"pulpectomy":{"subjective":["Pain: lingering cold, spontaneous, night pain"],"objective":["Tooth number","Pulp tests","Canals cleaned, medicament, temporary"],"diagnosis":["Symptomatic irreversible pulpitis","Pulp necrosis","Acute apical abscess"],"risks":["Pain or flare-up","Temporary may come off","Tooth may break before the final restoration","Root canal may fail"],"benefits":["Relieves pain","Starts saving the tooth"],"alternatives":["Extraction","Referral to an endodontist","No treatment (risks explained)"],"next":[["Medicament and temporary","Complete root canal in 1 to 2 weeks"]]},"full-treatment":{"subjective":["Pain history"],"objective":["Tooth number","Working lengths","Irrigant","Obturation and sealer","Final PA radiograph"],"diagnosis":["Symptomatic irreversible pulpitis","Pulp necrosis with apical periodontitis","Previously treated tooth"],"risks":["Pain or flare-up","Broken instrument","Perforation","Filling material past the root end","Blocked or extra canals","Tooth fracture without a crown","Root canal may fail and need retreatment, surgery or extraction"],"benefits":["Saves the tooth","Relieves pain and infection"],"alternatives":["Extraction","Referral to an endodontist","No treatment (risks explained)"],"next":[["Root canal done","Build-up and crown in 2 to 4 weeks"],["Lesion present","PA radiograph in 6 to 12 months to check healing"]]},"tmd":{"subjective":["Jaw pain, headaches, clicking, locking","Clenching or grinding","Effect on chewing, sleep, work"],"objective":["Muscle and joint palpation","Opening and movements (mm)","Joint sounds","Load test","CBCT condyles"],"diagnosis":["Myofascial pain","Capsulitis or retrodiscitis","Disc displacement with reduction (Piper 3a or 4a)","Disc displacement without reduction (Piper 3b or 4b)","Degenerative joint disease (Piper 5)"],"risks":["Orthotic: tooth soreness, bite changes, speech changes","Symptoms may not fully resolve","Need for PT or other referrals"],"benefits":["Less pain","Protects the joints and teeth"],"alternatives":["Orthotic","Physical therapy","Medication","Referral","No treatment (risks explained)"],"next":[["Orthotic planned","Records and orthotic delivery"],["Orthotic delivered","Adjustment in 1 to 2 weeks"],["Referral","PT or MFT referral sent"]]},"airway":{"subjective":["Snoring, mouth breathing, waking unrefreshed","Sleep study history"],"objective":["Mallampati","Nasal valve, turbinates, septum","CBCT airway"],"diagnosis":["Airway risk (low, medium, high)","Nasal obstruction","Sleep apnea diagnosed by physician"],"risks":["Oral appliance: tooth and jaw soreness, bite changes, dry mouth","Appliance cannot replace a sleep physician's diagnosis"],"benefits":["Better breathing and sleep"],"alternatives":["CPAP","ENT treatment","Myofunctional therapy","No treatment (risks explained)"],"next":[["No sleep study","Sleep study referral"],["Nasal obstruction","ENT referral"],["Appliance planned","Records and appliance delivery"]]},"airway-tmd":{"subjective":["Jaw pain, headaches, clicking, locking","Clenching or grinding","Effect on chewing, sleep, work","Snoring, mouth breathing, waking unrefreshed","Sleep study history"],"objective":["Muscle and joint palpation","Opening and movements (mm)","Joint sounds","Load test","CBCT condyles","Mallampati","Nasal valve, turbinates, septum","CBCT airway"],"diagnosis":["Myofascial pain","Capsulitis or retrodiscitis","Disc displacement with reduction (Piper 3a or 4a)","Disc displacement without reduction (Piper 3b or 4b)","Degenerative joint disease (Piper 5)","Airway risk (low, medium, high)","Nasal obstruction","Sleep apnea diagnosed by physician"],"risks":["Orthotic: tooth soreness, bite changes, speech changes","Symptoms may not fully resolve","Need for PT or other referrals","Oral appliance: tooth and jaw soreness, bite changes, dry mouth","Appliance cannot replace a sleep physician's diagnosis"],"benefits":["Less pain","Protects the joints and teeth","Better breathing and sleep"],"alternatives":["Orthotic","Physical therapy","Medication","Referral","No treatment (risks explained)","CPAP","ENT treatment","Myofunctional therapy","No treatment (risks explained)"],"next":[["Orthotic planned","Records and orthotic delivery"],["Orthotic delivered","Adjustment in 1 to 2 weeks"],["Referral","PT or MFT referral sent"],["No sleep study","Sleep study referral"],["Nasal obstruction","ENT referral"],["Appliance planned","Records and appliance delivery"]]}};
+  // Cue Card Interactive lists for consults.
+  (() => {
+    const C = (subjective, objective, diagnosis, alternatives, next) => ({ subjective, objective, diagnosis, risks: ["Risks of each option explained", "Risks of no treatment explained"], benefits: ["Benefits of each option explained"], alternatives, next });
+    Object.assign(INTERACTIVE, {
+      "implant-consult": C(["Missing or failing tooth and goals", "Blood thinners, bisphosphonates, diabetes, smoking"], ["Site(s)", "CBCT: bone height and width, nerve, sinus", "Gum health and bite"], ["Missing tooth (tooth #)", "Non-restorable tooth", "Bone loss needing a graft"], ["Implant", "Bridge", "Removable partial denture", "No treatment (risks explained)"], [["Implant planned", "Implant surgery (with graft if needed)"], ["Needs records", "CBCT and scan"]]),
+      "fmr-consult": C(["Goals: chewing, appearance, comfort", "Wear, broken teeth, jaw pain"], ["Wear and vertical dimension", "Bite and TMJ", "Existing restorations and missing teeth", "Records: photos, scan, models"], ["Generalized wear (attrition, erosion)", "Loss of vertical dimension", "Multiple failing restorations"], ["Full mouth reconstruction in phases", "Treat key teeth only", "Night guard and monitor", "No treatment (risks explained)"], [["Records needed", "Records and diagnostic wax-up"], ["Plan accepted", "Phase 1 treatment"]]),
+      "all-on-x-consult": C(["Failing or missing teeth, denture problems, goals", "Medical history, smoking, bisphosphonates"], ["Arch(es) and remaining teeth", "CBCT bone", "Smile line and lip support"], ["Terminal dentition", "Edentulous arch", "Failing denture"], ["All-on-X fixed bridge", "Implant overdenture", "Conventional denture", "No treatment (risks explained)"], [["Plan accepted", "Records, CBCT and surgical guide"], ["Thinking it over", "Follow-up call or second consult"]]),
+      "esthetic-consult": C(["What the patient wants to change", "Sensitivity, grinding"], ["Shade and smile line", "Tooth shape, spacing, gum line", "Photos taken"], ["Discoloration", "Worn or chipped teeth", "Spacing or uneven gum line"], ["Veneers", "Crowns", "Bonding", "Whitening", "Orthodontics first", "No treatment"], [["Plan accepted", "Records, photos and mock-up"], ["Whitening first", "Whitening, then shade match"]]),
+      "invisalign-consult": C(["What the patient wants to fix", "Past orthodontics"], ["Crowding, spacing, bite", "Gum health", "Scan taken"], ["Crowding", "Spacing", "Deep bite, open bite, crossbite"], ["Invisalign", "Braces", "Referral to an orthodontist", "No treatment"], [["Plan accepted", "ClinCheck review"], ["Needs cleaning or fillings first", "Complete that first"]]),
+      "sedation-consult": C(["Anxiety level and past experiences", "Past sedation, sleep apnea, breathing problems", "Medications and allergies"], ["Vitals: BP, HR, SpO2", "Airway (Mallampati)", "Weight and height"], ["Dental anxiety", "ASA class I or II", "Not a candidate in office (refer)"], ["Oral sedation", "IV sedation", "Nitrous oxide", "Local anesthetic only", "Referral"], [["Candidate", "Treatment under sedation; NPO and driver instructions given"], ["Medical clearance needed", "Physician clearance first"]]),
+      "other-consult": C(["Reason for the consult"], ["Findings related to the concern"], ["Diagnosis"], ["Options discussed", "No treatment (risks explained)"], [["Plan accepted", "Schedule treatment"], ["Thinking it over", "Follow-up call"]])
+    });
+  })();
   // Extra prompts for single appointment types.
   const TYPE_LINES = {
     "restorations": { assistant: ["Please specify restoration type (for example, composite restoration, two surface)"] },
@@ -1773,7 +1943,14 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     "sinus-lift": { assistant: [...GRAFT_IDS, MEMBRANE_ID], doctor: ["Approach (crestal or lateral window), sinus membrane intact or torn, graft, sutures"] },
     "ridge-augmentation": { assistant: [...GRAFT_IDS, MEMBRANE_ID], doctor: ["Site and defect (width or height), graft and membrane, tacks or screws, sutures"] },
     "biopsy": { assistant: ["Specimen jar labeled and lab form filled out"], doctor: ["Lesion site, size and look, biopsy type, specimen sent to lab"] },
-    "other-surgery": { assistant: ["Name the procedure being done"] }
+    "other-surgery": { assistant: ["Name the procedure being done"] },
+    "implant-consult": { doctor: ["Site(s), CBCT bone height and width, nerve or sinus, graft needed or not"] },
+    "fmr-consult": { doctor: ["Bite, wear, vertical dimension, TMJ; records needed (mounted models, photos, wax-up)"] },
+    "all-on-x-consult": { doctor: ["Arch(es), remaining teeth, CBCT bone, smile line, fixed or removable option"] },
+    "esthetic-consult": { doctor: ["Smile goals, shade, smile line, photos; veneers, crowns, bonding or whitening options"] },
+    "invisalign-consult": { doctor: ["Crowding, spacing or bite issue; scan taken; attachments, IPR and treatment length discussed"] },
+    "sedation-consult": { assistant: ["S: Anxiety level, past sedation, sleep apnea or breathing problems"], doctor: ["O: Airway (Mallampati), weight; A: ASA class, sedation candidate or not; P: sedation type, NPO and driver instructions"] },
+    "other-consult": { assistant: ["Name what the consult is for"] }
   };
   const fileLabel = t => ((t.group === "Endo" && t.id === "full-treatment") ? "Endo Full Treatment" : t.name) + (t.id === "limited-exam" && reason ? ` (${reason.name})` : "");
   const cardTitle = (t, role) => `Katahdin Dental ${fileLabel(t)} ${ROLE_NAME[role]} Cue Card`;
@@ -1785,7 +1962,8 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     ...t.prompts.assistant,
     ...(t.id === "limited-exam" && reason ? reason.assistant : [])
   ] : [...t.prompts.doctor.map(l => /^Diagnosis and rationale for treatment$/.test(l) && (TYPE_LINES[t.id] || {}).dx ? TYPE_LINES[t.id].dx : l), ...((TYPE_LINES[t.id] || {}).doctor || []), ...(t.id === "limited-exam" && reason ? reason.doctor : [])];
-  const defaultLines = (t, role) => t.group === "Acadia" ? acadiaLines(t, role) : baseLines(t, role);
+  const ACTION_CUE = 'Follow-up for later? Say "create action item", then the task (for example, "create action item order an impression coping for #30")';
+  const defaultLines = (t, role) => [...(t.group === "Acadia" ? acadiaLines(t, role) : baseLines(t, role)), ...(role === "doctor" ? [ACTION_CUE] : [])];
   // ---- Acadia cue cards: Simple / Moderate / Advanced detail, and a sleep apnea toggle (STOP-BANG only if not diagnosed) ----
   // Each line: [level 1-3, scope (b both, t TMD, a airway, n no OSA dx, y OSA dx), text]. Wording follows Dawson and Piper.
   const ACADIA_A = [
@@ -1966,7 +2144,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     if (window.__syncAcadia) window.__syncAcadia();
   };
 
-  function renderHeader(){ renderFolders(); if (afterInit) afterInit(); }
+  function renderHeader(){ renderFolders(); if (afterInit) afterInit(); if (window.__loadActions) window.__loadActions(); }
   // Links to the chosen doctor's Recordings, Transcripts and Chart Notes folders in Drive.
   function renderFolders(){
     const f = "https://drive.google.com/drive/folders/";
@@ -1985,6 +2163,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     ["upRec","upTx"].forEach(id => { $(id).onclick = e => { if (!dest) { e.preventDefault(); setStatus("Choose a Provider first, then tap Upload.", "warn"); } }; });
   }
   // After a recording saves: keep the doctor, clear the appointment type for the next patient.
+  window.__katahdinNext = () => nextPatient();
   function nextPatient(){
     $("typeSelect").value = ""; type = null; syncReasonRow();
     closeEdit(); renderCue(); if (window.__buildLive) window.__buildLive();
@@ -2189,7 +2368,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       const mt = rec.mimeType || mtPref || "audio/webm";
       lastBlob = new Blob(chunks, {type: mt});
       lastName = makeName(mt);
-      lastFolder = dest.folder;
+      lastFolder = dest.folder; lastTx = dest.transcripts || "";
       upload();
     };
     startWave(stream);
@@ -2661,15 +2840,66 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     if (ws) { try { if (ws.readyState === 1) ws.send(JSON.stringify({ type:"Terminate" })); } catch (e) {} setTimeout(() => { try { ws.close(); } catch (e) {} }, 1500); }
     renderLive();
   }
+  // Outstanding items at Stop: tick one to add what was missed, by typing or dictating (Nick, Dec 14).
+  // "Update transcript before processing" saves the additions next to the recording so the chart note includes them.
+  const addenda = new Map(); let pendingAddendum = "", lastTx = "", stopKey = "";
+  function addendumRow(x){
+    const li = document.createElement("li"); li.className = "adrow";
+    const a = addenda.get(x.id);
+    const lab = document.createElement("label"); lab.className = "adpick";
+    const cb = Object.assign(document.createElement("input"), { type:"checkbox", checked:!!a });
+    lab.append(cb, document.createTextNode(" " + x.label));
+    const box = document.createElement("div"); box.className = "adbox"; box.hidden = !a;
+    const ta = Object.assign(document.createElement("textarea"), { className:"rb-text small", placeholder:"Type what was missed, or tap Dictate and say it.", value:a ? a.text : "" });
+    ta.setAttribute("aria-label", "Add to transcript: " + x.label);
+    const mic = Object.assign(document.createElement("button"), { type:"button", className:"btn admic" });
+    mic.innerHTML = "&#127908; Dictate"; mic.hidden = !toolDict;
+    box.append(ta, mic);
+    cb.onchange = () => {
+      if (cb.checked) { addenda.set(x.id, { label:x.label, text:ta.value }); box.hidden = false; ta.focus(); }
+      else { addenda.delete(x.id); box.hidden = true; }
+      syncAddenda();
+    };
+    ta.oninput = () => { const e = addenda.get(x.id); if (e) e.text = ta.value; syncAddenda(); };
+    mic.onclick = () => {
+      if (mic.id === "adMicActive" && toolDict && toolDict.active()) { toolDict.stop().catch(() => {}); return; }
+      document.querySelectorAll("#adMicActive").forEach(b => b.removeAttribute("id"));
+      mic.id = "adMicActive";
+      stopCommands();
+      let base = ta.value ? ta.value.replace(/\s*$/, " ") : "";
+      const h = {
+        partial: t => { ta.value = base + t; },
+        final: t => { base = base + t + " "; ta.value = base; ta.oninput(); },
+        done: () => { ta.value = ta.value.trim(); ta.oninput(); }
+      };
+      if (!toolListen("addendum", h)) setTimeout(() => toolListen("addendum", h), 500);
+    };
+    li.append(lab, box);
+    return li;
+  }
+  function syncAddenda(){
+    $("updateTxBtn").classList.toggle("hidden", !addenda.size);
+    $("updateTxBtn").disabled = ![...addenda.values()].some(e => e.text.trim());
+  }
+  $("updateTxBtn").onclick = () => {
+    const lines = [...addenda.values()].filter(e => e.text.trim()).map(e => `${e.label}: ${e.text.trim()}`);
+    if (!lines.length) return;
+    if (toolDict && toolDict.active()) toolDict.stop().catch(() => {});
+    pendingAddendum = lines.join("\n");
+    addenda.clear(); stopKey = ""; syncAddenda();
+    $("stopWarn").classList.add("hidden"); stop();
+  };
   function refreshStopWarn(){
-    if ($("stopWarn").classList.contains("hidden")) return;
+    if ($("stopWarn").classList.contains("hidden")) { stopKey = ""; return; }
     const m = missingReq();
-    if (!m.length) { $("stopWarnTitle").textContent = "All required items are covered."; $("stopWarnList").replaceChildren(); $("saveAnywayBtn").textContent = "Save recording"; $("saveAnywayBtn").disabled = false; $("saveAnywayBtn").classList.remove("hidden"); return; }
+    if (!m.length) { stopKey = ""; $("stopWarnTitle").textContent = "All required items are covered."; $("stopWarnList").replaceChildren(); $("saveAnywayBtn").textContent = "Save recording"; $("saveAnywayBtn").disabled = false; $("saveAnywayBtn").classList.remove("hidden"); return; }
     $("stopWarnTitle").textContent = m.length + " required item" + (m.length > 1 ? "s aren't" : " isn't") + " covered yet. Resume or save?";
-    $("stopWarnList").replaceChildren(...m.map(x => Object.assign(document.createElement("li"), { textContent:x.label })));
+    // Rebuild the list only when the set of items changes, so typing or dictating isn't interrupted.
+    const key = m.map(x => x.id).join("|");
+    if (key !== stopKey) { stopKey = key; [...addenda.keys()].forEach(id => { if (!m.some(x => x.id === id)) addenda.delete(id); }); $("stopWarnList").replaceChildren(...m.map(addendumRow)); syncAddenda(); }
     $("saveAnywayBtn").textContent = "Save anyway";
     $("saveAnywayBtn").classList.toggle("hidden", stopMode === "block");
-    $("stopWarnHint").textContent = stopMode === "block" ? "Recording is paused. Resume to cover these, or tap each item below to mark it done or N/A before saving." : "Recording is paused. Resume to cover them, or tap an item in the Cue Card to mark it done or N/A.";
+    $("stopWarnHint").textContent = stopMode === "block" ? "Recording is paused. Resume to cover these, or tap each item below to mark it done or N/A before saving." : "Recording is paused. Resume to cover them, or tick an item to type or dictate what was missed, then tap Update transcript before processing.";
   }
   function requestStop(){
     if (type && missingReq().length && rec && rec.state === "recording") {
@@ -2758,13 +2988,27 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     // and plain text with blank lines for editors that don't.
     const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const html = '<div style="font-family:Arial,sans-serif;font-size:11pt;line-height:1.4">' + t.split("\n").map(l => {
-      const s = l.trim();
-      if (!s) return "<p style=\"margin:0\">&nbsp;</p>";
-      if (/^[A-Z]\s*[-–—]\s*[A-Z][A-Z \/&]+$/.test(s) || /^(SUBJECTIVE|OBJECTIVE|PROCEDURE)$/.test(s)) return "<p style=\"margin:0 0 4pt 0\"><b><u>" + esc(s) + "</u></b></p>";
-      const m = s.match(/^([A-Z][^:]{1,90}:)(\s.*|)$/);
-      return "<p style=\"margin:0 0 3pt 0\">" + (m ? "<b>" + esc(m[1]) + "</b>" + esc(m[2]) : esc(s)) + "</p>";
-    }).join("") + "</div>";
+    // Same layout as the Google Doc notes (Nick, Dec 14): divider + bold underlined section headings,
+    // bold underlined sub-headings, indented bullets with bold labels, diagnosis/consent on their own lines.
+    const BL = '<p style="margin:0">&nbsp;</p>', LN = 'margin:0 0 4pt 0;line-height:1.4';
+    const out = []; let inSec = false, open = false;
+    const close = () => { if (open) { out.push("</ul>"); open = false; } };
+    const lab = s => { const m = s.match(/^([A-Z][^:]{1,90}:)(\s.*|)$/); return m ? "<b>" + esc(m[1]) + "</b>" + esc(m[2]) : null; };
+    for (const l of t.split("\n")) {
+      const s = l.replace(/\*\*/g, "").replace(/^[-•*]\s+/, "").trim();
+      if (!s) { close(); continue; }
+      if (/^[A-Z]\s*[-–—]\s*[A-Z][A-Z \/&]+$/.test(s)) { close(); if (out.length) out.push(BL, '<hr style="border:none;border-top:1px solid #bbbbbb;margin:4pt 0">'); out.push('<p style="margin:6pt 0"><span style="font-size:13pt"><b><u>' + esc(s) + '</u></b></span></p>'); inSec = true; continue; }
+      if (/^(SUBJECTIVE|OBJECTIVE|PROCEDURE):?$/.test(s)) { close(); out.push('<p style="margin:8pt 0 2pt 0"><b><u>' + esc(s) + '</u></b></p>'); continue; }
+      if (/^[A-Z][^:]{0,90}:$/.test(s)) continue;
+      const body = lab(s) ?? esc(s);
+      if (/^(Diagnosis to justify treatment|Consent \(risks)/i.test(s)) { close(); if (out[out.length - 1] !== BL) out.push(BL); out.push('<p style="' + LN + '">' + body + '</p>'); continue; }
+      if (!inSec) { out.push('<p style="' + LN + '">' + body + '</p>'); continue; }
+      if (lab(s) === null && s.length > 120) { close(); out.push('<p style="margin:0 0 4pt 36pt;line-height:1.4">' + body + '</p>'); continue; }
+      if (!open) { out.push('<ul style="margin:2pt 0 4pt 0">'); open = true; }
+      out.push('<li style="' + LN + '">' + body + '</li>');
+    }
+    close();
+    const html = '<div style="font-family:Arial,sans-serif;font-size:11pt;line-height:1.4">' + out.join("") + "</div>";
     try {
       if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([t], { type: "text/plain" }) })]);
       else await navigator.clipboard.writeText(t);
@@ -2886,7 +3130,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     d.onState(({state}) => {
       if (!toolMode) return;
       const on = state === "listening" || state === "starting";
-      const TB = { name: ["perioNameMic", "&#9632; Done", "&#127908;"], perio: ["perioMic", "&#9632; Stop Charting", "&#127908; Start Charting"], add: ["addMic", "&#9632; Done", "&#127908; Dictate"], missing: ["missMic", "&#9632; Done", "&#127908;"] }[toolMode];
+      const TB = { name: ["perioNameMic", "&#9632; Done", "&#127908;"], perio: ["perioMic", "&#9632; Stop Charting", "&#127908; Start Charting"], add: ["addMic", "&#9632; Done", "&#127908; Dictate"], missing: ["missMic", "&#9632; Done", "&#127908;"], addendum: ["adMicActive", "&#9632; Done", "&#127908; Dictate"] }[toolMode];
       const btn = $(TB[0]);
       btn.classList.toggle("listening", on); btn.setAttribute("aria-pressed", String(on));
       btn.innerHTML = on ? TB[1] : TB[2];
@@ -3441,6 +3685,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
           if (n && c) {
             finishProgress("note");
             setBox("note", "Ready: " + (c.title || n.title || "Chart note") + ". Review before pasting into Curve.", "ok", tidyNote(c.fileContent), c.viewUrl || n.viewUrl);
+            if (/create (an? )?action item/i.test($("rawText").textContent || "")) [15000, 60000].forEach(ms => setTimeout(() => { if (window.__loadActions) window.__loadActions(); }, ms));
             return;
           }
         }
@@ -3458,6 +3703,105 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     resultsTimer = setTimeout(step, RESULTS_EVERY_MS);
   }
 
+  // ---- Open Action Items ----
+  // Zapier saves each "create action item" as a Google Doc titled
+  // "Action Item - <Provider> - <Patient> - <Type> - <DOS> - <task>" in Chart Notes/Action Items.
+  // Done adds "Action Item Done - <Provider> - <item file id>"; nothing is deleted, so the record stays.
+  const act = { open: [], done: [], shown: false, run: 0 };
+  const aEsc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const actLast = () => (dest ? dest.name.replace(/^Dr\.?\s*/, "").split(/\s+/).pop() : "");
+  function actParse(f){
+    const pre = "Action Item - " + dest.name + " - ", t = f.title || "";
+    if (!t.startsWith(pre)) return null;
+    const p = t.slice(pre.length).split(" - ");
+    if (p.length < 4) return null;
+    return { id: f.id, url: f.viewUrl || ("https://docs.google.com/document/d/" + f.id + "/edit"), parentId: f.parentId || "", patient: p[0], type: p[1], dos: p[2], task: p.slice(3).join(" - "), title: t };
+  }
+  const actDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : (d || ""); };
+  function actRender(){
+    $("actCount").textContent = String(act.open.length);
+    $("actCount").classList.toggle("zero", !act.open.length);
+    const row = (x, done) => `<li><div class="at"><b>${aEsc(x.task)}</b><small>${aEsc(x.patient)} · ${aEsc(x.type)} · ${aEsc(actDate(x.dos))}</small><a href="${aEsc(x.url)}" target="_blank" rel="noopener">Details</a></div>${done ? "" : `<button class="btn" type="button" data-actdone="${aEsc(x.id)}">Done</button>`}</li>`;
+    $("actList").innerHTML = act.open.map(x => row(x, false)).join("");
+    $("actDoneList").innerHTML = act.done.map(x => row(x, true)).join("");
+    $("actDoneN").textContent = String(act.done.length);
+    $("actDoneWrap").hidden = !act.done.length;
+  }
+  const actSay = (t, cls) => { const s = $("actState"); s.textContent = t; s.className = "emnote" + (cls ? " " + cls : ""); s.hidden = !t; };
+  async function loadActions(){
+    const run = ++act.run;
+    act.open = []; act.done = []; actRender();
+    if (!dest) { actSay("Choose a Provider above to see that doctor's list."); return; }
+    actSay("Checking Drive…");
+    try {
+      if (!mcp) mcp = await claude.use("mcp");
+      if (!mcp) throw { code: "unavailable" };
+      const last = qs(actLast());
+      const [items, marks] = await Promise.all([
+        mcp.callTool("Google Drive", "search_files", { query: `title contains 'Action Item' and title contains '${last}' and mimeType = 'application/vnd.google-apps.document'`, orderBy: "modifiedTime desc", pageSize: 50, excludeContentSnippets: true }),
+        mcp.callTool("Google Drive", "search_files", { query: `title contains 'Action Item Done' and title contains '${last}'`, orderBy: "modifiedTime desc", pageSize: 50, excludeContentSnippets: true })
+      ]);
+      if (run !== act.run) return;
+      const files = r => (r && r.payload && Array.isArray(r.payload.files)) ? r.payload.files : [];
+      const donePre = "Action Item Done - " + dest.name + " - ";
+      const doneIds = new Set(files(marks).map(f => f.title || "").filter(t => t.startsWith(donePre)).map(t => t.slice(donePre.length).trim()));
+      const all = files(items).map(actParse).filter(Boolean).sort((a, b) => (b.dos || "").localeCompare(a.dos || ""));
+      act.open = all.filter(x => !doneIds.has(x.id)); act.done = all.filter(x => doneIds.has(x.id));
+      actRender();
+      actSay(act.open.length ? "" : "Nothing open. Say \"create action item\" during a recording to add one.");
+    } catch (e) {
+      if (run !== act.run) return;
+      const c = e && e.code;
+      actSay(c === "not_granted" || c === "unavailable" || c === "server_not_connected" ? "The Katahdin uploader can't reach Drive right now, so the list can't show here." : "Couldn't load the list. Tap Refresh to try again.", "warn");
+    }
+  }
+  window.__loadActions = () => { if (act.shown) loadActions(); else act.run++; };
+  $("actToggle").onclick = () => {
+    act.shown = !act.shown;
+    $("actBody").style.display = act.shown ? "" : "none";
+    $("actToggle").textContent = act.shown ? "Hide" : "Show";
+    $("actToggle").setAttribute("aria-expanded", String(act.shown));
+    if (act.shown) loadActions();
+  };
+  $("actRefresh").onclick = loadActions;
+  $("actList").addEventListener("click", async e => {
+    const b = e.target.closest("[data-actdone]"); if (!b || !dest) return;
+    const x = act.open.find(i => i.id === b.dataset.actdone); if (!x) return;
+    b.disabled = true; b.textContent = "Saving…";
+    try {
+      if (!mcp) mcp = await claude.use("mcp");
+      await mcp.callTool("Google Drive", "create_file", { title: "Action Item Done - " + dest.name + " - " + x.id, parentId: x.parentId || dest.notes, textContent: "Done: " + new Date().toISOString() + "\nItem: " + x.title + "\nProvider: " + dest.name, contentMimeType: "text/plain", disableConversionToGoogleType: true });
+      act.open = act.open.filter(i => i !== x); act.done.unshift(x); actRender();
+      if (!act.open.length) actSay("All caught up.", "ok");
+    } catch (err) { b.disabled = false; b.textContent = "Done"; actSay("Couldn't save Done. Try again.", "warn"); }
+  });
+  async function actFolder(){
+    try {
+      const r = await mcp.callTool("Google Drive", "search_files", { query: "title = 'Action Items' and mimeType = 'application/vnd.google-apps.folder'", pageSize: 50, excludeContentSnippets: true });
+      const f = ((r && r.payload && r.payload.files) || []).find(x => x.parentId === dest.notes);
+      return f ? f.id : dest.notes;
+    } catch (e) { return dest.notes; }
+  }
+  $("actAdd").onclick = async () => {
+    const task = $("actNew").value.trim().replace(/\s+/g, " ");
+    if (!dest) { actSay("Choose a Provider first.", "warn"); return; }
+    if (!task) { $("actNew").focus(); return; }
+    const pt = ($("actPt").value.trim() || "Unnamed Patient").replace(/\s+-\s+/g, " "), tp = type ? fileLabel(type) : "Not stated", dos = dateOfService();
+    const title = ["Action Item", dest.name, pt, tp, dos, task.replace(/\s+-\s+/g, " ").slice(0, 90)].join(" - ");
+    $("actAdd").disabled = true;
+    try {
+      if (!mcp) mcp = await claude.use("mcp");
+      const parent = await actFolder();
+      const r = await mcp.callTool("Google Drive", "create_file", { title, parentId: parent, textContent: ["Action Item: " + task, "Status: Open", "Provider: " + dest.name, "Patient Name: " + pt, "Date of Service: " + dos, "Appointment Type: " + tp, "Added on the page (typed)", "Created: " + new Date().toISOString()].join("\n"), contentMimeType: "text/plain" });
+      const f = (r && r.payload) || {};
+      const x = actParse({ id: f.id || ("new-" + Date.now()), title, viewUrl: f.viewUrl, parentId: parent });
+      if (x) { act.open.unshift(x); actRender(); }
+      $("actNew").value = ""; actSay("Added.", "ok");
+    } catch (e) { actSay("Couldn't add it. Try again.", "warn"); }
+    finally { $("actAdd").disabled = false; }
+  };
+  $("actNew").addEventListener("keydown", e => { if (e.key === "Enter") $("actAdd").click(); });
+
   async function upload(){
     if (!lastBlob) return;
     $("recBtn").disabled = true;
@@ -3466,6 +3810,17 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     try {
       if (!mcp) mcp = await claude.use("mcp");
       if (!mcp) throw {code:"unavailable"};
+      // Additions typed or dictated at Stop are saved first, in the doctor's Transcripts folder, so the chart note can include them.
+      if (pendingAddendum && lastTx) {
+        await mcp.callTool("Google Drive", "create_file", {
+          title: `${lastName.replace(/\.[^.]+$/, "")} - Recording Addendum.txt`,
+          parentId: lastTx,
+          textContent: "Added by the clinician after recording, before processing:\n" + pendingAddendum + "\n",
+          contentMimeType: "text/plain",
+          disableConversionToGoogleType: true
+        });
+        pendingAddendum = "";
+      }
       const b64 = await toBase64(lastBlob);
       const res = await mcp.callTool("Google Drive", "create_file", {
         title: lastName,

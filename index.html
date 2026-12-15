@@ -595,6 +595,21 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 #dsHome .empty-cases{color:var(--muted);font-size:.92rem;padding:10px 0}
 
 /* Case workspace */
+#dsModal .ds-wait{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(9,28,36,.72);backdrop-filter:blur(6px)}
+#dsModal .ds-wait[hidden]{display:none!important}
+#dsModal .ds-wait-card{width:min(560px,92vw);text-align:center;padding:30px 28px 24px;border-radius:22px;background:linear-gradient(160deg,#0f3b4c,#155e6b 55%,#0e8f8a);color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 3px rgba(242,140,40,.65);animation:dsPop .45s cubic-bezier(.2,1.4,.4,1)}
+#dsModal .ds-wait-mtn{width:200px;height:110px;display:block;margin:0 auto 8px}
+#dsModal .ds-wait-mtn .climber{animation:dsClimb 4.5s ease-in-out infinite}
+#dsModal .ds-wait-k{font:800 .78rem/1.3 -apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ffd7ad}
+#dsModal .ds-wait-q{min-height:3.2em;margin:14px 0 18px;font:700 1.35rem/1.35 Georgia,serif;transition:opacity .35s,transform .35s}
+#dsModal .ds-wait-q.out{opacity:0;transform:translateY(8px)}
+#dsModal .ds-wait-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+#dsModal .ds-wait-bar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#f28c28,#ffd27a);animation:dsSlide 1.6s ease-in-out infinite}
+#dsModal .ds-wait-t{margin-top:10px;font-size:.85rem;opacity:.8}
+@keyframes dsSlide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@keyframes dsPop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes dsClimb{0%{cx:40;cy:104}45%{cx:100;cy:70}55%{cx:100;cy:70}90%{cx:150;cy:14}100%{cx:150;cy:14}}
+@media (prefers-reduced-motion:reduce){#dsModal .ds-wait-bar i,#dsModal .ds-wait-mtn .climber{animation:none}}
 #dsCase{display:grid;grid-template-columns:minmax(300px,410px) minmax(0,1fr);min-height:100%}
 @media(max-width:960px){#dsCase{grid-template-columns:minmax(0,1fr)}}
 #dsCase .side{background:var(--surface);border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:calc(100vh - 70px)}
@@ -604,6 +619,14 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 #dsModal fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin:0;display:flex;flex-direction:column;gap:9px}
 #dsModal fieldset.req{border:2px solid #f28c28;background:rgba(242,140,40,.06)}
 #dsModal fieldset.req.ok{border-color:#0e8f8a;background:transparent}
+#dsModal fieldset.fold.shut > :not(legend):not(.fold-sum){display:none!important}
+#dsModal .fold-b{all:unset;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
+#dsModal .fold-b::after{content:"  \25BE";opacity:.7}
+#dsModal fieldset.fold.shut .fold-b::after{content:"  \25B8"}
+#dsModal .fold-sum{margin:0;font-size:.82rem;color:var(--muted);display:none}
+#dsModal fieldset.fold.shut .fold-sum{display:block;cursor:pointer}
+#dsModal .side .build{position:sticky;bottom:0;z-index:3;background:var(--surface);padding:10px 0 6px;box-shadow:0 -10px 14px -10px rgba(0,0,0,.18)}
+#dsModal #dsCase .main.nodoc > .bar,#dsModal #dsCase .main.nodoc > .piebox{display:none}
 #dsModal legend{font-weight:800;font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:#0e6f6b;padding:0 6px}
 #dsModal fieldset.req legend{color:#b4570f}
 #dsModal fieldset.req.ok legend{color:#0e6f6b}
@@ -780,32 +803,32 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 
 /* The patient document */
 .dsdoc{--d-ink:#14232b;--d-muted:#5a6b72;--d-line:#dfe7ea;--d-navy:#0f3b4c;--d-teal:#0e8f8a;--d-gold:#e07a1f;--d-soft:#f3f8f8;--d-ok:#0f8a5d;--d-warn:#b4570f;
-  background:#fff;color:var(--d-ink);width:100%;max-width:900px;border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,.18);font:15px/1.55 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow:hidden}
+  background:#fff;color:var(--d-ink);width:100%;max-width:900px;border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,.18);font:15px/1.62 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 .dsdoc:focus{outline:none}
 .dsdoc *{box-sizing:border-box}
 .dsdoc .cover{background:linear-gradient(130deg,#0f3b4c,#155e6b 60%,#0e8f8a);color:#fff;padding:30px 40px 26px;position:relative;overflow:hidden}
 .dsdoc .cover .logo{max-height:52px;max-width:180px;background:#fff;border-radius:8px;padding:4px;margin-bottom:10px;display:block}
-.dsdoc .cover .kick{font:700 .72rem/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.9}
+.dsdoc .cover .kick{font:700 .72rem/1.2 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.9}
 .dsdoc .cover h1{font:700 1.9rem/1.15 "Unbounded","Segoe UI",sans-serif;margin:10px 0 6px;letter-spacing:-.02em;position:relative}
-.dsdoc .cover .meta{display:flex;flex-wrap:wrap;gap:6px 22px;font:500 .9rem/1.4 -apple-system,BlinkMacSystemFont,sans-serif;opacity:.95;margin-top:8px;position:relative}
+.dsdoc .cover .meta{display:flex;flex-wrap:wrap;gap:6px 22px;font:500 .9rem/1.4 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;opacity:.95;margin-top:8px;position:relative}
 .dsdoc .cover svg{position:absolute;right:0;bottom:0;width:260px;height:110px;opacity:.28}
 .dsdoc .pg{padding:26px 40px 8px}
 @media(max-width:640px){.dsdoc .pg{padding:20px 18px 6px}.dsdoc .cover{padding:24px 20px 20px}.dsdoc .foot{padding:10px 18px 14px}}
 .dsdoc .sec{margin-bottom:26px}
 .dsdoc .sec-h{display:flex;align-items:center;gap:12px;margin:0 0 14px}
-.dsdoc .sec-h .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--d-navy);color:#fff;display:grid;place-items:center;font:800 .95rem/1 -apple-system,BlinkMacSystemFont,sans-serif}
-.dsdoc .sec-h h2{margin:0;font:700 1.3rem/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--d-navy)}
+.dsdoc .sec-h .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--d-navy);color:#fff;display:grid;place-items:center;font:800 .95rem/1 "Inter",-apple-system,BlinkMacSystemFont,sans-serif}
+.dsdoc .sec-h h2{margin:0;font:700 1.3rem/1.2 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--d-navy)}
 .dsdoc .sec-h h2 small{display:block;font-weight:500;font-size:.78rem;color:var(--d-muted)}
 .dsdoc .quotes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:16px}
 @media(max-width:640px){.dsdoc .quotes{grid-template-columns:minmax(0,1fr)}}
 .dsdoc .quote{background:var(--d-soft);border-left:4px solid var(--d-teal);border-radius:8px;padding:12px 16px}
-.dsdoc .quote .lab{font:700 .7rem/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--d-teal);margin-bottom:6px}
+.dsdoc .quote .lab{font:700 .7rem/1 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--d-teal);margin-bottom:6px}
 .dsdoc .quote p{margin:0;font-style:italic;font-size:1.02rem}
 .dsdoc .probs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .dsdoc .prob{border:1px solid var(--d-line);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
 .dsdoc .prob .dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--d-gold)}
 .dsdoc .prob.high .dot{background:#c2410c}.dsdoc .prob.low .dot{background:var(--d-teal)}
-.dsdoc .prob b{display:block;font:700 .92rem/1.3 -apple-system,BlinkMacSystemFont,sans-serif}
+.dsdoc .prob b{display:block;font:700 .92rem/1.3 "Inter",-apple-system,BlinkMacSystemFont,sans-serif}
 .dsdoc .prob span{font-size:.88rem;color:var(--d-muted)}
 .dsdoc .dxsum{margin:16px 0 4px;border:1px solid var(--d-line);border-radius:12px;padding:12px 14px}
 .dsdoc .dxsum h3{margin:0 0 2px;font-size:16px}
@@ -824,38 +847,63 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 .piebox .sug{font-size:11px;background:#e3f4ea;color:#1e6b3f;border-radius:6px;padding:1px 6px}
 .piebox a{text-decoration:none}.piebox .linkbtn{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 .dsdoc .risk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0 0}
-.dsdoc .risk div{border:1px solid var(--d-line);border-radius:10px;padding:8px 10px;font:500 .84rem/1.3 -apple-system,sans-serif}
+.dsdoc .risk div{border:1px solid var(--d-line);border-radius:10px;padding:8px 10px;font:500 .84rem/1.3 "Inter",-apple-system,sans-serif}
 .dsdoc .risk b{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--d-muted)}
 .dsdoc .risk .hi{color:#b4570f;font-weight:800}.dsdoc .risk .mo{color:#9a6a00;font-weight:800}.dsdoc .risk .lo{color:var(--d-ok);font-weight:800}
-.dsdoc .med{margin-top:12px;font:500 .86rem/1.5 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--d-muted)}
+.dsdoc .med{margin-top:12px;font:500 .86rem/1.5 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;color:var(--d-muted)}
 .dsdoc .med b{color:var(--d-ink)}
-.dsdoc .notes{background:#fbf7ef;border:1px solid #efe2c6;border-radius:10px;padding:12px 16px;margin-bottom:16px;font:400 .86rem/1.5 -apple-system,BlinkMacSystemFont,sans-serif;color:#5b4a2a}
+.dsdoc .notes{background:#fbf7ef;border:1px solid #efe2c6;border-radius:10px;padding:12px 16px;margin-bottom:16px;font:400 .86rem/1.5 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;color:#5b4a2a}
 .dsdoc .notes p{margin:0 0 6px}.dsdoc .notes p:last-child{margin:0}
 .dsdoc .scope{font-size:.95rem;margin:0 0 14px;padding:10px 14px;border:1px dashed var(--d-line);border-radius:10px}
+.dsdoc .pie-body h2{font:700 1.05rem/1.3 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;color:var(--d-navy);margin:16px 0 6px}
+.dsdoc .pie-body p,.dsdoc .pie-body li{font-weight:400;line-height:1.55}
+.dsdoc .pie-body table{border-collapse:collapse;width:100%;margin:8px 0}
+.dsdoc .pie-body th{background:var(--d-navy);color:#fff;text-align:left;padding:6px 8px}
+.dsdoc .pie-body td{border:1px solid var(--d-line);padding:6px 8px;vertical-align:top}
+.dsdoc .pie-foot{font-size:.8rem;opacity:.7;margin-top:14px}
 .dsdoc .opts{display:flex;flex-direction:column;gap:12px}
 .dsdoc .opt{border:1px solid var(--d-line);border-radius:12px;overflow:hidden}
 .dsdoc .opt.rec{border:2px solid var(--d-ok);box-shadow:0 0 0 4px rgba(15,138,93,.08)}
 .dsdoc .opt-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;background:var(--d-soft)}
 .dsdoc .opt.rec .opt-h{background:#e9f7f0}
-.dsdoc .opt-h .num{flex:none;font:800 1.2rem/1 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--d-navy);opacity:.5}
-.dsdoc .opt-h h3{flex:1 1 200px;margin:0;font:700 1.05rem/1.3 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--d-navy)}
-.dsdoc .tag{font:700 .68rem/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:999px;background:#e3ecef;color:var(--d-navy);white-space:nowrap}
+.dsdoc .opt.rec{display:block;padding:0;margin:0;max-width:none;width:auto;gap:0;align-items:stretch}
+.dsdoc .sec{margin-bottom:0;padding:0 0 30px}
+.dsdoc .sec + .sec{padding-top:28px;border-top:1px solid var(--d-line)}
+.dsdoc .sec-h{margin:0 0 16px}
+.dsdoc .sec-h h2{display:flex;flex-direction:column;gap:2px}
+.dsdoc .pg p{margin:0 0 12px}
+.dsdoc table.phases .pl{display:inline-block;font:800 .68rem/1 "Inter",-apple-system,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--d-teal);padding:5px 9px;border-radius:999px;margin:0 0 6px}
+.dsdoc table.phases td:first-child b{display:block}
+.dsdoc .fin .fee{margin:0 0 14px}
+.dsdoc .fin .fin-note{font-size:.92rem}
+.dsdoc .fin h4{margin:6px 0 10px;font:700 .74rem/1 "Inter",-apple-system,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--d-teal)}
+.dsdoc .fin-opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 16px}
+.dsdoc .fin-opts > div{border:1px solid var(--d-line);border-radius:10px;padding:11px 13px;background:var(--d-soft)}
+.dsdoc .fin-opts b{display:block;color:var(--d-navy);font-size:.95rem;margin-bottom:3px}
+.dsdoc .fin-opts span{display:block;font-size:.84rem;line-height:1.45;color:var(--d-muted)}
+.dsdoc .pg p.fin-team{font-weight:600;color:var(--d-navy);background:#fffaf0;border-left:4px solid var(--d-gold);padding:10px 14px;border-radius:8px;margin:0 0 14px}
+.dsdoc .pg p.fin-fine{font-size:.74rem;color:var(--d-muted);margin:0 0 18px}
+@media(max-width:640px){.dsdoc .fin-opts{grid-template-columns:minmax(0,1fr)}}
+.dsdoc .opt-h .num{flex:none;font:800 .72rem/1 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--d-navy);padding:5px 9px;border-radius:999px}
+.dsdoc .opt.rec .opt-h .num{background:var(--d-ok)}
+.dsdoc .opt-h h3{flex:1 1 200px;margin:0;font:700 1.05rem/1.3 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;color:var(--d-navy)}
+.dsdoc .tag{font:700 .68rem/1 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:999px;background:#e3ecef;color:var(--d-navy);white-space:nowrap}
 .dsdoc .tag.t-rec{background:var(--d-ok);color:#fff}.dsdoc .tag.t-agg{background:#fde7d9;color:#9a3412}.dsdoc .tag.t-bud{background:#eef2ff;color:#3730a3}.dsdoc .tag.t-not{background:#f1f1f1;color:#666}
-.dsdoc .est{font:800 1rem/1 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--d-navy);white-space:nowrap}
+.dsdoc .est{font:800 1rem/1 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;color:var(--d-navy);white-space:nowrap}
 .dsdoc .opt-b{padding:12px 16px}
 .dsdoc .opt-b .what{margin:0 0 10px}
 .dsdoc .pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:640px){.dsdoc .pc{grid-template-columns:minmax(0,1fr)}}
-.dsdoc .pc h4{margin:0 0 4px;font:700 .72rem/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.dsdoc .pc h4{margin:0 0 4px;font:700 .72rem/1 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.12em;text-transform:uppercase}
 .dsdoc .pc .pros h4{color:var(--d-ok)}.dsdoc .pc .cons h4{color:var(--d-warn)}
-.dsdoc .pc ul{margin:0;padding:0;list-style:none;font:400 .88rem/1.45 -apple-system,BlinkMacSystemFont,sans-serif}
+.dsdoc .pc ul{margin:0;padding:0;list-style:none;font:400 .88rem/1.45 "Inter",-apple-system,BlinkMacSystemFont,sans-serif}
 .dsdoc .pc li{padding-left:20px;position:relative;margin-bottom:3px}
 .dsdoc .pc .pros li::before{content:"✓";position:absolute;left:0;color:var(--d-ok);font-weight:800}
 .dsdoc .pc .cons li::before{content:"•";position:absolute;left:4px;color:var(--d-warn);font-weight:800}
 .dsdoc .recintro{font-size:1rem;margin:0 0 10px}
 .dsdoc .pledge{border-left:4px solid var(--d-gold);background:#fffaf0;padding:10px 14px;border-radius:8px;font-size:.95rem;margin:0 0 14px}
-.dsdoc .phasing{font:400 .84rem/1.5 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--d-muted);margin:0 0 14px}
-.dsdoc table.phases{width:100%;border-collapse:collapse;font:400 .9rem/1.45 -apple-system,BlinkMacSystemFont,sans-serif;margin:0 0 14px}
+.dsdoc .phasing{font:400 .84rem/1.5 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;color:var(--d-muted);margin:0 0 14px}
+.dsdoc table.phases{width:100%;border-collapse:collapse;font:400 .9rem/1.45 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;margin:0 0 14px}
 .dsdoc table.phases th{background:var(--d-navy);color:#fff;text-align:left;padding:8px 10px;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
 .dsdoc table.phases td{border-bottom:1px solid var(--d-line);padding:10px;vertical-align:top}
 .dsdoc table.phases td:first-child{width:30%}
@@ -866,19 +914,19 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 .dsdoc table.phases ul{margin:0;padding-left:16px}
 .dsdoc table.phases .win{display:inline-block;font-weight:700;color:var(--d-teal);background:#e6f5f4;padding:4px 8px;border-radius:8px}
 @media(max-width:640px){.dsdoc table.phases,.dsdoc table.phases tbody,.dsdoc table.phases tr,.dsdoc table.phases td{display:block;width:100%!important}.dsdoc table.phases thead{display:none}.dsdoc table.phases tr{border-bottom:2px solid var(--d-line);padding:6px 0}.dsdoc table.phases td{border:0;padding:4px 0}}
-.dsdoc .fee{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--d-navy);color:#fff;border-radius:10px;padding:14px 18px;margin:8px 0 16px;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+.dsdoc .fee{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--d-navy);color:#fff;border-radius:10px;padding:14px 18px;margin:8px 0 16px;font-family:"Inter",-apple-system,BlinkMacSystemFont,sans-serif}
 .dsdoc .fee b{font-size:1.25rem}
 .dsdoc .closing{font-size:.98rem;margin:0 0 8px}
-.dsdoc .sig{margin:14px 0 26px;font:600 .95rem/1.4 -apple-system,BlinkMacSystemFont,sans-serif;white-space:pre-line}
+.dsdoc .sig{margin:14px 0 26px;font:600 .95rem/1.4 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;white-space:pre-line}
 .dsdoc .sig .nm{font-family:"Brush Script MT","Segoe Script",cursive;font-size:1.7rem;font-weight:400;color:var(--d-navy)}
-.dsdoc .foot{border-top:1px solid var(--d-line);padding:10px 40px 16px;font:500 .72rem/1.4 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--d-muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.dsdoc .empty{padding:60px 40px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:var(--d-muted)}
+.dsdoc .foot{border-top:1px solid var(--d-line);padding:10px 40px 16px;font:500 .72rem/1.4 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;color:var(--d-muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dsdoc .empty{padding:60px 40px;text-align:center;font-family:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;color:var(--d-muted)}
 .dsdoc .empty h2{color:var(--d-navy);font-size:1.3rem;margin:0 0 8px}
-.dsdoc table.p3{width:100%;border-collapse:collapse;font:400 .86rem/1.4 -apple-system,BlinkMacSystemFont,sans-serif;margin:0 0 16px}
+.dsdoc table.p3{width:100%;border-collapse:collapse;font:400 .86rem/1.4 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;margin:0 0 16px}
 .dsdoc table.p3 th{background:var(--d-navy);color:#fff;text-align:left;padding:6px 8px;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
 .dsdoc table.p3 td{border:1px solid var(--d-line);padding:6px 8px;vertical-align:top}
 .dsdoc table.p3 tr.ph td{background:#e6f5f4;font-weight:700;color:var(--d-navy)}
-.dsdoc .p3note{font:500 .82rem/1.4 -apple-system,sans-serif;color:#9a3412;background:#fdf2e7;border-radius:8px;padding:8px 12px;margin:0 0 14px}
+.dsdoc .p3note{font:500 .82rem/1.4 "Inter",-apple-system,sans-serif;color:#9a3412;background:#fdf2e7;border-radius:8px;padding:8px 12px;margin:0 0 14px}
 .cuebar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
 .cuebar .btn{padding:5px 12px;font-size:.82rem}
 /* Base Camp Entry 3 (Dec 15) */
@@ -1017,6 +1065,43 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
 .awake-note,.phone-tip{margin:4px 0 0;text-align:center;font-size:.8rem}
 .awake-note{color:var(--ok);font-weight:600}
 @media (min-width:900px) and (hover:hover){.phone-tip{display:none}}
+/* 3.34: Set Up rows share one height; sub-settings are inset under their parent */
+.setup .sctl{display:flex;align-items:center;justify-content:flex-end;position:relative}
+.setup .sctl>select,.setup .sctl>input[type=date],.setup .tpick{padding-top:8px;padding-bottom:8px;min-height:40px;box-sizing:border-box}
+#micMsg:not(.err){display:none}
+.srow.subrow{margin-left:26px;padding-left:12px;border-left:3px solid #3b82f6;border-top:0;background:color-mix(in srgb,#3b82f6 5%,transparent);border-radius:0 8px 8px 0}
+.srow.subrow .slabel b{font-size:.92rem;font-weight:600}
+#snFreqRow.subrow{border-left-color:var(--g2d);background:color-mix(in srgb,var(--g2) 7%,transparent)}
+#snFreqRow .sctl select{width:auto;min-width:150px}
+/* Appointment Type picker: one section open at a time */
+.tpick{font:inherit;width:100%;text-align:left;padding:8px 42px 8px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--surface);color:var(--ink);cursor:pointer;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpick::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg)}
+.tpick:disabled{opacity:.6;cursor:not-allowed}
+.tpick .tg-name{color:var(--muted);font-size:.85em;margin-right:6px}
+.tpanel{position:absolute;right:0;top:calc(100% + 6px);z-index:60;width:min(360px,92vw);max-height:min(70vh,520px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px}
+.tpanel[hidden]{display:none}
+.tg-h{display:flex;width:100%;justify-content:space-between;align-items:center;font:inherit;font-weight:700;padding:10px 12px;border:0;border-radius:8px;background:color-mix(in srgb,var(--g1) 10%,var(--surface));color:var(--ink);cursor:pointer;margin:3px 0}
+.tg-h:hover{background:color-mix(in srgb,var(--g1) 18%,var(--surface))}
+.tg-h .chev{transition:transform .15s}
+.tg.open .tg-h .chev{transform:rotate(90deg)}
+.tg-list{display:none;padding:2px 0 6px 14px}
+.tg.open .tg-list{display:block}
+.tg-list button{display:block;width:100%;text-align:left;font:inherit;padding:8px 12px;border:0;border-left:3px solid transparent;border-radius:0 8px 8px 0;background:none;color:var(--ink);cursor:pointer}
+.tg-list button:hover{background:color-mix(in srgb,var(--g1) 10%,transparent)}
+.tg-list button.on{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);font-weight:600}
+@media (max-width:600px){.tpanel{position:fixed;left:4vw;right:4vw;top:auto;bottom:12px;width:auto;max-height:70vh}}
+/* Colored buttons everywhere */
+.btn.done-btn{background:#dcf3e7;border-color:#7cc9a3;color:#0b5a3c;font-weight:600}
+.btn.arch-btn{background:#fdebd6;border-color:#efb27a;color:#8a4310;font-weight:600}
+.btn.sum-create{background:#e3efff;border-color:#93b8ee;color:#173f78;font-weight:600}
+.btn.sum-view{background:#efe7fb;border-color:#bba3e6;color:#4a2b80;font-weight:600}
+.btn.sum-email{background:#dcf3e7;border-color:#7cc9a3;color:#0b5a3c;font-weight:600}
+.actadd-label{margin:12px 0 4px;font-weight:600;font-size:.92rem}
+.actlist li .acts2{display:flex;gap:6px;flex-wrap:wrap}
+#actArchWrap{margin-top:8px}
+#actArchWrap summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;max-width:min(440px,92vw);padding:12px 18px;border-radius:12px;background:#1d2b25;color:#fff;font-size:.95rem;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .5s}
+.toast.show{opacity:1}
 </style>
 </head>
 <body>
@@ -1584,6 +1669,15 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       </div>
 
       <!-- CASE -->
+      <div class="ds-wait" id="dsWait" hidden role="status" aria-live="polite">
+        <div class="ds-wait-card">
+          <svg class="ds-wait-mtn" viewBox="0 0 220 120" aria-hidden="true"><defs><linearGradient id="dsWg" x1="0" x2="1"><stop offset="0" stop-color="#0e8f8a"/><stop offset="1" stop-color="#f28c28"/></linearGradient></defs><path d="M0 120 L70 40 L100 70 L150 10 L220 120Z" fill="url(#dsWg)" opacity=".9"/><path d="M150 10 L138 32 L150 27 L162 33Z" fill="#fff"/><circle class="climber" cx="40" cy="104" r="6" fill="#fff" stroke="#0f3b4c" stroke-width="2"/></svg>
+          <div class="ds-wait-k">Building your Diagnostic and Treatment Strategy Report</div>
+          <p class="ds-wait-q" id="dsWaitQ"></p>
+          <div class="ds-wait-bar"><i></i></div>
+          <div class="ds-wait-t" id="dsWaitT">Usually 30 to 60 seconds</div>
+        </div>
+      </div>
       <div class="ds-view" id="dsCase" hidden>
         <aside class="side">
           <div class="pt">
@@ -1591,8 +1685,18 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
             <div class="mini" id="dsPtMini"></div>
           </div>
 
+          <fieldset id="dsDetails">
+            <legend>1 · Case Details</legend>
+            <p class="sect-note">Type, or tap the mic and speak. Organize the Problem List fills these from your notes.</p>
+            <div class="tg"><label class="tg-h" for="dsPtEmail">Patient email (for Email to patient)</label><input type="email" id="dsPtEmail" autocomplete="off" placeholder="patient@example.com" style="font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%"><p class="tg-d">Beta: fictitious patients only.</p></div>
+            <div class="tg"><label class="tg-h" for="dsCC">Chief complaint (patient's words)</label><div class="fmic"><textarea id="dsCC" rows="1"></textarea><button class="mbtn" type="button" data-mic="dsCC" aria-label="Speak the chief complaint">&#127908;</button></div></div>
+            <div class="tg"><label class="tg-h" for="dsMed">Relevant medical information</label><div class="fmic"><textarea id="dsMed" rows="2"></textarea><button class="mbtn" type="button" data-mic="dsMed" aria-label="Speak the relevant medical information">&#127908;</button></div></div>
+            <div class="tg"><label class="tg-h" for="dsGoals">Patient desires and goals (patient's words)</label><div class="fmic"><textarea id="dsGoals" rows="2"></textarea><button class="mbtn" type="button" data-mic="dsGoals" aria-label="Speak the patient's desires and goals">&#127908;</button></div></div>
+            <div class="tg"><label class="tg-h" for="dsDocNotes">Doctor's considerations (to aid in creating treatment strategies)</label><div class="fmic"><textarea id="dsDocNotes" rows="2"></textarea><button class="mbtn" type="button" data-mic="dsDocNotes" aria-label="Speak the doctor's considerations">&#127908;</button></div><p class="tg-d">Never shown to the patient.</p></div>
+          </fieldset>
+
           <fieldset class="req" id="dsDiag">
-            <legend>Diagnostic Directives · required</legend>
+            <legend>2 · Diagnostic Directives · required</legend>
             <div class="tg">
               <div class="tg-h">Perio Diagnosis <span id="dsPerioOut">Not set</span></div>
               <select id="dsPerioDx" aria-label="Perio diagnosis">
@@ -1622,8 +1726,9 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
             </div>
           </fieldset>
 
-          <fieldset>
-            <legend>Doctor Directives</legend>
+          <fieldset class="fold" id="dsDocDir">
+            <legend><button type="button" class="fold-b" data-fold="dsDocDir">3 · Doctor Directives</button></legend>
+            <p class="fold-sum" id="dsDocSum"></p>
             <div class="tg">
               <div class="tg-h"><b class="tl">Strategy <span class="info" tabindex="0" data-tip="Sets how specific the strategies are. Simple: broad, easy-to-compare categories. Moderate: strategies tailored to this patient's teeth and arches. Advanced: nuanced strategies with hybrids, budget and comprehensive versions, prerequisites and long-term risk.">i</span></b><span id="dsStratOut"></span></div>
               <div class="seg" data-k="strat"><button type="button" data-v="simple">Simple</button><button type="button" data-v="moderate">Moderate</button><button type="button" data-v="advanced">Advanced</button></div>
@@ -1667,8 +1772,9 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
             </div>
           </fieldset>
 
-          <fieldset>
-            <legend>Patient Letter Directives</legend>
+          <fieldset class="fold" id="dsLetDir">
+            <legend><button type="button" class="fold-b" data-fold="dsLetDir">4 · Patient Letter Directives</button></legend>
+            <p class="fold-sum" id="dsLetSum"></p>
             <p class="sect-note">Everything in this section shapes the patient letter.</p>
             <div class="tg">
               <div class="tg-h"><b class="tl">Patient dental IQ <span class="info" tabindex="0" data-tip="How technical the patient letter reads, from 1 (everyday words) to 5 (clinician). Default 3.">i</span></b><span id="dsIqOut"></span></div>
@@ -1685,15 +1791,6 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
             </div>
           </fieldset>
 
-          <fieldset id="dsDetails">
-            <legend>Case Details</legend>
-            <p class="sect-note">Type, or tap the mic and speak. Organize the Problem List fills these from your notes.</p>
-            <div class="tg"><label class="tg-h" for="dsPtEmail">Patient email (for Email to patient)</label><input type="email" id="dsPtEmail" autocomplete="off" placeholder="patient@example.com" style="font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%"><p class="tg-d">Beta: fictitious patients only.</p></div>
-            <div class="tg"><label class="tg-h" for="dsCC">Chief complaint (patient's words)</label><div class="fmic"><textarea id="dsCC" rows="1"></textarea><button class="mbtn" type="button" data-mic="dsCC" aria-label="Speak the chief complaint">&#127908;</button></div></div>
-            <div class="tg"><label class="tg-h" for="dsMed">Relevant medical information</label><div class="fmic"><textarea id="dsMed" rows="2"></textarea><button class="mbtn" type="button" data-mic="dsMed" aria-label="Speak the relevant medical information">&#127908;</button></div></div>
-            <div class="tg"><label class="tg-h" for="dsGoals">Patient desires and goals (patient's words)</label><div class="fmic"><textarea id="dsGoals" rows="2"></textarea><button class="mbtn" type="button" data-mic="dsGoals" aria-label="Speak the patient's desires and goals">&#127908;</button></div></div>
-            <div class="tg"><label class="tg-h" for="dsDocNotes">Doctor's considerations (to aid in creating treatment strategies)</label><div class="fmic"><textarea id="dsDocNotes" rows="2"></textarea><button class="mbtn" type="button" data-mic="dsDocNotes" aria-label="Speak the doctor's considerations">&#127908;</button></div><p class="tg-d">Never shown to the patient.</p></div>
-          </fieldset>
 
           <div class="build">
             <p class="need" id="dsNeed"></p>
@@ -1706,7 +1803,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
             <span class="lab">Mode</span>
             <div class="seg mode" data-k="mode"><button type="button" data-v="p2">Patient presentation</button><button type="button" data-v="p3">Doctor-facing detailed summary</button></div>
             <span class="gap"></span>
-            <span class="lab">Save</span>
+            <span class="lab">Export a copy</span>
             <button class="btn" id="dsPdf" type="button">PDF</button>
             <button class="btn" id="dsWord" type="button">Word</button>
             <button class="btn" id="dsGdoc" type="button">Google Doc</button>
@@ -5275,6 +5372,16 @@ const clr=document.getElementById("clearResultsBtn");if(clr)clr.addEventListener
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   let CASES = load(KC, []);
   let BR = load(KB, { active: "p1", list: [{ id: "p1", doctor: "", practice: "", phone: "", web: "", addr: "", color: "#0f3b4c", close: "Please email me anytime with questions. I'm happy to walk through any of this with you.", logo: "" }] });
+  // Practice details from public listings (Dec 15 2026). Only fills a blank first profile; adds Acadia once.
+  (function seedPractices(){
+    const SRD = { doctor: "Dr. Nicholas Roy, DMD, MAGD", practice: "Saco River Dentistry", phone: "(207) 352-4813", web: "www.sacoriverdentistry.com", addr: "440 Narragansett Trail, Buxton, ME 04093" };
+    const ACA = { id: "p_acadia", doctor: "Dr. Nicholas Roy, DMD, MAGD", practice: "Acadia TMJ and Sleep Wellness", phone: "(207) 595-6352", web: "www.acadiatmjandsleepwellness.com", addr: "Offices throughout Maine", color: "#1f4e5f", close: "Please email relief@acadiatmjandsleepwellness.com or call anytime with questions.", logo: "" };
+    if (BR.seeded) return;
+    const p = BR.list[0];
+    if (p && !p.doctor && !p.practice && !p.phone && !p.web && !p.addr) Object.assign(p, SRD);
+    if (!BR.list.some(b => /acadia/i.test(b.practice || ""))) BR.list.push(ACA);
+    BR.seeded = 1; try { localStorage.setItem(KB, JSON.stringify(BR)); } catch (e) {}
+  })();
   let CUES = buildCues(load(KQ + "." + BR.active, null) || load(KQ, null) || CUE_SRC);
   let FEESCHED = load(KF, null); // { name, rows: [[code, description, fee]], at }
   let cur = null; // the open case
@@ -5755,6 +5862,8 @@ ${all.join("\n")}`, { images: [odoFile], modelTier: "default", cache: false });
     $("dsScopeOut").textContent = SCOPE[d.scope]; $("dsScopeTeeth").hidden = d.scope !== "teeth"; $("dsScopeTeeth").value = d.teeth || "";
     $("dsIq").value = d.iq; $("dsIqOut").textContent = d.iq + " · " + IQ[d.iq][0]; $("dsIqDesc").textContent = IQ[d.iq][1];
     $("dsVoiceOut").textContent = VOICE[d.voice][0];
+    $("dsDocSum").textContent = [STRAT[d.strat][0] + " strategy", d.options === "auto" ? "Auto count" : d.options + " options", PHASING[d.phasing][0] + " phasing", d.infl, "Fees: " + (FEE[d.fee] || "Ranges"), SCOPE[d.scope]].join(" · ") + ". Tap to change.";
+    $("dsLetSum").textContent = ["Dental IQ " + d.iq, VOICE[d.voice][0] + " tone", "Diagnostic Summary " + ((d.dxsum || "on") === "on" ? "on" : "off")].join(" · ") + ". Tap to change.";
     $("dsDxOut").textContent = (d.dxsum || "on") === "on" ? "On" : "Off"; applyDx();
     $("dsNeed").textContent = miss.length ? "Set " + miss.join(", ") + " to build." : "";
     $("dsBuild").disabled = false; $("dsBuild").classList.toggle("wait", !!miss.length);
@@ -5770,7 +5879,7 @@ ${all.join("\n")}`, { images: [odoFile], modelTier: "default", cache: false });
     const b = e.target.closest("button"); if (!b || !cur) return;
     const k = seg.dataset.k;
     if (k === "fin" || k === "exp" || k === "dxsum") { cur.dir[k] = b.dataset.v; touch(); syncDirectives(); return; }
-    if (k === "mode") { saveDocEdits(); cur.mode = b.dataset.v; touch(); syncDirectives(); restoreDoc(); return; }
+    if (k === "mode") { saveDocEdits(); autoSave(); cur.mode = b.dataset.v; touch(); syncDirectives(); restoreDoc(); return; }
     if (["stage", "grade", "extent"].includes(k)) cur.dir.perio[k] = b.dataset.v; else cur.dir[k] = b.dataset.v;
     touch(); syncDirectives();
     if (k === "scope" && b.dataset.v === "teeth") $("dsScopeTeeth").focus();
@@ -5938,22 +6047,44 @@ Doctor's considerations (follow them to shape the strategies; never quote them t
 
   let busy = false;
   const NOAI = "Building strategies needs the AI. It works in the Claude version of Katahdin; on the website it turns on once the Anthropic API key is added to the Katahdin Apps Script.";
+  // Build wait pop-up: rotating lines so the dentist knows the report is on its way.
+  const QUIPS = [
+    "Please wait while we create the most amazing dental patient report in history.",
+    "Summiting Mount Diagnosis. Oxygen levels: excellent.",
+    "Flossing between the details so nothing gets stuck.",
+    "Teaching the bite to play nicely with the jaw joints.",
+    "Translating clinical genius into plain English.",
+    "Polishing every treatment strategy to a high shine.",
+    "Lining up the phases like a well-planned expedition.",
+    "Stress-testing every crown, implant and good intention.",
+    "Finding the analogies that make patients say, \"Oh, now I get it.\"",
+    "Running the numbers so the fees land in the right zip code.",
+    "Final ascent. The view from the summit looks fantastic."
+  ];
+  let waitT = null, waitS = null;
+  function waitOn(){
+    let i = 0; const t0 = Date.now(), qEl = $("dsWaitQ");
+    qEl.textContent = QUIPS[0]; qEl.classList.remove("out"); $("dsWaitT").textContent = "Usually 30 to 60 seconds"; $("dsWait").hidden = false;
+    waitT = setInterval(() => { qEl.classList.add("out"); setTimeout(() => { i = (i + 1) % QUIPS.length; qEl.textContent = QUIPS[i]; qEl.classList.remove("out"); }, 350); }, 3400);
+    waitS = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); $("dsWaitT").textContent = s < 60 ? `${s} seconds · usually 30 to 60` : `${s} seconds · big cases take a little longer`; }, 1000);
+  }
+  function waitOff(){ clearInterval(waitT); clearInterval(waitS); $("dsWait").hidden = true; }
   $("dsBuild").onclick = async () => {
     if (busy || !cur) return;
     const miss = missingDiag(cur.dir); if (miss.length) { state("Set " + miss.join(", ") + " first."); return; }
     if (!(cur.intake.problems || "").trim() && !cueLines(cur.intake).length) { state("Add a Problem List first: tap Edit findings."); return; }
     const s = await getSampler(); if (!s) { state(NOAI); return; }
-    busy = true; $("dsBuild").disabled = true; state("Building the presentation of strategies… about 30–60 seconds.");
+    busy = true; $("dsBuild").disabled = true; state("Building the Diagnostic and Treatment Strategy Report… about 30–60 seconds."); waitOn();
     try {
       const res = await s(p2Prompt(cur), { modelTier: "default", cache: false });
       const plan = parseJson(res && res.text);
       if (!plan || !Array.isArray(plan.strategies) || !plan.strategies.length) throw new Error("shape");
       cur.checks = enforce(plan, cur.dir);
       cur.plan = plan; cur.html = ""; cur.p3 = null; cur.htmlP3 = ""; cur.accepted = plan.recommendedIndex; cur.docs = {}; cur.status = "p2";
-      cur.mode = "p2"; cur.brand = BR.active; touch(); syncDirectives(); restoreDoc();
+      cur.mode = "p2"; cur.brand = BR.active; touch(); syncDirectives(); restoreDoc(); autoSave(); warmPdf();
       state("Built. Click any text to edit it. Check every fee and clinical detail before it goes to the patient.");
     } catch (e) { state("The plan didn't come back in a usable form. Tap Build to try again."); }
-    finally { busy = false; syncDirectives(); }
+    finally { busy = false; waitOff(); syncDirectives(); }
   };
 
   // ---------- P3 (doctor-facing final phased plan) ----------
@@ -5962,7 +6093,7 @@ Doctor's considerations (follow them to shape the strategies; never quote them t
     if (busy || !cur || !cur.plan) return;
     const s = await getSampler(); if (!s) { state(NOAI); return; }
     const d = cur.dir, opt = cur.plan.strategies[cur.accepted != null ? cur.accepted : cur.plan.recommendedIndex];
-    busy = true; $("dsBuildP3").disabled = true; state("Building the doctor-facing detailed summary… about 30–60 seconds.");
+    busy = true; $("dsBuildP3").disabled = true; state("Building the doctor-facing detailed summary… about 30–60 seconds."); waitOn();
     try {
       const res = await s(`You are Dental Sherpa. Write a P3 FINAL PHASED TREATMENT PLAN for the dentist and team (clinician language, Dental IQ 5) from the option the patient accepted. Detailed, sequenced, appointment by appointment.
 Return ONLY JSON: {"summary":"2-3 sentences","records":["records still needed"],"referrals":["referral and why"],"phases":[{"name":"Phase name","goal":"one line","windowMin":"min healing","windowMax":"max safe wait","fee":"phase fee range","visits":[{"visit":"Visit 1","procedures":"procedures with CDT-style names","teeth":"tooth #s or arch","time":"chair time / sedation","notes":"lab, materials, checkpoints"}]}],"totalFee":"wide range","risks":["clinical risks to watch"],"maintenance":"recall interval and protection"}
@@ -5975,20 +6106,32 @@ DOCTOR NOTES: ${cur.intake.docNotes || "none"}`, { modelTier: "default", cache: 
       const p3 = parseJson(res && res.text);
       if (!p3 || !Array.isArray(p3.phases)) throw new Error("shape");
       p3.accepted = opt.name; p3.totalFee = d.fee === "hide" ? "" : (p3.totalFee ? widen(p3.totalFee, []).est : "");
-      cur.p3 = p3; cur.htmlP3 = ""; cur.status = "p3"; touch(); restoreDoc();
+      cur.p3 = p3; cur.htmlP3 = ""; cur.status = "p3"; touch(); restoreDoc(); autoSave(); warmPdf();
       state("Detailed summary built. Edit as needed. It follows a scaffold until Dr. Roy's P3 template arrives.");
     } catch (e) { state("The detailed summary didn't come back in a usable form. Try again."); }
-    finally { busy = false; $("dsBuildP3").disabled = false; }
+    finally { busy = false; waitOff(); $("dsBuildP3").disabled = false; }
   };
 
   // ---------- render ----------
   const tagClass = t => /^rec/i.test(t) ? "t-rec" : /aggress|most involved/i.test(t) ? "t-agg" : /budget|conserv/i.test(t) ? "t-bud" : /not|monitor/i.test(t) ? "t-not" : "";
   const MTN = `<svg viewBox="0 0 260 110" aria-hidden="true"><path d="M0 110 L70 40 L100 66 L150 8 L200 70 L222 52 L260 84 L260 110Z" fill="#fff"/></svg>`;
+
+  const phName = t => String(t || "").replace(/^\s*(phase\s*)?\d+\s*[:.\-–—)]?\s*/i, "").trim();
+  const DS_PHASING = "Phasing spreads out the time and cost, and can let you use insurance across more than one year. It may cost a little more overall. Healing window: the shortest healing time, then the longest it is safe to wait.";
+  const FINOPTS = [["CareCredit", "A health care credit card with promotional financing for qualified applicants."], ["Cherry", "Monthly payment plans with a quick application and options for many credit types."], ["In-office options", "Ask about paying by phase or other arrangements we may offer."], ["HSA, FSA and insurance", "Pre-tax health dollars can usually be used for dental care, and insurance often covers part of the cost each year."]];
+  function finHtml(fee, num, tail){
+    return `<section class="sec fin" data-sheet="fin"><div class="sec-h"><span class="n">${num}</span><h2>Financial Considerations<small>Estimated investment and ways to pay</small></h2></div>`
+      + (fee ? `<div class="fee"><span>Estimated investment for this plan</span><b>${esc(fee)}</b></div>` : "")
+      + `<p class="fin-note"><b>Estimates, not quotes.</b> These are wide ranges to help you compare options and plan ahead. Once you choose a direction, we'll give you an exact estimate. Phasing can let you use insurance benefits across more than one year.</p>`
+      + `<h4>Financing Options</h4><div class="fin-opts">${FINOPTS.map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join("")}</div>`
+      + `<p class="fin-team">Our team is happy to talk through these options with you.</p><p class="fin-fine">Financing is offered by outside lenders, subject to credit approval and their terms.</p>${tail || ""}</section>`;
+  }
   const ESTNOTE = `<p><b>Estimates, not quotes.</b> Every fee here is a range to help you compare options and plan. Once you choose a direction, we'll give you exact costs.</p>`;
+  function prepHtml(){ const b = brand(); return [`<span><b>Prepared by</b> ${esc(b.doctor || "Your dentist")}</span>`, `<span>${esc(fmtDate(cur ? cur.date : today()))}</span>`, b.practice ? `<span>${esc(b.practice)}</span>` : ""].join(""); }
   function coverHtml(kick, title){
     const b = brand();
     return `<header class="cover" style="background:linear-gradient(130deg,${esc(b.color || "#0f3b4c")},#155e6b 60%,#0e8f8a)">${b.logo ? `<img class="logo" data-b="logo" src="${esc(b.logo)}" alt="">` : ""}<div class="kick"><span data-b="practice">${esc(b.practice || "Your Dental Practice")}</span> · ${esc(kick)}</div><h1>${esc(title)}</h1>
-      <div class="meta"><span><b>Prepared</b> ${esc(fmtDate(cur.date))}</span><span data-b="by">${b.doctor ? "<b>By</b> " + esc(b.doctor) : ""}</span></div>${MTN}</header>`;
+      <div class="meta">${prepHtml()}</div>${MTN}</header>`;
   }
   function footHtml(){ const b = brand(); return `<footer class="foot"><span data-b="foot">${esc([b.practice, b.phone, b.web, b.addr].filter(Boolean).join(" · ") || "Your Dental Practice")}</span><span>Planned with Katahdin · Dental Sherpa</span></footer>`; }
   function renderP2(){
@@ -5997,12 +6140,12 @@ DOCTOR NOTES: ${cur.intake.docNotes || "none"}`, { modelTier: "default", cache: 
     const risk = p.risk && typeof p.risk === "object" ? `<div class="risk">${["periodontal", "biomechanical", "functional", "dentofacial"].filter(k => p.risk[k]).map(k => { const r = p.risk[k], lv = String(r.level || "").toLowerCase(); return `<div><b>${k}</b><span class="${lv.startsWith("h") ? "hi" : lv.startsWith("m") ? "mo" : "lo"}">${esc(r.level || "")}</span> ${esc(r.note || "")}</div>`; }).join("")}</div>` : "";
     const opts = p.strategies.map((s, i) => `
       <div class="opt${i === ri ? " rec" : ""}" data-i="${i}">
-        <div class="opt-h"><span class="num">${i + 1}</span><h3>${esc(s.name)}</h3>${s.tag ? `<span class="tag ${tagClass(s.tag)}">${esc(i === ri ? "Ideal · Recommended" : /aggress/i.test(s.tag) ? "Aggressive" : s.tag)}</span>` : ""}${s.estimate ? `<span class="est">${esc(s.estimate)}</span>` : ""}</div>
+        <div class="opt-h"><span class="num">Strategy ${i + 1}</span><h3>${esc(s.name)}</h3>${s.tag ? `<span class="tag ${tagClass(s.tag)}">${esc(i === ri ? "Ideal Option" : /aggress/i.test(s.tag) ? "Aggressive" : s.tag)}</span>` : ""}${s.estimate ? `<span class="est">${esc(s.estimate)}</span>` : ""}</div>
         <div class="opt-b"><p class="what">${esc(s.description)}</p>
           <div class="pc"><div class="pros"><h4>Pros</h4><ul>${(s.pros || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
           <div class="cons"><h4>Considerations</h4><ul>${(s.cons || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div></div></div>`).join("");
     const pl = p.plan || {};
-    const rows = (pl.phases || []).map((ph, i) => `<tr data-n="${i + 1}"><td><span class="pn">${i + 1}</span><b>${esc(ph.name)}</b>${ph.why ? `<span class="why">${esc(ph.why)}</span>` : ""}</td><td><ul>${(ph.steps || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></td><td><span class="win">${esc(ph.windowMin || "Confirm")} – ${esc(ph.windowMax || "Confirm")}</span></td></tr>`).join("");
+    const rows = (pl.phases || []).map((ph, i) => `<tr data-n="${i + 1}"><td><span class="pl">Phase ${i + 1}</span><b>${esc(phName(ph.name))}</b>${ph.why ? `<span class="why">${esc(ph.why)}</span>` : ""}</td><td><ul>${(ph.steps || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></td><td><span class="win">${esc(ph.windowMin || "Confirm")} – ${esc(ph.windowMax || "Confirm")}</span></td></tr>`).join("");
     const insure = `<p>These estimates don't include insurance. For a case of this size, expect your yearly benefit to be used in full.</p>`;
     const scopeTxt = d.scope === "whole" ? "" : `This plan covers: ${d.scope === "teeth" ? "teeth " + (d.teeth || "") : SCOPE[d.scope].toLowerCase()}. `;
     return coverHtml("Diagnostic and Treatment Strategy Report", `${cur.name || "Patient"}'s Path to a Healthy Smile`) + `
@@ -6022,18 +6165,16 @@ DOCTOR NOTES: ${cur.intake.docNotes || "none"}`, { modelTier: "default", cache: 
           <p class="pledge">This is the strategy I would recommend for my own sibling, parent, or close friend.</p>
           <p class="recintro">${esc(pl.intro || "")}</p>
           ${p.periNote ? `<p class="scope"><b>About implants and your gums:</b> ${esc(p.periNote)}</p>` : ""}
-          <div class="notes">${ESTNOTE}</div>
-          <p class="phasing">To make a plan like this less daunting, I've broken it into phases. Phasing isn't required, but it spreads out the time and cost, and treatment can span more than one year to make the most of your insurance. In the last column, the first number is the minimum time needed for healing and the second is the longest we can safely wait before problems may arise. Phasing usually costs somewhat more overall than doing everything at once.</p>
+          <p class="phasing">${DS_PHASING}</p>
           <table class="phases"><thead><tr><th>Phase</th><th>Treatment</th><th>Healing window</th></tr></thead><tbody>${rows}</tbody></table>
-          ${pl.caseFee && d.fee !== "hide" ? `<div class="fee"><span>Estimated investment for this plan</span><b>${esc(pl.caseFee)}</b></div>` : ""}
-          <p class="closing">${esc(pl.closing || "")} <span data-b="close">${esc(b.close || "")}</span></p>
-          <div class="sig">Best,<br><span class="nm" data-b="signame">${esc((b.doctor || "").split(",")[0])}</span><br><span data-b="doctor">${esc(b.doctor || "")}</span></div>
         </section>
+        ${finHtml(pl.caseFee && d.fee !== "hide" ? pl.caseFee : "", 4, `<p class="closing">${esc(pl.closing || "")} <span data-b="close">${esc(b.close || "")}</span></p>
+          <div class="sig">Best,<br><span class="nm" data-b="signame">${esc((b.doctor || "").split(",")[0])}</span><br><span data-b="doctor">${esc(b.doctor || "")}</span></div>`)}
       </div>` + footHtml();
   }
   function renderP3(){
     const p = cur.p3, b = brand();
-    const rows = p.phases.map((ph, i) => `<tr class="ph"><td colspan="5">Phase ${i + 1}: ${esc(ph.name)}${ph.goal ? " · " + esc(ph.goal) : ""} · Window ${esc(ph.windowMin || "Confirm")} – ${esc(ph.windowMax || "Confirm")}${ph.fee ? " · " + esc(ph.fee) : ""}</td></tr>` + (ph.visits || []).map(v => `<tr><td>${esc(v.visit)}</td><td>${esc(v.procedures)}</td><td>${esc(v.teeth)}</td><td>${esc(v.time)}</td><td>${esc(v.notes)}</td></tr>`).join("")).join("");
+    const rows = p.phases.map((ph, i) => `<tr class="ph"><td colspan="5">Phase ${i + 1}${phName(ph.name) ? ": " + esc(phName(ph.name)) : ""}${ph.goal ? " · " + esc(ph.goal) : ""} · Window ${esc(ph.windowMin || "Confirm")} – ${esc(ph.windowMax || "Confirm")}${ph.fee ? " · " + esc(ph.fee) : ""}</td></tr>` + (ph.visits || []).map(v => `<tr><td>${esc(v.visit)}</td><td>${esc(v.procedures)}</td><td>${esc(v.teeth)}</td><td>${esc(v.time)}</td><td>${esc(v.notes)}</td></tr>`).join("")).join("");
     const list = (t, a) => a && a.length ? `<p class="med"><b>${t}:</b></p><ul class="med">${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
     return coverHtml("Doctor-Facing Detailed Summary", `${cur.name || "Patient"} · Detailed Summary`) + `
       <div class="pg"><section class="sec"><div class="sec-h"><span class="n">P3</span><h2>Selected strategy: ${esc(p.accepted)}<small>Doctor and team copy</small></h2></div>
@@ -6061,23 +6202,40 @@ DOCTOR NOTES: ${cur.intake.docNotes || "none"}`, { modelTier: "default", cache: 
     if (!p3 && !cur.plan) { empty("Your patient's Diagnostic and Treatment Strategy Report appears here", missingDiag(cur.dir).length ? "Set the three Diagnostic Directives on the left, then tap Build." : "Tap Build Diagnostic and Treatment Strategy Report on the left."); return; }
     el.innerHTML = p3 ? (cur.htmlP3 || renderP3()) : (cur.html || renderP2());
     el.setAttribute("contenteditable", "true");
-    applyBrand(); applyDx(); renderPie();
+    applyBrand(); applyDx(); renderPie(); document.querySelector("#dsCase .main").classList.remove("nodoc");
     const lk = cur.docs[cur.mode]; if (lk && lk.id) $("dsLink").innerHTML = `Saved Google Doc: <a href="https://docs.google.com/document/d/${esc(lk.id)}/edit" target="_blank" rel="noopener">${esc(lk.title)}</a>`;
   }
-  function empty(h, p){ if ($("dsPieBox")) $("dsPieBox").hidden = true; const el = $("dsDoc"); el.removeAttribute("contenteditable"); el.innerHTML = `<div class="empty"><h2>${esc(h)}</h2><p>${esc(p)}</p></div>`; }
+  // Foldable directive sections, closed by default (they have sensible defaults); state kept per browser.
+  const FOLDK = "katahdin.ds.fold";
+  function foldSet(id, open){ const f = $(id); if (!f) return; f.classList.toggle("shut", !open); const st = load(FOLDK, {}); st[id] = open ? 1 : 0; store(FOLDK, st); }
+  (function foldInit(){ const st = load(FOLDK, {}); ["dsDocDir", "dsLetDir"].forEach(id => { $(id).classList.toggle("shut", !st[id]); }); })();
+  document.querySelectorAll("#dsCase .fold-b").forEach(b => b.addEventListener("click", () => foldSet(b.dataset.fold, $(b.dataset.fold).classList.contains("shut"))));
+  ["dsDocSum", "dsLetSum"].forEach(id => $(id).addEventListener("click", () => foldSet($(id).closest("fieldset").id, true)));
+  function empty(h, p){ const mn = document.querySelector("#dsCase .main"); if (mn) mn.classList.toggle("nodoc", !(cur && cur.plan));  if ($("dsPieBox")) $("dsPieBox").hidden = true; const el = $("dsDoc"); el.removeAttribute("contenteditable"); el.innerHTML = `<div class="empty"><h2>${esc(h)}</h2><p>${esc(p)}</p></div>`; }
   function applyBrand(){
     const el = $("dsDoc"), b = brand(); if (!el.querySelector(".cover")) return;
     const set = (k, v) => el.querySelectorAll(`[data-b="${k}"]`).forEach(x => { x.textContent = v; });
     set("practice", b.practice || "Your Dental Practice"); set("doctor", b.doctor || ""); set("signame", (b.doctor || "").split(",")[0]); set("close", b.close || "");
     set("foot", [b.practice, b.phone, b.web, b.addr].filter(Boolean).join(" · ") || "Your Dental Practice");
     el.querySelectorAll(`[data-b="by"]`).forEach(x => { x.innerHTML = b.doctor ? "<b>By</b> " + esc(b.doctor) : ""; });
+    el.querySelectorAll(".cover .meta").forEach(x => { x.innerHTML = prepHtml(); });
+    el.querySelectorAll(".opt").forEach((o, i) => { const nm = o.querySelector(".opt-h .num"); if (nm && /^\d+$/.test(nm.textContent.trim())) nm.textContent = "Strategy " + (i + 1); const tg = o.querySelector(".opt-h .tag"); if (tg && /Ideal/.test(tg.textContent)) tg.textContent = "Ideal Option"; });
+    el.querySelectorAll("table.phases tbody tr").forEach((tr, i) => { const pn = tr.querySelector(".pn"); if (pn) { const sp = document.createElement("span"); sp.className = "pl"; sp.textContent = "Phase " + (i + 1); pn.replaceWith(sp); } const bb = tr.querySelector("td:first-child b"); if (bb) bb.textContent = phName(bb.textContent); });
+    el.querySelectorAll("p.phasing").forEach(x => { if (x.textContent.length > 260) x.textContent = DS_PHASING; });
+    const s3 = el.querySelector(".sec[data-sheet='3']");
+    if (s3 && s3.querySelector("table.phases") && !el.querySelector(".sec.fin")) {
+      const fe = s3.querySelector(":scope > .fee"), tl = [s3.querySelector(":scope > .closing"), s3.querySelector(":scope > .sig")].filter(Boolean);
+      s3.querySelectorAll(":scope > .notes").forEach(x => x.remove());
+      const w = document.createElement("div"); w.innerHTML = finHtml(fe ? fe.querySelector("b").textContent : "", 4, ""); const fs = w.firstElementChild;
+      if (fe) fe.remove(); tl.forEach(t => fs.appendChild(t)); s3.after(fs);
+    }
     const cov = el.querySelector(".cover"); cov.style.background = `linear-gradient(130deg,${b.color || "#0f3b4c"},#155e6b 60%,#0e8f8a)`;
     let lg = cov.querySelector(".logo");
     if (b.logo) { if (!lg) { lg = document.createElement("img"); lg.className = "logo"; lg.dataset.b = "logo"; lg.alt = ""; cov.prepend(lg); } lg.src = b.logo; } else if (lg) lg.remove();
   }
   let editT = null;
   function saveDocEdits(){ if (!cur || !$("dsDoc").querySelector(".cover")) return; if (cur.mode === "p3") cur.htmlP3 = $("dsDoc").innerHTML; else cur.html = $("dsDoc").innerHTML; touch(); }
-  $("dsDoc").addEventListener("input", () => { clearTimeout(editT); editT = setTimeout(saveDocEdits, 700); });
+  $("dsDoc").addEventListener("input", () => { clearTimeout(editT); editT = setTimeout(saveDocEdits, 700); pdfCache = null; warmPdf(); });
 
 
   // ---------- PIE Sheets (Patient Information Essays) + Diagnostic Summary, Dec 15 2026 ----------
@@ -6146,6 +6304,15 @@ DOCTOR NOTES: ${cur.intake.docNotes || "none"}`, { modelTier: "default", cache: 
     q(d, ".sec").forEach((sec, si) => {
       if (paged && si > 0) o += `<p style="page-break-before:always"></p>`;
       o += `<h2 style="color:${C}">${h(txt(sec.querySelector(".sec-h h2")).split("\n")[0])}</h2>`;
+      if (sec.classList.contains("fin")) {
+        const f = sec.querySelector(".fee"); if (f) o += `<p><b>${h(txt(f.querySelector("span")))}: ${h(txt(f.querySelector("b")))}</b></p>`;
+        q(sec, ".fin-note").forEach(e => o += `<p>${h(txt(e))}</p>`);
+        const fo = q(sec, ".fin-opts > div"); if (fo.length) o += `<h3 style="color:${C}">Financing Options</h3><ul>` + fo.map(x => `<li><b>${h(txt(x.querySelector("b")))}</b>: ${h(txt(x.querySelector("span")))}</li>`).join("") + "</ul>";
+        q(sec, ".fin-team").forEach(e => o += `<p><b>${h(txt(e))}</b></p>`);
+        q(sec, ".fin-fine").forEach(e => o += `<p style="color:#5a6b72;font-size:9pt">${h(txt(e))}</p>`);
+        ["closing", "sig"].forEach(c => { const e = sec.querySelector("." + c); if (e) o += `<p>${h(txt(e)).replace(/\n+/g, "<br>")}</p>`; });
+        return;
+      }
       q(sec, ".quote").forEach(x => o += `<p><b>${h(txt(x.querySelector(".lab")))}:</b> <i>${h(txt(x.querySelector("p")))}</i></p>`);
       const pr = q(sec, ".prob"); if (pr.length) o += "<ul>" + pr.map(x => `<li><b>${h(txt(x.querySelector("b")))}</b> – ${h(txt(x.querySelector("span")))}</li>`).join("") + "</ul>";
       const rk = q(sec, ".risk > div"); if (rk.length) o += "<p>" + rk.map(x => h(txt(x).replace(/\n+/g, ": "))).join("<br>") + "</p>";
@@ -6155,10 +6322,10 @@ DOCTOR NOTES: ${cur.intake.docNotes || "none"}`, { modelTier: "default", cache: 
         else o += `<p${e.classList.contains("pledge") ? ' style="font-style:italic"' : ""}>${q(e, "p").length ? q(e, "p").map(x => h(txt(x))).join("<br><br>") : h(txt(e)).replace(/\n+/g, "<br>")}</p>`;
       });
       const op = q(sec, ".opt");
-      if (op.length) o += `<table style="border-collapse:collapse;width:100%"><tr><th ${TH}>#</th><th ${TH}>Strategy</th><th ${TH}>What it means</th><th ${TH}>Pros</th><th ${TH}>Considerations</th><th ${TH}>Estimate</th></tr>` + op.map((x, i) => `<tr${x.classList.contains("rec") ? ' style="background:#e9f7f0"' : ""}><td ${TD}>${i + 1}</td><td ${TD}><b>${h(txt(x.querySelector("h3")))}</b>${x.querySelector(".tag") ? "<br><i>" + h(txt(x.querySelector(".tag"))) + "</i>" : ""}</td><td ${TD}>${h(txt(x.querySelector(".what")))}</td><td ${TD}>${q(x, ".pros li").map(l => "• " + h(txt(l))).join("<br>")}</td><td ${TD}>${q(x, ".cons li").map(l => "• " + h(txt(l))).join("<br>")}</td><td ${TD}>${h(txt(x.querySelector(".est")))}</td></tr>`).join("") + "</table>";
+      if (op.length) o += `<table style="border-collapse:collapse;width:100%"><tr><th ${TH} style="width:38%">Strategy</th><th ${TH}>Pros</th><th ${TH}>Considerations</th><th ${TH}>Estimate</th></tr>` + op.map((x, i) => `<tr${x.classList.contains("rec") ? ' style="background:#e9f7f0"' : ""}><td ${TD}><span style="font-size:9pt;color:#5a6b72;text-transform:uppercase;letter-spacing:1px">Strategy ${i + 1}</span><br><b>${h(txt(x.querySelector("h3")))}</b>${x.querySelector(".tag") ? " <i>(" + h(txt(x.querySelector(".tag"))) + ")</i>" : ""}<br>${h(txt(x.querySelector(".what")))}</td><td ${TD}>${q(x, ".pros li").map(l => "• " + h(txt(l))).join("<br>")}</td><td ${TD}>${q(x, ".cons li").map(l => "• " + h(txt(l))).join("<br>")}</td><td ${TD}>${h(txt(x.querySelector(".est")))}</td></tr>`).join("") + "</table>";
       q(sec, ":scope > .scope").length && op.length && 0;
       const ph = q(sec, "table.phases tbody tr");
-      if (ph.length) o += `<table style="border-collapse:collapse;width:100%"><tr><th ${TH}>Phase</th><th ${TH}>Treatment</th><th ${TH}>Healing window (min – max)</th></tr>` + ph.map(x => `<tr><td ${TD}><b>${x.dataset.n} – ${h(txt(x.querySelector("b")))}</b>${x.querySelector(".why") ? "<br><i>" + h(txt(x.querySelector(".why"))) + "</i>" : ""}</td><td ${TD}>${q(x, "li").map(l => "• " + h(txt(l))).join("<br>")}</td><td ${TD}>${h(txt(x.querySelector(".win")))}</td></tr>`).join("") + "</table>";
+      if (ph.length) o += `<table style="border-collapse:collapse;width:100%"><tr><th ${TH}>Phase</th><th ${TH}>Treatment</th><th ${TH}>Healing window (min – max)</th></tr>` + ph.map(x => `<tr><td ${TD}><b>Phase ${x.dataset.n}${phName(txt(x.querySelector("b"))) ? ": " + h(phName(txt(x.querySelector("b")))) : ""}</b>${x.querySelector(".why") ? "<br><i>" + h(txt(x.querySelector(".why"))) + "</i>" : ""}</td><td ${TD}>${q(x, "li").map(l => "• " + h(txt(l))).join("<br>")}</td><td ${TD}>${h(txt(x.querySelector(".win")))}</td></tr>`).join("") + "</table>";
       const p3 = q(sec, "table.p3 tbody tr");
       if (p3.length) o += `<table style="border-collapse:collapse;width:100%"><tr><th ${TH}>Visit</th><th ${TH}>Procedures</th><th ${TH}>Teeth</th><th ${TH}>Time</th><th ${TH}>Notes</th></tr>` + p3.map(x => x.classList.contains("ph") ? `<tr><td ${TD} colspan="5" style="border:1px solid #b9c9cf;padding:6px 8px;background:#e6f5f4"><b>${h(txt(x))}</b></td></tr>` : `<tr>${q(x, "td").map(c => `<td ${TD}>${h(txt(c))}</td>`).join("")}</tr>`).join("") + "</table>";
       ["fee", "closing", "sig"].forEach(c => { const e = sec.querySelector("." + c); if (e) o += `<p>${c === "fee" ? "<b>" : ""}${h(txt(e)).replace(/\n+/g, c === "fee" ? ": " : "<br>")}${c === "fee" ? "</b>" : ""}</p>`; });
@@ -6170,21 +6337,47 @@ DOCTOR NOTES: ${cur.intake.docNotes || "none"}`, { modelTier: "default", cache: 
       o += `<p style="page-break-before:always"></p><h1 style="color:${C}">Patient Information Sheets</h1><p>These sheets explain your diagnosis and the treatment in your report in more detail. Read them at your own pace, and bring your questions to your next visit.</p><ul>${pies.map(x => `<li>${h(x.t)}</li>`).join("")}</ul>`;
       pies.forEach(x => { o += `<p style="page-break-before:always"></p><p style="color:#5a6b72;font-size:10pt">PIE Sheet · Patient Information Essay</p><h1 style="color:${C}">${h(x.t)}</h1>` + pieHtml(x).replace(/<h2>/g, `<h2 style="color:${C}">`).replace(/<table>/g, '<table style="border-collapse:collapse;width:100%">').replace(/<th>/g, `<th ${PH}>`).replace(/<td>/g, `<td ${PT}>`) + `<p style="color:#5a6b72;font-size:9pt"><i>This sheet is general information to support your conversation with your dentist. It does not replace your consent form or your dentist's advice about your own care.</i></p>`; });
     }
-    return `<!doctype html><html><head><meta charset="utf-8"></head><body style="font-family:Georgia,serif">${o}</body></html>`;
+    return `<!doctype html><html><head><meta charset="utf-8"></head><body style="font-family:Arial,Helvetica,sans-serif">${o}</body></html>`;
   }
   const kind = () => cur.mode === "p3" ? "TPP P3 - Detailed Summary" : "TPP P2 - Diagnostic and Treatment Strategy Report";
   const baseName = () => `${(cur.name || "Patient").replace(/[\\/:*?"<>|]+/g, " ").trim()} - ${kind()} - ${cur.date || today()}`;
   const fileIdFrom = p => { if (!p) return ""; if (typeof p === "object" && (p.id || p.fileId)) return p.id || p.fileId; const m = payloadText(p).match(/"(?:id|fileId)"\s*:\s*"([\w-]{20,})"/) || payloadText(p).match(/\/d\/([\w-]{20,})/); return m ? m[1] : ""; };
+  const hashStr = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + "." + t.length; };
   async function makeDoc(paged){
+    // Read everything from the page first, so a view change during the Drive call can't mix cases or modes.
+    const c = cur, html = docHtml(paged), key = c.mode + (paged ? ".packet" : ""), h = hashStr(html);
+    const prior = c.docs[key];
+    if (prior && prior.id && (prior.h === h || (!prior.h && prior.len === html.length))) return prior;
+    const title = baseName() + (paged ? " - Print packet" : "") + (prior && prior.id ? " (edited " + new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + ")" : "");
     const m = await getMcp(); if (!m) throw new Error("nodrive");
-    const html = docHtml(paged), key = cur.mode + (paged ? ".packet" : "");
-    const prior = cur.docs[key];
-    if (prior && prior.id && prior.len === html.length) return prior;
-    const title = baseName() + (paged ? " - Print packet" : "");
     const r = await m.callTool("Google Drive", "create_file", { title, parentId: FOLDER, textContent: html, contentMimeType: "text/html" });
     const id = fileIdFrom(r.payload); if (!id) throw new Error("noid");
-    cur.docs[key] = { id, title, len: html.length }; touch();
-    return cur.docs[key];
+    c.docs[key] = { id, title, len: html.length, h }; c.updated = Date.now(); saveCases();
+    return c.docs[key];
+  }
+  // Every built report saves itself to Drive › Katahdin › Dental Sherpa (Nick, Dec 15). Export is only for sending a copy elsewhere.
+  let autoBusy = false, autoAgain = false;
+  async function autoSave(){
+    if (!cur || !$("dsDoc").querySelector(".cover")) return;
+    if (autoBusy) { autoAgain = true; return; }
+    autoBusy = true; const c = cur, mode = c.mode;
+    try {
+      const d = await makeDoc(false);
+      if (cur === c && cur.mode === mode) $("dsLink").innerHTML = `Saved automatically in Drive › Katahdin › Dental Sherpa: <a href="https://docs.google.com/document/d/${esc(d.id)}/edit" target="_blank" rel="noopener">${esc(d.title)}</a>`;
+    } catch (e) {
+      if (cur === c) $("dsLink").textContent = "Not saved to Drive yet. It will try again when you leave this case or switch views.";
+    } finally { autoBusy = false; if (autoAgain) { autoAgain = false; autoSave(); } }
+  }
+  // Make the PDF ahead of time, so pressing PDF opens the save box right away.
+  let pdfCache = null, warmT = null;
+  const pdfKey = () => cur ? cur.id + ":" + cur.mode + ":" + hashStr($("dsDoc").innerHTML + JSON.stringify(pieSel()) + JSON.stringify(brand())) : "";
+  function warmPdf(){
+    clearTimeout(warmT);
+    warmT = setTimeout(async () => {
+      if (!cur || busy || !$("dsDoc").querySelector(".cover")) return;
+      const k = pdfKey(); if (pdfCache && pdfCache.k === k) return;
+      try { const blob = await designedPdf(false); if (blob && pdfKey() === k) pdfCache = { k, blob }; } catch (e) {}
+    }, 2500);
   }
   const b64FromPayload = p => {
     if (!p) return "";
@@ -6205,18 +6398,86 @@ DOCTOR NOTES: ${cur.intake.docNotes || "none"}`, { modelTier: "default", cache: 
     await dl.save({ filename: fname, data: new Blob([u8], { type: mime }) });
     return doc;
   }
-  function linkDoc(doc){ $("dsLink").innerHTML = `Also saved in Drive › Katahdin › Dental Sherpa: <a href="https://docs.google.com/document/d/${esc(doc.id)}/edit" target="_blank" rel="noopener">${esc(doc.title)}</a>`; }
+  function linkDoc(doc){ $("dsLink").innerHTML = `Saved in Drive › Katahdin › Dental Sherpa: <a href="https://docs.google.com/document/d/${esc(doc.id)}/edit" target="_blank" rel="noopener">${esc(doc.title)}</a>`; }
   async function runExport(label, fn){
     if (!ready() || busy) return; busy = true; state(label + "…");
+    $("dsWaitQ").textContent = label + "…"; $("dsWaitT").textContent = "The save box opens in a moment."; $("dsWait").hidden = false;
     try { await fn(); } catch (e) {
       const why = String(e && (e.code || e.message) || "");
       state(why === "nodrive" ? "The Katahdin uploader can't reach Drive right now, so that format can't be made here. Copy text still works." : /declin|cancel|abort/i.test(why) ? "Download cancelled." : "That didn't finish. Check that Google Drive is connected, then try again.");
-    } finally { busy = false; }
+    } finally { busy = false; $("dsWait").hidden = true; }
   }
-  $("dsPdf").onclick = () => runExport("Making the PDF", async () => { const d = await exportFile("pdf", "application/pdf", false); linkDoc(d); state("PDF saved to your downloads."); });
+  // Designed PDF (Nick, Dec 15): same layout as the on-screen report, letter size, page breaks between blocks, PIE Sheets appended.
+  async function designedPdf(paged){
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+    const CW = 816, host = document.createElement("div");
+    host.style.cssText = `position:fixed;left:-12000px;top:0;width:${CW}px;background:#fff`;
+    const clone = $("dsDoc").cloneNode(true); clone.removeAttribute("id"); clone.removeAttribute("contenteditable");
+    clone.classList.add("dsdoc"); clone.style.cssText = `max-width:${CW}px;width:${CW}px;margin:0;box-shadow:none;border-radius:0`;
+    const pies = cur.mode === "p3" ? [] : pieSel().map(id => PIE_LIB.find(x => x.id === id)).filter(Boolean);
+    if (pies.length) {
+      const pg = document.createElement("div"); pg.className = "pg";
+      pg.innerHTML = pies.map((x, i) => `<section class="sec pie-sec pbreak"><div class="sec-h"><span class="n">${i === 0 ? "i" : "·"}</span><h2>${esc(x.t)}<small>PIE Sheet · Patient Information Essay</small></h2></div><div class="pie-body">${pieHtml(x)}<p class="pie-foot"><i>This sheet is general information to support your conversation with your dentist. It does not replace your consent form or your dentist's advice about your own care.</i></p></div></section>`).join("");
+      const foot = clone.querySelector(".foot"); clone.insertBefore(pg, foot || null);
+    }
+    if (paged) clone.querySelectorAll(".sec").forEach((x, i) => { if (i) x.classList.add("pbreak"); });
+    clone.querySelectorAll(".opt,.opt.rec,.dxsum,.prob").forEach(x => { x.style.boxShadow = "none"; });
+    host.appendChild(clone); ($("dsModal") || document.body).appendChild(host);
+    try {
+      try { await document.fonts.ready; } catch (e) {}
+      await Promise.all(Array.from(clone.querySelectorAll("img")).map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+      const top0 = clone.getBoundingClientRect().top, total = clone.scrollHeight;
+      const yOf = el => el.getBoundingClientRect().top - top0;
+      const cand = new Set(), forced = [], atoms = [];
+      const ATOM = ".cover,.quote,.prob,.risk > div,.dxrow,.scope,.opt,.pledge,.notes,.phasing,.recintro,table.phases thead,table.phases tbody tr,.fee,.fin-note,.fin-opts > div,.fin-team,.fin-fine,.closing,.sig,.foot,.med li,table.p3 tr,.pie-body > *";
+      const box = el => { const r = el.getBoundingClientRect(); return [Math.round(r.top - top0), Math.round(r.bottom - top0)]; };
+      clone.querySelectorAll(".sec,.sec-h,.quotes,.probs,.dxsum,.opts,.fin h4,.fin-opts,.med,p,li,tr,h2,h3,h4,.pg > *," + ATOM).forEach(el => { const [a, z] = box(el); cand.add(a); cand.add(z); });
+      clone.querySelectorAll(ATOM).forEach(el => { const [a, z] = box(el); if (z - a > 2) atoms.push([a, z]); });
+      clone.querySelectorAll(".sec-h,.fin h4,.pie-body > h2,.pie-body > h3,.dxsum > h3").forEach(el => { const [a, z] = box(el); atoms.push([a, z + 90]); });
+      clone.querySelectorAll(".pbreak").forEach(el => forced.push(Math.round(yOf(el))));
+      const cuts = [...cand].sort((a, b) => a - b);
+      const canvas = await window.html2canvas(clone, { scale: 2, backgroundColor: "#ffffff", useCORS: true, windowWidth: CW });
+      const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit: "pt", format: "letter", orientation: "portrait" });
+      const k = 612 / CW, PH = Math.round(792 / k), M = 40, b = brand();
+      const pages = []; let y = 0;
+      while (y < total - 4) {
+        const room = PH - (pages.length ? M : 0) - M, lim = y + room;
+        const whole = v => !atoms.some(([a, z]) => v > a + 1 && v < z - 1);
+        const fits = v => !atoms.some(([a, z]) => z - a < room && v > a + 1 && v < z - 1);
+        const f = forced.find(v => v > y + 40 && v <= lim);
+        let cut = f != null ? f : (lim >= total ? total : (cuts.filter(v => v > y + 60 && v <= lim && whole(v)).pop() || cuts.filter(v => v > y + 60 && v <= lim && fits(v)).pop() || lim));
+        if (cut >= total - 4) cut = Math.min(cut, total);
+        pages.push([y, cut]); y = cut;
+      }
+      pages.forEach(([a, z], i) => {
+        if (i) pdf.addPage("letter", "portrait");
+        const c = document.createElement("canvas"); c.width = canvas.width; c.height = Math.max(2, Math.round((z - a) * 2));
+        const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(canvas, 0, -Math.round(a * 2));
+        pdf.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", 0, i ? M * k : 0, 612, (z - a) * k);
+        pdf.setFontSize(8); pdf.setTextColor(120, 135, 140);
+        pdf.text([b.practice, b.phone, b.web].filter(Boolean).join("  ·  ") || "Planned with Katahdin · Dental Sherpa", 36, 778);
+        pdf.text(`Page ${i + 1} of ${pages.length}`, 576, 778, { align: "right" });
+      });
+      return pdf.output("blob");
+    } finally { host.remove(); }
+  }
+  const blobB64 = bl => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = no; r.readAsDataURL(bl); });
+  $("dsPdf").onclick = () => runExport("Making the PDF", async () => {
+    let blob = pdfCache && pdfCache.k === pdfKey() ? pdfCache.blob : null;
+    if (!blob) { try { blob = await designedPdf(false); } catch (e) { blob = null; } }
+    if (!blob) { const d = await exportFile("pdf", "application/pdf", false); linkDoc(d); state("PDF saved to your downloads."); return; }
+    const dl = await getDls(); if (!dl) throw new Error("nodl");
+    await dl.save({ filename: baseName() + ".pdf", data: blob }); state("PDF saved to your downloads, laid out like the report on screen.");
+  });
   $("dsWord").onclick = () => runExport("Making the Word file", async () => { const d = await exportFile("docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", false); linkDoc(d); state("Word file saved to your downloads."); });
-  $("dsGdoc").onclick = () => runExport("Saving the Google Doc", async () => { const d = await makeDoc(false); linkDoc(d); state("Saved as a Google Doc in Katahdin › Dental Sherpa."); });
-  $("dsPacket").onclick = () => runExport("Making the print packet", async () => { const d = await exportFile("pdf", "application/pdf", true); linkDoc(d); state("Print packet saved: one section per page, letter size. Open it and print."); });
+  $("dsGdoc").onclick = () => runExport("Opening the Google Doc", async () => { const d = await makeDoc(false); linkDoc(d); state("This report is saved as a Google Doc in Katahdin › Dental Sherpa. Use the link below to open, share or move it."); });
+  $("dsPacket").onclick = () => runExport("Making the print packet", async () => {
+    let blob = null; try { blob = await designedPdf(true); } catch (e) { blob = null; }
+    if (!blob) { const d = await exportFile("pdf", "application/pdf", true); linkDoc(d); state("Print packet saved: one section per page, letter size. Open it and print."); return; }
+    const dl = await getDls(); if (!dl) throw new Error("nodl");
+    await dl.save({ filename: baseName() + " - Print packet.pdf", data: blob }); state("Print packet saved: each section starts a new page, letter size. Open it and print.");
+  });
   $("dsCopy").onclick = async () => { if (!ready()) return; try { await navigator.clipboard.writeText($("dsDoc").innerText); state("Copied as text."); } catch (e) { state("Copy didn't work in this view."); } };
 
   // Phone PDF: a narrow, single-column PDF made in the browser.
@@ -6256,7 +6517,7 @@ DOCTOR NOTES: ${cur.intake.docNotes || "none"}`, { modelTier: "default", cache: 
     const qs = q(d, ".quote"); if (qs.length) sl("Where you are today", `<div class="two">${qs.map(x => `<div><div class="k">${esc(txt(x.querySelector(".lab")))}</div><p><i>${esc(txt(x.querySelector("p")))}</i></p></div>`).join("")}</div>`);
     const pr = q(d, ".prob"); if (pr.length) sl("What we found", `<ul>${pr.map(x => `<li><b>${esc(txt(x.querySelector("b")))}</b>: ${esc(txt(x.querySelector("span")))}</li>`).join("")}</ul>`);
     const op = q(d, ".opt"); if (op.length) sl("Your treatment strategies", `<p>${op.length} strategies, from simplest to most complete. Every fee is an estimate, not a quote.</p>`);
-    op.forEach((x, i) => sl(`Strategy ${i + 1} of ${op.length}`, `${x.classList.contains("rec") ? `<span class="badge">Ideal · Recommended</span>` : x.querySelector(".t-agg") ? `<span class="badge agg">${esc(txt(x.querySelector(".tag")))}</span>` : ""}<h2>${esc(txt(x.querySelector("h3")))}</h2><p>${esc(txt(x.querySelector(".what")))}</p><div class="two"><div><div class="k">Pros</div><ul>${q(x, ".pros li").map(l => `<li>${esc(txt(l))}</li>`).join("")}</ul></div><div><div class="k">Considerations</div><ul>${q(x, ".cons li").map(l => `<li>${esc(txt(l))}</li>`).join("")}</ul></div></div>${x.querySelector(".est") ? `<div class="est">${esc(txt(x.querySelector(".est")))}</div>` : ""}`));
+    op.forEach((x, i) => sl(`Strategy ${i + 1} of ${op.length}`, `${x.classList.contains("rec") ? `<span class="badge">Ideal Option</span>` : x.querySelector(".t-agg") ? `<span class="badge agg">${esc(txt(x.querySelector(".tag")))}</span>` : ""}<h2>${esc(txt(x.querySelector("h3")))}</h2><p>${esc(txt(x.querySelector(".what")))}</p><div class="two"><div><div class="k">Pros</div><ul>${q(x, ".pros li").map(l => `<li>${esc(txt(l))}</li>`).join("")}</ul></div><div><div class="k">Considerations</div><ul>${q(x, ".cons li").map(l => `<li>${esc(txt(l))}</li>`).join("")}</ul></div></div>${x.querySelector(".est") ? `<div class="est">${esc(txt(x.querySelector(".est")))}</div>` : ""}`));
     const pledge = d.querySelector(".pledge"); if (pledge) sl("My recommendation", `<h2>${esc(txt(d.querySelector("[data-sheet='3'] .sec-h small")))}</h2><p>${esc(txt(pledge))}</p><p>${esc(txt(d.querySelector(".recintro")))}</p>`);
     q(d, "table.phases tbody tr").forEach((x, i, a) => sl(`Phase ${i + 1} of ${a.length}`, `<h2>${esc(txt(x.querySelector("b")))}</h2>${x.querySelector(".why") ? `<p><i>${esc(txt(x.querySelector(".why")))}</i></p>` : ""}<ul>${q(x, "li").map(l => `<li>${esc(txt(l))}</li>`).join("")}</ul><div class="est">${esc(txt(x.querySelector(".win")))}</div><p>Minimum healing time – longest safe wait</p>`));
     if (d.querySelector("table.p3")) sl("Final phased plan", `<ul>${q(d, "table.p3 tr.ph").map(x => `<li>${esc(txt(x))}</li>`).join("")}</ul>`);
@@ -6284,10 +6545,14 @@ DOCTOR NOTES: ${cur.intake.docNotes || "none"}`, { modelTier: "default", cache: 
     state(`Emailing ${to} in the background. Keep working.`);
     try {
       const m = await getMcp(); if (!m) throw new Error("nodrive");
-      const doc = await makeDoc(false);
-      const r = await m.callTool("Google Drive", "download_file_content", { fileId: doc.id, exportMimeType: "application/pdf" });
-      const b64 = b64FromPayload(r.payload); if (!b64) throw new Error("nobytes");
-      await m.callTool("Gmail", "send_message", { to: [to], subject: subj, body, attachments: [{ content: b64, filename: doc.title + ".pdf", mimeType: "application/pdf" }] });
+      let b64 = "", fname = baseName() + ".pdf";
+      try { const bl = await designedPdf(false); b64 = await blobB64(bl); } catch (e) { b64 = ""; }
+      if (!b64) {
+        const doc = await makeDoc(false); fname = doc.title + ".pdf";
+        const r = await m.callTool("Google Drive", "download_file_content", { fileId: doc.id, exportMimeType: "application/pdf" });
+        b64 = b64FromPayload(r.payload); if (!b64) throw new Error("nobytes");
+      }
+      await m.callTool("Gmail", "send_message", { to: [to], subject: subj, body, attachments: [{ content: b64, filename: fname, mimeType: "application/pdf" }] });
       c.emailed = { to, at: Date.now() }; if (cur === c) touch();
       state(`Emailed to ${to} with the PDF attached (${new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}).`);
     } catch (e) {
@@ -6485,10 +6750,10 @@ DOCTOR NOTES: ${cur.intake.docNotes || "none"}`, { modelTier: "default", cache: 
   // ---------- open / close ----------
   const openNew = () => openIntake(null);
   $("dsHomeNew").onclick = openNew; $("dsNavNew").onclick = openNew;
-  $("dsNavHome").onclick = () => { saveDocEdits(); show("home"); };
-  $("dsBrandBtn").onclick = () => { saveDocEdits(); show("home"); };
+  $("dsNavHome").onclick = () => { saveDocEdits(); autoSave(); show("home"); };
+  $("dsBrandBtn").onclick = () => { saveDocEdits(); autoSave(); show("home"); };
   $("dsNavCase").onclick = () => { if (cur) { syncDirectives(); renderPt(); restoreDoc(); show("case"); } };
-  $("dsBack").onclick = () => { saveDocEdits(); stopMic(); $("dsModal").classList.add("hidden"); };
+  $("dsBack").onclick = () => { saveDocEdits(); autoSave(); stopMic(); $("dsModal").classList.add("hidden"); };
   $("openDsBtn").onclick = () => { $("dsModal").classList.remove("hidden"); show(cur ? "case" : "home"); };
   document.addEventListener("keydown", e => {
     if ($("dsModal").classList.contains("hidden")) return;

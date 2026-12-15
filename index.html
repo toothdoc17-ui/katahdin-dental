@@ -975,6 +975,19 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 .ipanel .ilab{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:6px 0 3px}
 .ichip{display:inline-block;margin:0 4px 4px 0;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:.8rem;line-height:1.3;cursor:pointer;text-align:left}
 .ichip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dxbtn{margin-left:6px;border:0;border-radius:999px;padding:2px 11px;font:inherit;font-size:.78rem;font-weight:800;letter-spacing:.02em;background:#f2700f;color:#fff;cursor:pointer;vertical-align:1px;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.dxbtn:hover{background:#d95f06}.dxbtn:focus-visible{outline:2px solid #f2700f;outline-offset:2px}
+.dxpicked{display:block;margin-top:4px}
+.dxpick{display:inline-block;margin:2px 4px 0 0;padding:2px 8px;border-radius:999px;background:#fde4cf;color:#7a3300;border:1px solid #f2a465;font-size:.78rem;font-weight:700;cursor:pointer}
+.dxpanel{list-style:none;border:2px solid #f2700f;border-radius:12px;padding:8px 10px;margin:-2px 0 8px;background:color-mix(in srgb,#f2700f 7%,var(--surface));font-size:.85rem;cursor:default}
+.dxpanel .dxtop{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.dxpanel input{font:inherit;font-size:.85rem;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0}
+.dxpanel .dxtooth{width:8.5em}.dxpanel .dxfind{flex:1 1 10em}
+.dxpanel .dxhint{font-size:.76rem;color:var(--muted,#667);margin:0 0 4px}
+.dxpanel .ilab{color:#b4520a;font-weight:800;margin-top:6px}
+.dxchip{display:inline-block;margin:0 4px 4px 0;padding:3px 9px;border-radius:999px;border:1px solid #f2a465;background:var(--surface);color:var(--ink);font:inherit;font-size:.8rem;line-height:1.3;cursor:pointer;text-align:left}
+.dxchip.on{background:#f2700f;border-color:#f2700f;color:#fff}
+.litem.done:has(.dxbtn){opacity:1}
 #cueSetModal .modal-box{max-width:720px}
 #cueSetModal .cs-body{overflow:auto;padding-right:4px;font-size:.9rem}
 #cueSetModal h4{margin:14px 0 6px}
@@ -2849,6 +2862,60 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       "Crown or final restoration recommended, and when"
     ]
   };
+  // Select DX (Nick, Dec 15 2026): standard diagnoses for each area, shown on the cue card in an orange menu.
+  // Sources: AAE Consensus Conference diagnostic terminology (pulpal and periapical) and the AAE/ESE 2025 classification
+  // (still being finalized); AAE cracked teeth; 2017 AAP/EFP World Workshop (periodontal and peri-implant);
+  // ADA Caries Classification System; DC/TMD (Schiffman 2014); ICSD-3 and AASM sleep apnea severity; ASA physical status.
+  const DX_SETS = {
+    pulp: ["AAE pulpal diagnosis", ["Normal pulp", "Reversible pulpitis", "Symptomatic irreversible pulpitis", "Asymptomatic irreversible pulpitis", "Pulp necrosis", "Previously treated", "Previously initiated therapy"]],
+    apical: ["AAE periapical diagnosis", ["Normal apical tissues", "Symptomatic apical periodontitis", "Asymptomatic apical periodontitis", "Acute apical abscess", "Chronic apical abscess", "Condensing osteitis"]],
+    endoNew: ["New AAE/ESE terms (2025, still being finalized)", ["Clinically normal pulp", "Hypersensitive pulp", "Mild pulpitis", "Severe pulpitis", "Inconclusive pulp status", "Previously initiated root canal treatment", "Previously obturated root canal", "Previous regenerative endodontic treatment", "Clinically normal apical tissues", "Apical hypersensitivity", "Localized symptomatic apical periodontitis", "Localized asymptomatic apical periodontitis", "Localized apical periodontitis with sinus tract", "Apical periodontitis with systemic involvement", "Healing apical tissue", "Inconclusive apical condition"]],
+    cracks: ["Cracks and fractures (AAE)", ["Craze lines", "Fractured cusp", "Cracked tooth", "Split tooth", "Vertical root fracture", "Crown fracture, enamel and dentin", "Crown fracture with pulp exposure", "Crown-root fracture"]],
+    caries: ["Caries (ADA Caries Classification)", ["Sound surface", "Initial caries (non-cavitated)", "Moderate caries", "Advanced caries", "Arrested caries", "Recurrent caries (next to a restoration)", "Root caries", "Caries risk: low", "Caries risk: moderate", "Caries risk: high"]],
+    tooth: ["Teeth and restorations", ["Defective restoration (open margin, fracture or wear)", "Fractured restoration", "Insufficient tooth structure to retain a restoration", "Endodontically treated tooth needing cuspal coverage", "Non-restorable tooth", "Attrition", "Abrasion", "Erosion", "Abfraction", "Dentin hypersensitivity", "Missing tooth"]],
+    perio: ["Periodontal (2017 AAP/EFP)", ["Periodontal health", "Gingivitis, localized (dental biofilm-induced)", "Gingivitis, generalized (dental biofilm-induced)", "Gingivitis on a reduced periodontium", "Non-plaque-induced gingival disease", "Periodontitis Stage I", "Periodontitis Stage II", "Periodontitis Stage III", "Periodontitis Stage IV", "Grade A (slow progression)", "Grade B (moderate progression)", "Grade C (rapid progression)", "Localized (under 30% of teeth)", "Generalized (30% of teeth or more)", "Molar-incisor pattern", "Periodontitis, stable", "Periodontitis, in remission", "Periodontitis, unstable (active sites)", "Periodontal abscess", "Necrotizing periodontal disease", "Endo-periodontal lesion", "Gingival recession (RT1, RT2 or RT3)", "Lack of keratinized gingiva", "Occlusal trauma"]],
+    implant: ["Peri-implant (2017 AAP/EFP)", ["Peri-implant health", "Peri-implant mucositis", "Peri-implantitis", "Peri-implant soft tissue deficiency", "Peri-implant hard tissue deficiency"]],
+    surgery: ["Extraction and oral surgery", ["Non-restorable tooth (caries)", "Non-restorable tooth (fracture)", "Periodontally hopeless tooth", "Impacted tooth, soft tissue", "Impacted tooth, partial bony", "Impacted tooth, full bony", "Pericoronitis", "Retained root tip", "Extraction for orthodontics", "Odontogenic infection or cellulitis"]],
+    ridge: ["Missing teeth and ridge", ["Missing tooth (edentulous space)", "Edentulous arch", "Terminal dentition", "Ridge deficiency, horizontal (width)", "Ridge deficiency, vertical (height)", "Ridge deficiency, combined", "Insufficient bone height under the sinus (pneumatized sinus)", "Extraction site needing ridge preservation"]],
+    lengthen: ["Crown lengthening", ["Inadequate clinical crown length", "Caries or fracture below the gumline", "Supracrestal tissue attachment (biologic width) violation", "Altered passive eruption (gummy smile)", "Uneven gingival margins"]],
+    soft: ["Soft tissue and lesions", ["Leukoplakia", "Erythroplakia", "Lichen planus", "Irritation fibroma", "Mucocele", "Aphthous ulcer", "Traumatic ulcer", "Candidiasis", "Pigmented lesion", "Lesion of uncertain origin (biopsy needed)"]],
+    tmd: ["TMD (DC/TMD)", ["Myalgia", "Myofascial pain", "Myofascial pain with referral", "Arthralgia", "Disc displacement with reduction", "Disc displacement with reduction, with intermittent locking", "Disc displacement without reduction, with limited opening", "Disc displacement without reduction, without limited opening", "Degenerative joint disease", "Subluxation", "Headache attributed to TMD", "Bruxism, sleep", "Bruxism, awake"]],
+    sleep: ["Sleep and airway", ["Obstructive sleep apnea, mild (AHI 5 to 14)", "Obstructive sleep apnea, moderate (AHI 15 to 29)", "Obstructive sleep apnea, severe (AHI 30 or more)", "Primary snoring", "Suspected sleep-disordered breathing (sleep study needed)", "Mouth breathing or nasal obstruction"]],
+    bite: ["Bite and wear", ["Malocclusion Class I", "Malocclusion Class II", "Malocclusion Class III", "Crowding", "Spacing", "Deep bite", "Open bite", "Crossbite", "Generalized wear", "Loss of vertical dimension"]],
+    esthetic: ["Esthetics", ["Intrinsic discoloration", "Extrinsic stain", "Tooth shape or size discrepancy", "Uneven gingival margins", "Worn or chipped teeth"]],
+    sedation: ["Sedation", ["Dental anxiety", "Dental phobia", "ASA I (healthy)", "ASA II (mild systemic disease)", "ASA III (severe systemic disease)", "Not a candidate for in-office sedation (refer)"]]
+  };
+  const DX_EXAM = ["caries", "tooth", "perio", "implant", "bite", "soft", "tmd"], DX_HYG = ["perio", "implant", "caries"];
+  const DX_FOR = {
+    "general-soap": DX_EXAM, "general": ["caries", "tooth", "pulp", "apical", "perio", "surgery", "soft"],
+    "periodic-exam": DX_EXAM, "new-patient-exam": [...DX_EXAM, "sleep"],
+    "limited-exam": ["pulp", "apical", "cracks", "caries", "tooth", "perio", "implant", "surgery", "soft", "tmd", "endoNew"],
+    "prophy": DX_HYG, "child-prophy": ["caries", "perio"], "fmd": DX_HYG, "sipi": DX_HYG, "srp": DX_HYG, "perio-maintenance": DX_HYG,
+    "restorations": ["caries", "tooth", "cracks", "pulp"], "crowns": ["tooth", "cracks", "caries", "pulp"], "crown-delivery": ["tooth", "cracks", "caries"],
+    "build-ups": ["tooth", "cracks", "caries", "pulp"], "implant-crown-impression": ["ridge", "implant"], "implant-crown-delivery": ["ridge", "implant"],
+    "extractions": ["surgery", "pulp", "apical", "cracks", "perio"], "surgical-extractions": ["surgery", "pulp", "apical", "cracks", "perio"],
+    "implants": ["ridge", "implant"], "ridge-preservation": ["ridge", "surgery"], "sinus-lift": ["ridge"], "ridge-augmentation": ["ridge", "implant"],
+    "crown-lengthening": ["lengthen", "tooth", "caries"], "biopsy": ["soft"], "other-surgery": ["surgery", "ridge", "soft", "perio"],
+    "pulpectomy": ["pulp", "apical", "cracks", "endoNew"], "full-treatment": ["pulp", "apical", "cracks", "endoNew"],
+    "tmd": ["tmd", "sleep"], "airway": ["sleep", "tmd"], "airway-tmd": ["tmd", "sleep"], "orthotic-delivery": ["tmd", "sleep"], "mad-delivery": ["sleep", "tmd"], "orthotic-adjustment": ["tmd"],
+    "implant-consult": ["ridge", "surgery", "implant"], "fmr-consult": ["bite", "tooth", "tmd", "perio"], "all-on-x-consult": ["ridge", "surgery", "perio"],
+    "esthetic-consult": ["esthetic", "tooth", "bite"], "invisalign-consult": ["bite", "perio"], "sedation-consult": ["sedation"],
+    "other-consult": ["caries", "tooth", "perio", "surgery", "ridge", "bite", "tmd", "sleep"]
+  };
+  // Limited Exam: the reason puts its own lists first.
+  const DX_REASON = { "painful-tooth": ["pulp", "apical", "cracks"], "broken-tooth": ["cracks", "tooth", "pulp"], "gum-pain": ["perio", "implant", "surgery"], "jaw-pain": ["tmd", "sleep"] };
+  let dxPicks = [], dxOpen = false, dxTooth = "", dxFind = "";
+  function dxGroups(){
+    const keys = [];
+    partsOf(type).forEach(p => {
+      (p.id === "limited-exam" && reason && DX_REASON[reason.id] ? DX_REASON[reason.id] : []).forEach(k => { if (!keys.includes(k)) keys.push(k); });
+      (DX_FOR[p.id] || DX_EXAM).forEach(k => { if (!keys.includes(k)) keys.push(k); });
+    });
+    const own = type && INTERACTIVE[type.id] && INTERACTIVE[type.id].diagnosis;
+    const g = keys.map(k => DX_SETS[k]);
+    return own && own.length ? [["For this visit", own], ...g] : g;
+  }
+  const dxLabel = x => { const t = dxTooth.trim(); return t ? (/^\d{1,2}$/.test(t) ? "#" + t : t) + ": " + x : x; };
   const ACTION_CUE = 'Follow-up for later? Say "create action item", then the task (for example, "create action item order an impression coping for #30")';
   const ACADIA_OWN = ["orthotic-adjustment"];
   const defaultLines1 = (t, role) => [...(t.group === "Acadia" && !ACADIA_OWN.includes(t.id) ? acadiaLines(t, role) : baseLines(t, role)), ];
@@ -3120,6 +3187,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     renderCue(); if (window.__buildLive) window.__buildLive(); updateReady();
   };
   function applyType(){
+    dxOpen = false; dxFind = "";
     const base = TYPES.find(t => t.id === $("typeSelect").value) || null;
     comboExtras = base ? comboExtras.filter(t => t.id !== base.id) : [];
     type = base ? makeCombo([base, ...comboExtras]) : null;
@@ -3152,7 +3220,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   // After a recording saves: keep the doctor, clear the appointment type for the next patient.
   window.__katahdinNext = () => nextPatient();
   function nextPatient(){
-    $("typeSelect").value = ""; type = null; comboExtras = []; syncReasonRow(); if (window.__tpSync) window.__tpSync();
+    $("typeSelect").value = ""; type = null; comboExtras = []; dxPicks = []; dxOpen = false; dxTooth = ""; dxFind = ""; syncReasonRow(); if (window.__tpSync) window.__tpSync();
     closeEdit(); renderCue(); if (window.__buildLive) window.__buildLive();
     setStatus("Choose the next patient's appointment type.", "ok");
   }
@@ -3655,6 +3723,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     const miss = new Set(missingReq().map(x => x.id));
     const wrap = document.createElement("div"); wrap.className = "cuegroups";
     const group = (title, cls) => { const g = document.createElement("div"); g.className = "cgroup " + (cls || ""); const h = document.createElement("div"); h.className = "lgroup"; h.textContent = title; const ul = document.createElement("ul"); ul.className = "litems"; g.append(h, ul); wrap.appendChild(g); return ul; };
+    let dxDone = false;
     ROLES.forEach(role => {
       const rows = cueRows.filter(r => r.role === role && r.on !== false); if (!rows.length) return;
       const ul = group(ROLE_NAME[role], role);
@@ -3667,8 +3736,10 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
           renderLive(); refreshStopWarn();
         });
         ul.appendChild(li);
+        if (role === "doctor" && !dxDone && /diagnos|^A:/i.test(r.text)) { dxDone = true; addDx(ul, li); }
         addPanel(ul, li, r);
       });
+      if (role === "doctor" && !dxDone) { dxDone = true; addDx(ul, null); }
     });
     const rest = liveItems.filter(it => !it.row && !it.refusal && !it.off);
     if (rest.length) {
@@ -3793,7 +3864,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     const on = cueRows.filter(x => x.on !== false), used = new Set();
     const isExam = /exam/i.test(type.id);
     for (const p of PANELS) {
-      if (p[0] === "dx" && isExam) continue;
+      if (p[0] === "dx") continue;
       let hit = on.find(x => !used.has(x) && p[1].test(x.text));
       if (!hit && p[0] === "consent") hit = on.find(x => !used.has(x) && /\bplan\b/i.test(x.text));
       if (hit) { used.add(hit); if (hit === r) return p; }
@@ -3826,6 +3897,58 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       });
     });
     ul.appendChild(pl);
+  }
+  function addDx(ul, li){
+    const host = li ? li.querySelector(".ltxt") : null;
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "dxbtn";
+    btn.textContent = dxOpen ? "Select DX ▴" : "Select DX ▾"; btn.setAttribute("aria-expanded", String(dxOpen));
+    btn.title = "Standard diagnoses for this visit. Say one out loud, or tap it to add it to the chart note.";
+    btn.onclick = e => { e.stopPropagation(); dxOpen = !dxOpen; renderLive(); };
+    btn.onkeydown = e => e.stopPropagation();
+    let row = li;
+    if (!host) { row = document.createElement("li"); row.className = "litem dxrow"; ul.appendChild(row); row.appendChild(btn); } else host.appendChild(btn);
+    if (dxPicks.length) {
+      const wrap = document.createElement("span"); wrap.className = "dxpicked";
+      dxPicks.forEach(x => { const c = document.createElement("span"); c.className = "dxpick"; c.textContent = "✓ " + x + " ×"; c.title = "Remove"; c.onclick = e => { e.stopPropagation(); dxPicks = dxPicks.filter(y => y !== x); renderLive(); }; wrap.appendChild(c); });
+      (host || row).appendChild(wrap);
+    }
+    if (!dxOpen) return;
+    const pl = document.createElement("li"); pl.className = "dxpanel";
+    pl.onclick = e => e.stopPropagation();
+    const top = document.createElement("div"); top.className = "dxtop";
+    const tooth = Object.assign(document.createElement("input"), { className:"dxtooth", id:"dxTooth", placeholder:"Tooth # or area", value:dxTooth });
+    tooth.setAttribute("aria-label", "Tooth number or area for the next diagnosis");
+    tooth.oninput = () => { dxTooth = tooth.value; };
+    const find = Object.assign(document.createElement("input"), { className:"dxfind", id:"dxFind", placeholder:"Find a diagnosis", value:dxFind });
+    find.setAttribute("aria-label", "Find a diagnosis");
+    const list = document.createElement("div");
+    const draw = () => {
+      list.replaceChildren();
+      const q = dxFind.trim().toLowerCase();
+      dxGroups().forEach(([lab, arr]) => {
+        const hits = arr.filter(x => !q || x.toLowerCase().includes(q)); if (!hits.length) return;
+        const l = document.createElement("div"); l.className = "ilab"; l.textContent = lab; list.appendChild(l);
+        hits.forEach(x => {
+          const on = dxPicks.some(y => y === x || y.endsWith(": " + x));
+          const b = document.createElement("button"); b.type = "button"; b.className = "dxchip" + (on ? " on" : ""); b.textContent = (on ? "✓ " : "") + x;
+          b.onclick = e => {
+            e.stopPropagation();
+            if (on) dxPicks = dxPicks.filter(y => y !== x && !y.endsWith(": " + x));
+            else { dxPicks.push(dxLabel(x)); const it = liveItems.find(i => i.id === "dx"); if (it && it.st === "open") { it.st = "done"; it.auto = false; } }
+            renderLive(); refreshStopWarn();
+          };
+          list.appendChild(b);
+        });
+      });
+    };
+    find.oninput = () => { dxFind = find.value; draw(); };
+    top.append(tooth, find);
+    const hint = document.createElement("p"); hint.className = "dxhint";
+    hint.textContent = "Say the diagnosis out loud, or tap it. Tapped diagnoses go into the chart note. Type a tooth number first to attach it.";
+    pl.append(top, hint, list); draw();
+    if (row && row.nextSibling) ul.insertBefore(pl, row.nextSibling); else ul.appendChild(pl);
+    const a = document.activeElement && document.activeElement.id;
+    if (a === "dxTooth" || a === "dxFind") setTimeout(() => { const el = $(a); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0);
   }
   // ---- Print Cue Card ----
   const PRINT_DEF = { assistant:true, doctor:true, dropdowns:true, required:true, large:false };
@@ -5453,15 +5576,16 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       if (!mcp) mcp = await claude.use("mcp");
       if (!mcp) throw {code:"unavailable"};
       // Additions typed or dictated at Stop are saved first, in the doctor's Transcripts folder, so the chart note can include them.
-      if (pendingAddendum && lastTx) {
+      const dxAdd = dxPicks.map(x => "Diagnosis selected on the cue card: " + x).join("\n");
+      if ((pendingAddendum || dxAdd) && lastTx) {
         await mcp.callTool("Google Drive", "create_file", {
           title: `${lastName.replace(/\.[^.]+$/, "")} - Recording Addendum.txt`,
           parentId: lastTx,
-          textContent: "Added by the clinician after recording, before processing:\n" + pendingAddendum + "\n",
+          textContent: "Added by the clinician after recording, before processing:\n" + [pendingAddendum, dxAdd].filter(Boolean).join("\n") + "\n",
           contentMimeType: "text/plain",
           disableConversionToGoogleType: true
         });
-        pendingAddendum = "";
+        pendingAddendum = ""; dxPicks = []; dxOpen = false; dxTooth = ""; dxFind = "";
       }
       if (lastBlob.size > maxUp()) throw { code: "too_large" };
       const b64 = await toBase64(lastBlob);

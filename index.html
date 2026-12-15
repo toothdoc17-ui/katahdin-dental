@@ -1007,6 +1007,13 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
 #snModal .sn-x{position:absolute;right:10px;top:8px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.1rem;line-height:1;cursor:pointer;display:grid;place-items:center}
 #snModal .row{position:sticky;bottom:-18px;background:var(--surface);padding:8px 0 4px;margin:0}
 @media (max-width:600px){.popup.result-modal{padding:8px}.result-modal .modal-box{padding:16px 14px 12px}#snModal #snTitle{top:-16px;margin:-16px -14px 0;padding:14px 54px 10px 14px}#snModal .row{bottom:-12px}}
+/* 3.32: recordings kept on the device until Drive confirms them */
+.pendbox{margin:10px 0 0;padding:12px 14px;border-radius:12px;border:1.5px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface));text-align:left}
+.pendbox ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pendbox li{display:grid;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.pendbox li small{color:var(--muted);overflow-wrap:anywhere}
+.pendbox li .row{justify-content:flex-start;gap:6px;flex-wrap:wrap;margin:0}
+.pendbox li .btn{padding:6px 12px;font-size:.85rem}
 </style>
 </head>
 <body>
@@ -1032,7 +1039,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   </svg>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer. Then it is one click away for every patient. In Chrome, press Ctrl+D (Cmd+D on a Mac).">&#128278;</span>
-  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.31</small></h1>
+  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.32</small></h1>
 </header>
 <main class="stack">
   <section class="pitch" aria-label="What this app does">
@@ -1123,6 +1130,11 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       <ul id="stopWarnList"></ul>
       <p class="hint" id="stopWarnHint" style="margin:8px 0 0">Recording is paused. Resume to cover these, or tap an item below to mark it done or N/A.</p>
       <div class="row upd-row"><button class="btn primary hidden" id="updateTxBtn" type="button" disabled>Update transcript before processing</button></div>
+    </div>
+    <div class="pendbox hidden" id="pendBox" role="alert">
+      <b id="pendTitle">A recording hasn't reached Google Drive yet</b>
+      <p class="hint" style="margin:4px 0 8px">It's kept safely on this device. Send it again, or save it to this device and upload it with the Google Drive app.</p>
+      <ul id="pendList"></ul>
     </div>
     <div class="row hidden" id="after">
       <button class="btn primary" id="retryBtn">Try Drive Again</button>
@@ -1323,11 +1335,26 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   const API = "https://script.google.com/macros/s/AKfycbzTBjYvJ9Nu6vHzhOjq6pP6naWnf649UWnvR4kGEnm2g-CIzV5pQNm5Dc6GQOfh9M7E/exec", TOKEN = "nbMeq3mhSieXcLKpYIWZLijd";
   async function call(action, payload){
     let r;
+    // Google caps one request at about 50 MB. Don't send a request that can't land.
+    if (action === "upload" && payload && payload.data && payload.data.length > 48e6) throw { code: "too_large", message: "Recording too large to send from the browser." };
     const body = JSON.stringify(Object.assign({ token: TOKEN, action }, payload || {}));
     try { r = await fetch(API, { method: "POST", body }); }
     catch (e) {
-      // Same fallback the site has always used for uploads: send blind and assume it landed.
-      if (action === "upload") { await fetch(API, { method: "POST", mode: "no-cors", body }); return { ok: true }; }
+      // Uploads: send once more without reading the reply, then CHECK Drive for the file.
+      // Never assume it landed (Dec 15 2026: two long iPhone recordings were lost that way).
+      if (action === "upload") {
+        try { await fetch(API, { method: "POST", mode: "no-cors", body }); } catch (e2) { throw { code: "unavailable", message: "Can't reach the Katahdin uploader." }; }
+        const name = String((payload && payload.name) || "").replace(/'/g, "\\'");
+        for (let i = 0; i < 6 && name; i++) {
+          await new Promise(r => setTimeout(r, 5000));
+          try {
+            const q = await call("drive", { tool: "search_files", args: { query: "title = '" + name + "'", pageSize: 5 } });
+            const f = q && q.result && q.result.files && q.result.files[0];
+            if (f && f.id) return { ok: true, id: f.id, name: f.title, url: f.viewUrl };
+          } catch (e3) {}
+        }
+        throw { code: "not_confirmed", message: "Drive didn't confirm the upload." };
+      }
       throw { code: "unavailable", message: "Can't reach the Katahdin uploader." };
     }
     let j = null;
@@ -4869,8 +4896,52 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     }
   };
 
+  // ---- Safety copy (Nick, Dec 15 2026, after two iPhone recordings never reached Drive) ----
+  // Every recording is kept in this browser (IndexedDB) until Drive confirms the file with an id. Nothing else deletes it.
+  const PEND_DB = "katahdin-recordings", PEND_ST = "pending";
+  const pendOpen = () => new Promise((res, rej) => { try { const r = indexedDB.open(PEND_DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(PEND_ST, { keyPath: "name" }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
+  const pendTx = async (mode, fn) => { const db = await pendOpen(); return new Promise((res, rej) => { const t = db.transaction(PEND_ST, mode), st = t.objectStore(PEND_ST); let out; const r = fn(st); if (r) r.onsuccess = () => { out = r.result; }; t.oncomplete = () => { db.close(); res(out); }; t.onerror = () => { db.close(); rej(t.error); }; }); };
+  const pendPut = e => pendTx("readwrite", st => st.put(e)).catch(() => {});
+  const pendDel = name => pendTx("readwrite", st => st.delete(name)).catch(() => {});
+  const pendAll = () => pendTx("readonly", st => st.getAll()).then(a => a || []).catch(() => []);
+  const mb = n => (n / 1048576).toFixed(1) + " MB";
+  // Google's limit for one request to the uploader is about 50 MB; base64 adds a third.
+  const TOO_BIG = 36 * 1048576;
+  function pendSaveLocal(e){ const a = document.createElement("a"); a.href = URL.createObjectURL(e.blob); a.download = e.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+  async function pendSend(e){
+    if (!mcp) mcp = await claude.use("mcp");
+    if (!mcp) throw { code: "unavailable" };
+    if (e.blob.size > TOO_BIG) throw { code: "too_large" };
+    const res = await mcp.callTool("Google Drive", "create_file", { title: e.name, parentId: e.folder, base64Content: await toBase64(e.blob), contentMimeType: (e.blob.type || "audio/webm").split(";")[0], disableConversionToGoogleType: true });
+    const p = (res && res.payload) || {};
+    const id = (typeof p.id === "string" && p.id) || (typeof p.viewUrl === "string" && (p.viewUrl.match(/\/d\/([\w-]+)/) || [])[1]) || "";
+    if (!id) throw { code: "not_confirmed" };
+    await pendDel(e.name);
+    return p;
+  }
+  async function pendRender(){
+    const all = (await pendAll()).filter(e => !(lastBlob && e.name === lastName && !$("after").classList.contains("hidden")));
+    $("pendBox").classList.toggle("hidden", !all.length);
+    if (!all.length) return;
+    $("pendTitle").textContent = all.length === 1 ? "A recording hasn't reached Google Drive yet" : all.length + " recordings haven't reached Google Drive yet";
+    $("pendList").replaceChildren(...all.map(e => {
+      const li = document.createElement("li");
+      const big = e.blob.size > TOO_BIG;
+      li.innerHTML = `<b></b><small></small><div class="row"><button class="btn primary" type="button" data-a="send"${big ? " hidden" : ""}>Upload Again</button><button class="btn" type="button" data-a="save">Save to This Device</button><button class="btn" type="button" data-a="drive">Open Recordings Folder</button><button class="btn" type="button" data-a="del">Discard</button></div>`;
+      li.querySelector("b").textContent = e.name;
+      li.querySelector("small").textContent = mb(e.blob.size) + " · recorded " + new Date(e.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + (big ? " · too long to send from the browser: save it, then upload it in the Google Drive app" : "");
+      li.querySelector('[data-a="send"]').onclick = async ev => { const b = ev.currentTarget; b.disabled = true; b.textContent = "Sending…"; try { await pendSend(e); setStatus("Sent to Google Drive. The transcript and chart note follow in a few minutes.", "ok"); pendRender(); } catch (err) { b.disabled = false; b.textContent = "Upload Again"; setStatus(err && err.code === "too_large" ? "Too long to send from the browser. Save it to this device, then upload it with the Google Drive app." : "Still didn't reach Drive. Save it to this device to be safe.", "warn"); } };
+      li.querySelector('[data-a="save"]').onclick = () => pendSaveLocal(e);
+      li.querySelector('[data-a="drive"]').onclick = () => window.open("https://drive.google.com/drive/folders/" + e.folder, "_blank", "noopener");
+      const del = li.querySelector('[data-a="del"]');
+      del.onclick = () => { if (del.dataset.sure) { pendDel(e.name).then(pendRender); } else { del.dataset.sure = "1"; del.textContent = "Tap again to discard"; setTimeout(() => { delete del.dataset.sure; del.textContent = "Discard"; }, 4000); } };
+      return li;
+    }));
+  }
+  setTimeout(pendRender, 800);
   async function upload(){
     if (!lastBlob) return;
+    pendPut({ name: lastName, folder: lastFolder || (dest && dest.folder) || "", tx: lastTx || "", at: Date.now(), blob: lastBlob });
     $("recBtn").disabled = true;
     const uploadStartIso = new Date(Date.now() - 60000).toISOString();
     setStatus("Saving to Drive…");
@@ -4888,6 +4959,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
         });
         pendingAddendum = "";
       }
+      if (lastBlob.size > TOO_BIG) throw { code: "too_large" };
       const b64 = await toBase64(lastBlob);
       const res = await mcp.callTool("Google Drive", "create_file", {
         title: lastName,
@@ -4897,6 +4969,10 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
         disableConversionToGoogleType: true
       });
       const p = res && res.payload;
+      // Only a file id from Drive counts as saved. Without one, keep the copy and say so.
+      const confirmedId = (p && typeof p.id === "string" && p.id) || (p && typeof p.viewUrl === "string" && (p.viewUrl.match(/\/d\/([\w-]+)/) || [])[1]) || "";
+      if (!confirmedId) throw { code: "not_confirmed" };
+      pendDel(lastName);
       $("after").classList.add("hidden");
       const savedAt = new Date().toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
       $("savedTitle").textContent = `Saved to ${dest.name}'s Drive at ${savedAt}`;
@@ -4918,9 +4994,12 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       const why = code === "not_granted" ? "Drive access wasn't allowed." :
                   code === "server_not_connected" ? "Google Drive isn't connected." :
                   code === "unavailable" ? "The Katahdin uploader can't reach Drive right now." :
+                  code === "too_large" ? "This recording (" + mb(lastBlob.size) + ") is too long to send from the browser." :
+                  code === "not_confirmed" ? "Drive didn't confirm the upload." :
                   "Drive upload didn't go through.";
       $("savedBanner").classList.add("hidden");
-      setStatus(why + " Your recording is still here. Try again or save a copy.", "warn");
+      setStatus(why + (code === "too_large" ? " It's kept safely on this device. Tap Save a Copy, then upload it to the doctor's Recordings folder with the Google Drive app." : " Your recording is kept safely on this device. Try again or save a copy."), "warn");
+      pendRender();
       $("after").classList.remove("hidden");
     } finally {
       updateReady();
@@ -4933,7 +5012,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       if (!downloads) downloads = await claude.use("downloads");
       if (downloads) { await downloads.save({filename:lastName, data:lastBlob}); setStatus("Copy saved.", "ok"); return; }
     } catch {}
-    const a = document.createElement("a"); a.href = URL.createObjectURL(lastBlob); a.download = lastName; a.click();
+    pendSaveLocal({ blob: lastBlob, name: lastName });
   };
   $("transcriptPick").onchange = async e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;

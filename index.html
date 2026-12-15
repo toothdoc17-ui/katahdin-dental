@@ -30,7 +30,7 @@
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22Katahdin%20Dental%20Transcription%22%2C%20%22short_name%22%3A%20%22Katahdin%22%2C%20%22start_url%22%3A%20%22https%3A//toothdoc17-ui.github.io/katahdin-dental/%22%2C%20%22scope%22%3A%20%22https%3A//toothdoc17-ui.github.io/katahdin-dental/%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%23eef6f1%22%2C%20%22theme_color%22%3A%20%22%232fc484%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22https%3A//toothdoc17-ui.github.io/katahdin-dental/icon-512.png%22%2C%20%22sizes%22%3A%20%22512x512%22%2C%20%22type%22%3A%20%22image/png%22%7D%5D%7D">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Katahdin Dental Transcription</title>
-<meta name="claude:search" content="A one-tap audio recorder for dental operatories. Pick a destination doctor, an appointment type and the date of service, record the visit, and it saves to Google Drive for automatic transcription. Shows two matching cue cards below the record button: an orange assistant card and a green doctor card of prompts to say aloud. More tools include a voice perio chart and a treatment planner that turns a problem list into a patient-ready options workup and phased plan.">
+<meta name="claude:search" content="A one-tap audio recorder for dental operatories. Pick a destination doctor, one or more appointment types (exams, hygiene visits, procedures, consults) and the date of service, record the visit, and it saves to Google Drive for automatic transcription. Shows two matching cue cards below the record button: an orange assistant card and a green doctor card of prompts to say aloud. More tools include a voice perio chart and a treatment planner that turns a problem list into a patient-ready options workup and phased plan.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -1091,6 +1091,17 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
 .tg-list button:hover{background:color-mix(in srgb,var(--g1) 10%,transparent)}
 .tg-list button.on{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);font-weight:600}
 @media (max-width:600px){.tpanel{position:fixed;left:4vw;right:4vw;top:auto;bottom:12px;width:auto;max-height:70vh}}
+/* Check all that apply (Nick, Dec 15): several appointment types in one visit */
+.tp-note{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 8px;font-size:.88rem;color:var(--muted);border-bottom:1px solid var(--line);margin-bottom:4px}
+.tp-note b{color:var(--ink)}
+.tp-done{font:inherit;font-weight:600;padding:5px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.tg-list button[data-t]::before{content:"";display:inline-block;width:14px;height:14px;margin-right:9px;vertical-align:-2px;border:1.5px solid var(--muted);border-radius:4px;box-sizing:border-box}
+.tg-list button.on[data-t]::before{content:"\2713";border-color:var(--accent);background:var(--accent);color:#fff;font-size:11px;line-height:11px;text-align:center;font-weight:700}
+.tg-h .tg-count{margin-left:auto;margin-right:8px;font-size:.8rem;font-weight:600;color:var(--accent)}
+.tg-list button:disabled{opacity:.45;cursor:default}
+#srpCard .sctl{gap:6px;flex-wrap:wrap}
+#srpCard select{width:auto;min-width:0;padding:6px 34px 6px 8px}
+#srpCard label{display:inline-flex;align-items:center;gap:4px;font-size:.9rem}
 /* Colored buttons everywhere */
 .btn.done-btn{background:#dcf3e7;border-color:#7cc9a3;color:#0b5a3c;font-weight:600}
 .btn.arch-btn{background:#fdebd6;border-color:#efb27a;color:#8a4310;font-weight:600}
@@ -1154,7 +1165,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     </div>
     <div class="srow" id="typeCard">
       <div class="slabel"><b>Appointment Type</b><span class="tag req">Required</span><span class="info" tabindex="0" data-tip="Gets you the right cue card and chart note for this visit. It sets the cue card and chart note format. Need another type? Email Dr. Roy with your suggestion.">i</span></div>
-      <div class="sctl"><select id="typeSelect" aria-label="Appointment type"></select></div>
+      <div class="sctl"><select id="typeSelect" aria-label="Appointment type" hidden style="display:none"></select><button type="button" class="tpick" id="typePick" aria-haspopup="true" aria-expanded="false">Select an appointment type…</button><div class="tpanel" id="typePanel" hidden role="menu" aria-label="Appointment types"></div></div>
     </div>
     <div class="srow hidden" id="acadiaCard" style="display:none">
       <div class="slabel"><b>Cue Card Detail</b><span class="tag">Default: Advanced</span><span class="info" tabindex="0" data-tip="Match the cue card to how deep this evaluation goes. Simple: quick screen. Moderate: adds jaw ranges, load test and lateral pterygoid. Advanced: everything, including CR/CO. CBCT findings show at every level.">i</span></div>
@@ -1167,6 +1178,10 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     <div class="srow reasonrow hidden" id="reasonCard">
       <div class="slabel"><b>Limited Exam Reason</b><span class="tag req">Required</span><span class="info" tabindex="0" data-tip="Keeps a focused visit focused. Picks a cue card and chart note template made for this kind of visit, and adds the reason to the file name.">i</span></div>
       <div class="sctl"><select id="reasonSelect" aria-label="Limited Exam reason"></select></div>
+    </div>
+    <div class="srow subrow hidden" id="srpCard" style="display:none">
+      <div class="slabel"><b>S/RP Quadrants</b><span class="tag">Optional</span><span class="info" tabindex="0" data-tip="Pick each quadrant being treated and how many teeth in it have pockets of 4 mm or more. 4 or more teeth is D4341; 1 to 3 teeth is D4342. Leave blank to say it out loud instead. The choice goes on the cue card, the file name and the suggested CDT codes.">i</span></div>
+      <div class="sctl" id="srpCtl"></div>
     </div>
     <div class="srow" id="dosCard">
       <div class="slabel"><b>Date of Service</b><span class="tag">Default: today</span><span class="info" tabindex="0" data-tip="Keeps the chart note dated correctly. Defaults to today; pick another date to write a note for an earlier visit.">i</span></div>
@@ -2434,7 +2449,8 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     }
   };
   const ROLES = ["assistant", "doctor"];
-  const ROLE_NAME = { assistant: "Assistant", doctor: "Doctor" };
+  // The first card is the hygienist's on hygiene visits (Nick, Dec 15).
+  const ROLE_NAME = { get assistant(){ let p = []; try { p = partsOf(type); } catch (e) {} const n = p.filter(x => x.group === "Hygiene").length; return !n ? "Assistant" : n === p.length ? "Hygienist" : "Assistant or Hygienist"; }, doctor: "Doctor" };
   const PROCEDURE_PROMPTS = PROMPTS.procedure, ACADIA_PROMPTS = PROMPTS.acadia;
   // Consults (Nick, Dec 14): exam-style visits to discuss a treatment option.
   const CONSULT_PROMPTS = {
@@ -2475,6 +2491,83 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       "Next visit #1 and next visit #2"
     ]
   };
+  // Hygiene (Nick, Dec 15 2026). The first card is the hygienist's. Codes: Prophy D1110 (D1120 child), FMD D4355,
+  // Scaling in the presence of inflammation D4346, S/RP D4341 (4+ teeth per quadrant) / D4342 (1 to 3 teeth), Perio Maintenance D4910.
+  const HY_START = [
+    "S: Concerns since the last visit, in the patient's words",
+    "S: Medical history changes",
+    "S: Medications and allergies",
+    "O: Vitals: BP and HR",
+    "O: Radiographs taken (type, for example bitewings)"
+  ];
+  const HY_END = [
+    "Oral hygiene instructions given (brushing, flossing, interdental brushes, water flosser)",
+    "Patient tolerance",
+    "Steri-pack information (autoclave lot number)",
+    "Next visit #1 and next visit #2 (recall interval)"
+  ];
+  const HY = (mid, doctor) => ({ assistant: [...HY_START, ...mid, ...HY_END], doctor });
+  const HYG_PROMPTS = {
+    prophy: HY([
+      "O: Periodontal charting: probing depths, bleeding, recession (or \"no charting today\")",
+      "O: Plaque and calculus: light, moderate or heavy, and where",
+      "Procedure: scaling and polish, instruments used (hand, ultrasonic)",
+      "Fluoride: type (varnish, gel) or declined"
+    ], [
+      "A: Periodontal status: healthy or gingivitis",
+      "P: Recall interval and any treatment needed",
+      "P: Next visit #1 and next visit #2"
+    ]),
+    fmd: HY([
+      "O: Calculus and plaque so heavy that a full exam and charting can't be done today; where",
+      "Procedure: gross debridement, full mouth, instruments used (hand, ultrasonic)",
+      "LA: local anesthetic type, amount and injection site, or none"
+    ], [
+      "Diagnosis and rationale for treatment: heavy deposits prevent a comprehensive evaluation",
+      "Consent: risks, benefits and alternatives discussed; patient consents",
+      "P: Return in 2 to 4 weeks for a comprehensive evaluation and full periodontal charting",
+      "P: Next visit #1 and next visit #2"
+    ]),
+    sipi: HY([
+      "O: Periodontal charting: probing depths (no bone or attachment loss), bleeding on probing",
+      "O: Gingival inflammation: generalized, moderate to severe; where",
+      "Procedure: scaling in the presence of inflammation, full mouth, instruments used",
+      "Fluoride or antimicrobial rinse: type, or declined"
+    ], [
+      "Diagnosis and rationale for treatment: generalized moderate to severe gingival inflammation, no attachment loss",
+      "Consent: risks, benefits and alternatives discussed; patient consents",
+      "P: Re-evaluation of the gums in 4 to 6 weeks",
+      "P: Next visit #1 and next visit #2"
+    ]),
+    srp: HY([
+      "O: Periodontal charting: probing depths, bleeding, recession, mobility, furcations",
+      "O: Quadrants treated and number of teeth with pockets 4 mm or more in each",
+      "LA: local anesthetic type, amount and injection site (e.g. \"two carpules of lidocaine, IANB\"); say \"no positive aspiration noted\"",
+      "Procedure: scaling and root planing by quadrant, instruments used (hand, ultrasonic)",
+      "Local antimicrobial placed (for example Arestin): tooth and site, or none"
+    ], [
+      "Diagnosis and rationale for treatment: periodontitis stage and grade, and extent",
+      "Consent: risks, benefits and alternatives discussed; patient consents",
+      "Complications (or none)",
+      "P: Re-evaluation in 4 to 6 weeks; periodontal maintenance after",
+      "P: Next visit #1 and next visit #2"
+    ]),
+    "perio-maintenance": HY([
+      "S: Previous periodontal therapy (S/RP or surgery) and when",
+      "O: Periodontal charting: probing depths, bleeding, recession, mobility",
+      "O: Changes since the last visit: deeper, same or better; sites that bleed",
+      "Procedure: periodontal maintenance, full mouth; site-specific root planing where needed",
+      "Local antimicrobial placed (for example Arestin): tooth and site, or none"
+    ], [
+      "A: Periodontal status: stable or active disease, and where",
+      "P: Maintenance interval (every 3 or 4 months) and any referral",
+      "P: Next visit #1 and next visit #2"
+    ])
+  };
+  // S/RP quadrants for the cue card, file name and CDT codes: "" not set, "4" 4 or more teeth (D4341), "3" 1 to 3 teeth (D4342).
+  const SRP_Q = ["UR", "UL", "LL", "LR"];
+  const srpQ = { UR: "", UL: "", LL: "", LR: "" };
+  const srpLabel = () => SRP_Q.filter(q => srpQ[q]).map(q => q + (srpQ[q] === "4" ? " 4+" : " 1-3")).join(", ");
   const GROUPS = [
     { group: "General", prompts: PROCEDURE_PROMPTS, types: [
       { id: "general", name: "General" } ] },
@@ -2482,6 +2575,12 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       { id: "periodic-exam", name: "Periodic Exam", prompts: PROMPTS.periodicExam },
       { id: "new-patient-exam", name: "New Patient Exam", prompts: PROMPTS.newPatientExam },
       { id: "limited-exam", name: "Limited Exam" } ] },
+    { group: "Hygiene", prompts: HYG_PROMPTS.prophy, types: [
+      { id: "prophy", name: "Prophy", prompts: HYG_PROMPTS.prophy },
+      { id: "fmd", name: "Full Mouth Debridement (FMD)", prompts: HYG_PROMPTS.fmd },
+      { id: "sipi", name: "Scaling in the Presence of Inflammation", prompts: HYG_PROMPTS.sipi },
+      { id: "srp", name: "S/RP", proc: true, prompts: HYG_PROMPTS.srp },
+      { id: "perio-maintenance", name: "Perio Maintenance", prompts: HYG_PROMPTS["perio-maintenance"] } ] },
     { group: "Restorative", prompts: PROCEDURE_PROMPTS, types: [
       { id: "restorations", name: "Restorations" },
       { id: "crowns", name: "Crowns" },
@@ -2571,6 +2670,18 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       "other-consult": C(["Reason for the consult"], ["Findings related to the concern"], ["Diagnosis"], ["Options discussed", "No treatment (risks explained)"], [["Plan accepted", "Schedule treatment"], ["Thinking it over", "Follow-up call"]])
     });
   })();
+  // Cue Card Interactive lists for hygiene (Nick, Dec 15).
+  (() => {
+    const H = (subjective, objective, diagnosis, alternatives, next) => ({ subjective, objective, diagnosis, risks: ["Risks of no treatment: gum disease and bone loss progress", "Sensitivity or sore gums for a few days"], benefits: ["Healthier gums, less bleeding", "Lowers the risk of bone and tooth loss"], alternatives, next });
+    const S = ["Concerns since the last visit", "Medical history changes, medications, allergies", "Bleeding gums, sensitivity, bad breath", "Home care: brushing, flossing, water flosser", "Tobacco, diabetes, pregnancy"];
+    Object.assign(INTERACTIVE, {
+      "prophy": H(S, ["Plaque and calculus: light, moderate, heavy", "Bleeding on probing", "Probing depths 1 to 3 mm", "Stain"], ["Healthy gums", "Gingivitis, localized", "Gingivitis, generalized"], ["Prophy today", "Re-evaluate at next recall"], [["Healthy", "Recall in 6 months"], ["Gingivitis", "Recall in 3 to 4 months, home care coaching"], ["Pockets 4 mm or more", "Comprehensive periodontal evaluation, S/RP"]]),
+      "fmd": H(S, ["Heavy calculus prevents a full exam", "Areas that could not be probed", "Inflammation and bleeding"], ["Heavy deposits prevent comprehensive evaluation", "Gingivitis or periodontitis suspected"], ["Full mouth debridement now", "No treatment (risks explained)"], [["Debridement done", "Comprehensive evaluation and charting in 2 to 4 weeks"], ["Periodontitis suspected", "S/RP after evaluation"]]),
+      "sipi": H(S, ["Generalized bleeding on probing", "Moderate to severe inflammation", "Probing depths, no attachment loss", "Calculus and plaque"], ["Generalized moderate to severe gingivitis", "Gingival inflammation, no bone or attachment loss"], ["Scaling in the presence of inflammation", "Prophy only (may not resolve inflammation)", "No treatment (risks explained)"], [["Treated", "Re-evaluation in 4 to 6 weeks"], ["Resolved", "Recall in 3 to 4 months"]]),
+      "srp": H(S, ["Probing depths 4 mm or more (by quadrant)", "Bleeding on probing, suppuration", "Radiographic bone loss", "Mobility and furcations", "Subgingival calculus"], ["Periodontitis stage I to IV, grade A to C", "Localized or generalized", "Molar-incisor pattern"], ["Scaling and root planing", "Local antimicrobial (Arestin)", "Referral to a periodontist", "No treatment (risks explained)"], [["S/RP completed", "Re-evaluation in 4 to 6 weeks"], ["More quadrants needed", "Schedule the remaining quadrants"], ["Stable after re-evaluation", "Periodontal maintenance every 3 months"]]),
+      "perio-maintenance": H(S, ["Probing depths vs last visit", "Bleeding sites", "Recession and mobility", "Calculus"], ["Periodontitis, stable", "Periodontitis, active sites", "Peri-implant health or mucositis"], ["Periodontal maintenance", "Site-specific root planing", "Local antimicrobial (Arestin)", "Referral to a periodontist"], [["Stable", "Perio maintenance in 3 months"], ["Active sites", "Re-treat sites; re-evaluate in 4 to 6 weeks"], ["Worsening", "Periodontist referral"]])
+    });
+  })();
   // Extra prompts for single appointment types.
   const TYPE_LINES = {
     "crown-delivery": { assistant: ["Cement used (name)"], doctor: ["Fit, contacts and bite checked; excess cement removed"] },
@@ -2592,18 +2703,72 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     "sedation-consult": { assistant: ["S: Anxiety level, past sedation, sleep apnea or breathing problems"], doctor: ["O: Airway (Mallampati), weight; A: ASA class, sedation candidate or not; P: sedation type, NPO and driver instructions"] },
     "other-consult": { assistant: ["Name what the consult is for"] }
   };
-  const fileLabel = t => ((t.group === "Endo" && t.id === "full-treatment") ? "Endo Full Treatment" : t.name) + (t.id === "limited-exam" && reason ? ` (${reason.name})` : "");
+  const fileLabel1 = t => ((t.group === "Endo" && t.id === "full-treatment") ? "Endo Full Treatment" : t.name) + (t.id === "limited-exam" && reason ? ` (${reason.file || reason.name})` : "") + (t.id === "srp" && srpLabel() ? ` (${srpLabel()})` : "");
+  // Combined visits are named with every type, for example "Periodic Exam + Prophy".
+  const fileLabel = t => t && t.combo ? t.combo.map(fileLabel1).join(" + ") : fileLabel1(t);
   const cardTitle = (t, role) => `Katahdin Dental ${fileLabel(t)} ${ROLE_NAME[role]} Cue Card`;
   const baseLines = (t, role) => role === "assistant" ? [
     "Ask the patient's OK to record: \"Is it all right if we record today's visit to help write your notes?\" Then say \"patient consents to recording\"",
     "Say \"patient name\" with first initial and last name only, for HIPAA (for example, \"patient name J. Smith\"); spell difficult last names",
-    "Say \"assistant name\" and your first name (for example, \"assistant name Sarah\")",
+    t.group === "Hygiene" ? "Say \"hygienist name\" and your first name (for example, \"hygienist name Sarah\")" : "Say \"assistant name\" and your first name (for example, \"assistant name Sarah\")",
     ...((TYPE_LINES[t.id] || {}).assistant || []),
+    ...(t.id === "srp" && srpLabel() ? ["S/RP today: " + srpLabel().replace(/ 4\+/g, " (4 or more teeth)").replace(/ 1-3/g, " (1 to 3 teeth)") + "; confirm teeth and pocket depths in each"] : []),
     ...t.prompts.assistant,
     ...(t.id === "limited-exam" && reason ? reason.assistant : [])
   ] : [...t.prompts.doctor.map(l => /^Diagnosis and rationale for treatment$/.test(l) && (TYPE_LINES[t.id] || {}).dx ? TYPE_LINES[t.id].dx : l), ...((TYPE_LINES[t.id] || {}).doctor || []), ...(t.id === "limited-exam" && reason ? reason.doctor : [])];
   const ACTION_CUE = 'Follow-up for later? Say "create action item", then the task (for example, "create action item order an impression coping for #30")';
-  const defaultLines = (t, role) => [...(t.group === "Acadia" && t.id !== "orthotic-adjustment" ? acadiaLines(t, role) : baseLines(t, role)), ];
+  const ACADIA_OWN = ["orthotic-adjustment"];
+  const defaultLines1 = (t, role) => [...(t.group === "Acadia" && !ACADIA_OWN.includes(t.id) ? acadiaLines(t, role) : baseLines(t, role)), ];
+  // On a combined card a line already on the assistant's or hygienist's side is not repeated on the doctor's.
+  const defaultLines = (t, role) => {
+    if (!(t && t.combo)) return defaultLines1(t, role);
+    const mine = mergeCueLines(t.combo.map(p => defaultLines1(p, role)));
+    if (role !== "doctor") return mine;
+    const theirs = mergeCueLines(t.combo.map(p => defaultLines1(p, "assistant"))).map(cueWords);
+    return mine.filter(x => { const w = cueWords(x); return !w.size || !theirs.some(v => [...w].every(k => v.has(k))); });
+  };
+  // ---- Combined visits (Nick, Dec 15 2026): several appointment types in one visit ----
+  // One merged cue card in visit order (recording, S, O, A, treatment, P), with repeats and lines that another
+  // line already covers left out. The file name carries every type, so the chart note AI writes one note for all of them.
+  let comboExtras = [];
+  const partsOf = t => t ? (t.combo || [t]) : [];
+  const hasPart = id => partsOf(type).some(p => p.id === id);
+  const CUE_STOP = new Set(["and", "or", "the", "a", "an", "of", "in", "for", "by", "with", "to", "say", "it", "out", "e", "g"]);
+  const cueWords = s => new Set(String(s).replace(/^[SOAP]:\s*/, "").replace(/\([^)]*\)/g, " ").toLowerCase().replace(/#/g, " no ").match(/[a-z0-9]+/g)?.filter(w => !CUE_STOP.has(w)) || []);
+  const cueRank = s => /^(Ask the patient's OK to record|Say "(patient|assistant|hygienist) name")/.test(s) ? 0
+    : /^S:/.test(s) ? 1 : /^(O:|S\/RP today)/.test(s) ? 2 : /^(A:|Diagnosis)/.test(s) ? 3
+    : /^(Patient tolerance|Complications|Expected post-op|Oral hygiene instructions)/.test(s) ? 4.5
+    : /^Steri-pack/.test(s) ? 5 : /^(P:|Next visit|Prescriptions)/.test(s) ? 6 : 4;
+  // Pairs [covered, coveredBy]: when both are on the card, the first is dropped.
+  const CUE_COVERED = [[/^A: (Assessment \/ diagnosis|Diagnoses|Periodontal status)/, /^Diagnosis and rationale for treatment/], [/^Say "assistant name"/, /^Say "hygienist name"/], [/^P: Recall interval and any treatment needed/, /^P: Treatment (needed|plan)/]];
+  function mergeCueLines(lists){
+    const all = [];
+    lists.forEach(l => l.forEach(x => { if (!all.includes(x)) all.push(x); }));
+    const keep = all.filter((x, i) => {
+      if (CUE_COVERED.some(([a, b]) => a.test(x) && all.some(y => b.test(y)))) return false;
+      const w = cueWords(x); if (!w.size) return true;
+      return !all.some((y, j) => {
+        if (j === i) return false;
+        const v = cueWords(y);
+        if (v.size < w.size) return false;
+        for (const k of w) if (!v.has(k)) return false;
+        return v.size > w.size || y.length > x.length || (y.length === x.length && j < i);
+      });
+    });
+    return keep.map((x, i) => [x, i]).sort((a, b) => cueRank(a[0]) - cueRank(b[0]) || a[1] - b[1]).map(a => a[0]);
+  }
+  function makeCombo(parts){
+    if (parts.length < 2) return parts[0] || null;
+    const id = "combo:" + parts.map(p => p.id).join("+");
+    const ds = parts.map(p => INTERACTIVE[p.id]).filter(Boolean);
+    if (ds.length && !INTERACTIVE[id]) {
+      const m = {};
+      ["subjective", "objective", "diagnosis", "risks", "benefits", "alternatives"].forEach(k => { m[k] = mergeCueLines(ds.map(d => d[k] || [])); });
+      m.next = []; ds.forEach(d => (d.next || []).forEach(n => { if (!m.next.some(x => x[0] === n[0])) m.next.push(n); }));
+      INTERACTIVE[id] = m;
+    }
+    return { id, combo: parts, group: parts[0].group, name: parts.map(p => p.name).join(" + "), prompts: parts[0].prompts };
+  }
   // ---- Acadia cue cards: Simple / Moderate / Advanced detail, and a sleep apnea toggle (STOP-BANG only if not diagnosed) ----
   // Each line: [level 1-3, scope (b both, t TMD, a airway, n no OSA dx, y OSA dx), text]. Wording follows Dawson and Piper.
   const ACADIA_A = [
@@ -2661,7 +2826,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     return role === "assistant" ? [...baseLines(t, "assistant").slice(0, 2), ...rows] : rows;
   }
   function syncAcadiaRows(){
-    const show = !!(type && type.group === "Acadia" && type.id !== "orthotic-adjustment");
+    const show = partsOf(type).some(p => p.group === "Acadia" && !ACADIA_OWN.includes(p.id));
     ["acadiaCard","osaCard"].forEach(id => { const el = $(id); if (el) { el.classList.toggle("hidden", !show); el.style.display = show ? "" : "none"; } });
   }
   // Hover tips on cue card rows: short how-to text, plus simple drawn diagrams for Mallampati and turbinate grade.
@@ -2769,20 +2934,78 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     $("typeSelect").appendChild(og);
   });
   $("typeSelect").value = "";
+  // Appointment Type picker (Nick, Dec 15): sections open one at a time instead of one long list.
+  (() => {
+    const sel = $("typeSelect"), btn = $("typePick"), panel = $("typePanel");
+    const h = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    panel.innerHTML = `<div class="tp-note"><span><b>Check all that apply.</b> More than one makes one combined cue card and one chart note.</span><button type="button" class="tp-done">Done</button></div>` + GROUPS.map(g => `<div class="tg" data-g="${h(g.group)}"><button type="button" class="tg-h" aria-expanded="false">${h(g.group)}<span class="tg-count"></span><span class="chev" aria-hidden="true">&#9656;</span></button><div class="tg-list">${g.types.map(t => `<button type="button" role="menuitemcheckbox" aria-checked="false" data-t="${h(t.id)}">${h(t.name)}</button>`).join("")}</div></div>`).join("");
+    const openGroup = name => panel.querySelectorAll(".tg").forEach(el => { const on = el.dataset.g === name && !el.classList.contains("open"); el.classList.toggle("open", on); el.querySelector(".tg-h").setAttribute("aria-expanded", String(on)); });
+    const close = () => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+    const sync = () => {
+      const t = TYPES.find(x => x.id === sel.value);
+      const all = t ? [t, ...comboExtras] : [];
+      btn.innerHTML = !t ? "Select an appointment type…" : all.length > 1 ? all.map(x => h(x.name)).join(" + ") : `<span class="tg-name">${h(t.group)}</span>${h(t.name)}`;
+      btn.title = all.map(x => x.name).join(" + ");
+      btn.disabled = sel.disabled;
+      panel.querySelectorAll("[data-t]").forEach(b => { const on = all.some(x => x.id === b.dataset.t); b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
+      panel.querySelectorAll(".tg").forEach(g => { const n = g.querySelectorAll("[data-t].on").length; g.querySelector(".tg-count").textContent = n ? n + " checked" : ""; });
+    };
+    window.__tpSync = sync;
+    btn.onclick = e => {
+      e.stopPropagation();
+      if (!panel.hidden) return close();
+      panel.hidden = false; btn.setAttribute("aria-expanded", "true");
+      const t = TYPES.find(x => x.id === sel.value);
+      panel.querySelectorAll(".tg").forEach(el => el.classList.remove("open"));
+      if (t) openGroup(t.group);
+    };
+    panel.addEventListener("click", e => {
+      e.stopPropagation();
+      const hd = e.target.closest(".tg-h"); if (hd) { openGroup(hd.parentNode.dataset.g); return; }
+      if (e.target.closest(".tp-done")) { close(); return; }
+      const it = e.target.closest("[data-t]"); if (!it) return;
+      // Check all that apply (Nick, Dec 15): the first checked type leads; the rest join the same visit.
+      const id = it.dataset.t;
+      if (!sel.value) sel.value = id;
+      else if (id === sel.value) { const nx = comboExtras.shift(); sel.value = nx ? nx.id : ""; }
+      else if (comboExtras.some(x => x.id === id)) comboExtras = comboExtras.filter(x => x.id !== id);
+      else { const t = TYPES.find(x => x.id === id); if (t) comboExtras.push(t); }
+      sel.dispatchEvent(new Event("change")); sync();
+    });
+    document.addEventListener("click", e => { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn) close(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) { close(); btn.focus(); } });
+    sel.addEventListener("change", sync);
+    new MutationObserver(sync).observe(sel, { attributes: true, attributeFilter: ["disabled"] });
+    sync();
+  })();
   addPlaceholder($("reasonSelect"), "Select a reason…");
   REASONS.forEach(r => { const o = document.createElement("option"); o.value = r.id; o.textContent = r.name; $("reasonSelect").appendChild(o); });
-  function syncReasonRow(){ syncAcadiaRows(); const show = !!(type && type.id === "limited-exam"); $("reasonCard").classList.toggle("hidden", !show); if (!show) { reason = null; $("reasonSelect").value = ""; } }
+  function syncReasonRow(){ syncAcadiaRows(); syncSrpRow(); const show = hasPart("limited-exam"); $("reasonCard").classList.toggle("hidden", !show); if (!show) { reason = null; $("reasonSelect").value = ""; } }
   ["tierSelect","osaSelect"].forEach(id => { const k = "katahdin." + id, v = store.get(k); if (v && $(id).querySelector(`option[value="${v}"]`)) $(id).value = v; $(id).onchange = () => { store.set(k, $(id).value); closeEdit(); renderCue(); if (window.__buildLive) window.__buildLive(); }; });
   $("reasonSelect").onchange = () => {
     reason = REASONS.find(r => r.id === $("reasonSelect").value) || null;
     renderCue(); if (window.__buildLive) window.__buildLive(); updateReady();
   };
-  $("typeSelect").onchange = () => {
-    type = TYPES.find(t => t.id === $("typeSelect").value) || null;
+  function applyType(){
+    const base = TYPES.find(t => t.id === $("typeSelect").value) || null;
+    comboExtras = base ? comboExtras.filter(t => t.id !== base.id) : [];
+    type = base ? makeCombo([base, ...comboExtras]) : null;
     syncReasonRow();
     closeEdit(); renderCue(); renderHeader(); if (window.__buildLive) window.__buildLive();
     if (window.__syncAcadia) window.__syncAcadia();
-  };
+    if (window.__tpSync) window.__tpSync(); updateReady();
+  }
+  $("typeSelect").onchange = applyType;
+  // S/RP quadrants: one small choice per quadrant.
+  (() => {
+    $("srpCtl").innerHTML = SRP_Q.map(q => `<label>${q}<select data-q="${q}" aria-label="${q} quadrant"><option value="">–</option><option value="4">4+ teeth</option><option value="3">1-3 teeth</option></select></label>`).join("");
+    $("srpCtl").addEventListener("change", e => { const q = e.target.dataset.q; if (!q) return; srpQ[q] = e.target.value; closeEdit(); renderCue(); if (window.__buildLive) window.__buildLive(); });
+  })();
+  function syncSrpRow(){
+    const show = hasPart("srp"), el = $("srpCard");
+    el.classList.toggle("hidden", !show); el.style.display = show ? "" : "none";
+    if (!show) { SRP_Q.forEach(q => { srpQ[q] = ""; }); $("srpCtl").querySelectorAll("select").forEach(s => { s.value = ""; }); }
+  }
 
   function renderHeader(){ renderFolders(); if (afterInit) afterInit(); if (window.__loadActions) window.__loadActions(); }
   // Links to the chosen doctor's Recordings, Transcripts and Chart Notes folders in Drive.
@@ -2805,7 +3028,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   // After a recording saves: keep the doctor, clear the appointment type for the next patient.
   window.__katahdinNext = () => nextPatient();
   function nextPatient(){
-    $("typeSelect").value = ""; type = null; syncReasonRow();
+    $("typeSelect").value = ""; type = null; comboExtras = []; syncReasonRow(); if (window.__tpSync) window.__tpSync();
     closeEdit(); renderCue(); if (window.__buildLive) window.__buildLive();
     setStatus("Choose the next patient's appointment type.", "ok");
   }
@@ -2926,7 +3149,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     const m = [];
     if (!dest) m.push(["destCard", "Provider"]);
     if (!type) m.push(["typeCard", "Appointment Type"]);
-    else if (type.id === "limited-exam" && !reason) m.push(["reasonCard", "Limited Exam Reason"]);
+    else if (hasPart("limited-exam") && !reason) m.push(["reasonCard", "Limited Exam Reason"]);
     if (!$("dosInput").value) m.push(["dosCard", "Date of Service"]);
     return m;
   };
@@ -3132,7 +3355,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     { id:"xray", label:"Radiographs and findings", req:false, re:W("x-?ray","radiograph","\\bpa\\b","periapical","bitewing","\\bbwx?\\b","pano","cbct") },
     { id:"dx", label:"Diagnosis", req:true, re:W("diagnos","impression","consistent with") },
     { id:"anes", label:"Anesthetic: type and amount", req:"proc", re:W("lidocaine","xylocaine","articaine","septocaine","carbocaine","mepivacaine","marcaine","bupivacaine","carpule","anesthetic") },
-    { id:"service", label:"Service performed", req:"proc", re:W("placed","prepped","prepared","extracted","removed","restored","cemented","seated","filled","obturat","build-?up","sutur") },
+    { id:"service", label:"Service performed", req:"proc", re:W("placed","prepped","prepared","extracted","removed","restored","cemented","seated","filled","obturat","build-?up","sutur","scal(ed|ing)","root plan","debride","polish") },
     { id:"tol", label:"Patient tolerance", req:true, re:W("tolerated","did (well|great|fine)","comfortable") },
     { id:"comp", label:"Complications (or none)", req:true, re:W("complication","uneventful","no issues","without incident") },
     { id:"postop", label:"Post-op instructions", req:true, re:W("post-?op","instructions","aftercare","home care") },
@@ -3177,6 +3400,11 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     "full-treatment": [["Working lengths", W("working length","length")], ["Irrigant", W("irrigat","hypochlorite","bleach","naocl","chlorhexidine","edta")], ["Obturation", W("gutta","obturat","sealer")], ["Final restoration plan", W("crown","core","build-?up")]],
     "tmd": [["Joint and muscle findings", W("jaw","joint","tmj","click","pop","muscle")], ["Range of motion", W("opening","range of motion","\\bmm\\b","millimet")], ["Appliance or plan", W("appliance","splint","guard")]],
     "airway": [["Sleep / breathing complaints", W("snor","sleep","apnea","breath","tired")], ["Referral or sleep study", W("refer","sleep study","physician")], ["Appliance plan", W("appliance","oral appliance","mandibular")]],
+    "prophy": [["Plaque and calculus", W("calculus","tartar","plaque","build-?up","stain")], ["Polish and fluoride", W("polish","fluoride","varnish")], ["Home care instructions", W("floss","brush","water ?pik","water flosser","home care","oral hygiene")]],
+    "fmd": [["Why a full exam can't be done today", W("can'?t","cannot","could not","unable","too much","heavy")], ["Debridement done", W("debride","gross","ultrasonic","cavitron","scal")], ["Return for evaluation", W("come back","return","re-?evaluat","comprehensive")]],
+    "sipi": [["Bleeding and inflammation", W("inflam","bleed","swollen","red")], ["Probing depths", W("probing","pocket","\\bmm\\b","millimet")], ["Re-evaluation", W("re-?evaluat","recheck","come back","four to six","4 to 6")]],
+    "srp": [["Quadrants treated", W("quadrant","upper right","upper left","lower right","lower left")], ["Probing depths", W("probing","pocket","\\bmm\\b","millimet")], ["Local antimicrobial (or none)", W("arestin","minocycline","antimicrobial","periochip","atridox","no arestin")], ["Re-evaluation in 4 to 6 weeks", W("re-?evaluat","four to six","4 to 6","six weeks","6 weeks")]],
+    "perio-maintenance": [["Changes since last visit", W("deeper","improved","better","same","stable","worse")], ["Bleeding sites", W("bleed")], ["Maintenance interval", W("three months","3 months","four months","4 months","interval","recall")]],
     "airway-tmd": [["Joint and muscle findings", W("jaw","joint","tmj","click","muscle")], ["Sleep / breathing complaints", W("snor","sleep","apnea","breath")], ["Referral or sleep study", W("refer","sleep study","physician")], ["Appliance plan", W("appliance","splint","guard")]]
   };
   let liveItems = [], liveFinal = "", livePartial = "", liveWs = null, liveCtx = null, liveProc = null, livePaused = false, liveRefusal = false;
@@ -3187,11 +3415,11 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   $("liveOn").onchange = () => { store.set("katahdin.liveOn", $("liveOn").checked ? "on" : "off"); renderLive(); };
   function liveState(t, cls){ const el = $("liveState"); el.textContent = t; el.className = "pill" + (cls ? " " + cls : ""); }
   function buildLive(){
-    const proc = !!(type && PROC_GROUPS.includes(type.group));
+    const proc = partsOf(type).some(p => PROC_GROUPS.includes(p.group) || p.proc);
     const mk = (x, req, group) => ({ id:x.id, label:x.label, re:x.re, req, group, st:"open" });
     liveItems = CORE.map(x => mk(x, x.req === "proc" ? proc : !!x.req, "Every appointment"));
     CONSENT.forEach(x => liveItems.push(mk(x, proc, "Informed consent")));
-    (type && EXTRA[type.id] || []).forEach((e, i) => liveItems.push({ id:"x" + i, label:e[0], re:e[1], req:false, group:(type ? fileLabel(type) : "") + " details", st:"open" }));
+    partsOf(type).flatMap(p => EXTRA[p.id] || []).filter((e, i, a) => a.findIndex(x => x[0] === e[0]) === i).forEach((e, i) => liveItems.push({ id:"x" + i, label:e[0], re:e[1], req:false, group:(type ? fileLabel(type) : "") + " details", st:"open" }));
     REFUSAL.forEach(x => liveItems.push(Object.assign(mk(x, true, "If treatment is declined"), { refusal:true })));
     liveFinal = ""; livePartial = ""; liveRefusal = false; $("liveHeard").textContent = ""; panelOpen = {}; panelAuto = {}; panelPicks = {};
     linkRows();
@@ -4287,7 +4515,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   function isAcadiaNote(){ return /Appointment Type:\s*\**\s*(Airway|TMD)/i.test($("noteText").value); }
   function syncAcadia(){
     const hasNote = !!$("noteText").value.trim();
-    const a = (type && type.group === "Acadia") || (hasNote && isAcadiaNote());
+    const a = partsOf(type).some(p => p.group === "Acadia") || (hasNote && isAcadiaNote());
     $("lmnCard").hidden = !a;
     $("lmnBtn").disabled = !hasNote;
     $("lmnCardState").textContent = hasNote ? "Drafts a letter to the insurer from this visit's chart note." : "For Acadia visits. Ready once the chart note is done.";
@@ -4481,6 +4709,19 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     if (/periodic exam/.test(type)) add("D0120");
     if (/new patient exam|comprehensive/.test(type)) add("D0150");
     if (/limited exam/.test(type) || /consult/.test(type)) add(/consult/.test(type) ? "D9310" : "D0140");
+    // Hygiene (Nick, Dec 15)
+    if (/\bprophy/.test(type)) add("D1110", /\b(child|kid|years? old)\b/.test(low) ? "confirm; D1120 if a child" : "adult; D1120 if a child");
+    if (/debridement|\bfmd\b/.test(type)) add("D4355");
+    if (/presence of inflammation|\bsipi\b/.test(type)) add("D4346");
+    if (/s\/rp|\bsrp\b|root planing/.test(type)) {
+      const qs = ((t.match(/Appointment Type:[^\n]*S\/RP \(([^)]*)\)/i) || [])[1] || "");
+      const four = (qs.match(/\b(UR|UL|LL|LR) 4\+/g) || []).map(x => x.slice(0, 2)), few = (qs.match(/\b(UR|UL|LL|LR) 1-3/g) || []).map(x => x.slice(0, 2));
+      if (four.length) add("D4341", four.join(", ") + " (one per quadrant)");
+      if (few.length) add("D4342", few.join(", ") + " (one per quadrant)");
+      if (!four.length && !few.length) add("D4341", "per quadrant with 4+ teeth; D4342 for 1 to 3 teeth; confirm quadrants");
+    }
+    if (/perio(dontal)? maintenance/.test(type)) add("D4910");
+    if (/arestin|minocycline microspheres/.test(low)) add("D4381", (allTeeth || "") + " per tooth, confirm");
     // Radiographs taken
     if (/\bcbct\b|cone beam/.test(low)) add("D0367", "confirm field of view");
     if (/panoramic|\bpano\b/.test(low)) add("D0330");

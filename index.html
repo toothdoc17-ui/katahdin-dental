@@ -952,7 +952,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   </svg>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer. Then it is one click away for every patient. In Chrome, press Ctrl+D (Cmd+D on a Mac).">&#128278;</span>
-  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.28</small></h1>
+  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.29</small></h1>
 </header>
 <main class="stack">
   <section class="pitch" aria-label="What this app does">
@@ -2161,6 +2161,8 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     ]
   };
   const GROUPS = [
+    { group: "General", prompts: PROCEDURE_PROMPTS, types: [
+      { id: "general", name: "General" } ] },
     { group: "Exams", prompts: PROMPTS.limitedExam, types: [
       { id: "periodic-exam", name: "Periodic Exam", prompts: PROMPTS.periodicExam },
       { id: "new-patient-exam", name: "New Patient Exam", prompts: PROMPTS.newPatientExam },

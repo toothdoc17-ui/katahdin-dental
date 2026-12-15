@@ -1099,9 +1099,6 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
 .tg-list button.on[data-t]::before{content:"\2713";border-color:var(--accent);background:var(--accent);color:#fff;font-size:11px;line-height:11px;text-align:center;font-weight:700}
 .tg-h .tg-count{margin-left:auto;margin-right:8px;font-size:.8rem;font-weight:600;color:var(--accent)}
 .tg-list button:disabled{opacity:.45;cursor:default}
-#srpCard .sctl{gap:6px;flex-wrap:wrap}
-#srpCard select{width:auto;min-width:0;padding:6px 34px 6px 8px}
-#srpCard label{display:inline-flex;align-items:center;gap:4px;font-size:.9rem}
 /* Colored buttons everywhere */
 .btn.done-btn{background:#dcf3e7;border-color:#7cc9a3;color:#0b5a3c;font-weight:600}
 .btn.arch-btn{background:#fdebd6;border-color:#efb27a;color:#8a4310;font-weight:600}
@@ -1178,10 +1175,6 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     <div class="srow reasonrow hidden" id="reasonCard">
       <div class="slabel"><b>Limited Exam Reason</b><span class="tag req">Required</span><span class="info" tabindex="0" data-tip="Keeps a focused visit focused. Picks a cue card and chart note template made for this kind of visit, and adds the reason to the file name.">i</span></div>
       <div class="sctl"><select id="reasonSelect" aria-label="Limited Exam reason"></select></div>
-    </div>
-    <div class="srow subrow hidden" id="srpCard" style="display:none">
-      <div class="slabel"><b>S/RP Quadrants</b><span class="tag req">Required</span><span class="info" tabindex="0" data-tip="Pick each quadrant being treated and how many teeth in it have pockets of 4 mm or more. 4 or more teeth is D4341; 1 to 3 teeth is D4342. Leave the others blank. Needed before recording. The choice goes on the cue card, the file name and the suggested CDT codes.">i</span></div>
-      <div class="sctl" id="srpCtl"></div>
     </div>
     <div class="srow" id="dosCard">
       <div class="slabel"><b>Date of Service</b><span class="tag">Default: today</span><span class="info" tabindex="0" data-tip="Keeps the chart note dated correctly. Defaults to today; pick another date to write a note for an earlier visit.">i</span></div>
@@ -2377,8 +2370,10 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
         "O: Extraoral and intraoral exam, including oral cancer screening",
         "O: Teeth: caries, by tooth number",
         "O: Gums: probing, bleeding, recession",
+        "O: Existing restorations: condition, by tooth number",
         "O: Radiographic findings",
         "A: Assessment / diagnosis",
+        "A: Caries risk (low, moderate, high) and periodontal status",
         "P: Treatment needed, priority, recall",
         "P: Prescriptions (or none)",
         "P: Next visit #1 and next visit #2"
@@ -2398,9 +2393,10 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
         "O: Intraoral soft tissue findings",
         "O: Teeth: existing restorations, caries and missing teeth, by tooth number",
         "O: Periodontal findings: probing, bleeding, recession, mobility",
-        "O: Occlusion",
+        "O: Occlusion, wear and TMJ",
         "O: Radiographic findings",
         "A: Diagnoses",
+        "A: Caries risk (low, moderate, high) and periodontal diagnosis (stage and grade, if periodontitis)",
         "P: Treatment plan options and order, patient's decision, referrals",
         "P: Prescriptions (or none)",
         "P: Next visit #1 and next visit #2"
@@ -2552,7 +2548,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     ]),
     srp: HY([
       "O: Periodontal charting: probing depths, bleeding, recession, mobility, furcations",
-      "O: Quadrants treated and number of teeth with pockets 4 mm or more in each",
+      "S/RP quadrants: say each quadrant treated (upper right, upper left, lower left, lower right) and how many teeth in it have pockets of 4 mm or more (4 or more teeth, or 1 to 3)",
       "LA: local anesthetic type, amount and injection site (e.g. \"two carpules of lidocaine, IANB\"); say \"no positive aspiration noted\"",
       "Procedure: scaling and root planing by quadrant, instruments used (hand, ultrasonic)",
       "Local antimicrobial placed (for example Arestin): tooth and site, or none"
@@ -2575,10 +2571,6 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       "P: Next visit #1 and next visit #2"
     ])
   };
-  // S/RP quadrants for the cue card, file name and CDT codes: "" not set, "4" 4 or more teeth (D4341), "3" 1 to 3 teeth (D4342).
-  const SRP_Q = ["UR", "UL", "LL", "LR"];
-  const srpQ = { UR: "", UL: "", LL: "", LR: "" };
-  const srpLabel = () => SRP_Q.filter(q => srpQ[q]).map(q => q + (srpQ[q] === "4" ? " 4+" : " 1-3")).join(", ");
   const GROUPS = [
     { group: "General", prompts: PROCEDURE_PROMPTS, types: [
       { id: "general", name: "General" } ] },
@@ -2697,16 +2689,21 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   })();
   // Extra prompts for single appointment types.
   const TYPE_LINES = {
-    "crown-delivery": { assistant: ["Cement used (name)"], doctor: ["Fit, contacts and bite checked; excess cement removed"] },
-    "implant-crown-impression": { assistant: ["Impression coping or scan body (type and platform)", "Shade"], doctor: ["Integration confirmed; open tray, closed tray or scan; seat confirmed on radiograph; healing abutment replaced"] },
-    "implant-crown-delivery": { assistant: ["Abutment: manufacturer, REF, lot", "Screw-retained or cemented; cement name if cemented"], doctor: ["Torque (Ncm), seat confirmed on radiograph, access hole sealed or excess cement removed, bite checked"] },
-    "restorations": { assistant: ["Please specify restoration type (for example, composite restoration, two surface)"] },
+    "crown-delivery": { assistant: ["Cement used (name)"] },
+    "crowns": { assistant: ["Shade (and stump shade)", "Lab prescription: lab name and material"] },
+    "build-ups": { assistant: ["Build-up material and bonding system (name)"] },
+    "implant-crown-impression": { assistant: ["Impression coping or scan body (type and platform)", "Shade", "Lab prescription: lab name, abutment and crown material"] },
+    "implant-crown-delivery": { assistant: ["Abutment: manufacturer, REF, lot", "Screw-retained or cemented; cement name if cemented"] },
+    "restorations": { assistant: ["Please specify restoration type (for example, composite restoration, two surface)", "Material and shade (for example, composite A2)"] },
     "extractions": { dx: "Diagnosis and rationale for treatment: reason for extraction" },
-    "implants": { assistant: [...IMPLANT_IDS, ...GRAFT_IDS.map(x => x + " (if a graft is used)")], doctor: ["Implant site, diameter and length, insertion torque, one-stage (healing cap) or two-stage (cover screw), any graft"] },
-    "ridge-preservation": { assistant: [...GRAFT_IDS, MEMBRANE_ID], doctor: ["Socket site, graft material, membrane, sutures"] },
-    "sinus-lift": { assistant: [...GRAFT_IDS, MEMBRANE_ID], doctor: ["Approach (crestal or lateral window), sinus membrane intact or torn, graft, sutures"] },
-    "ridge-augmentation": { assistant: [...GRAFT_IDS, MEMBRANE_ID], doctor: ["Site and defect (width or height), graft and membrane, tacks or screws, sutures"] },
-    "biopsy": { assistant: ["Specimen jar labeled and lab form filled out"], doctor: ["Lesion site, size and look, biopsy type, specimen sent to lab"] },
+    "surgical-extractions": { dx: "Diagnosis and rationale for treatment: reason for extraction" },
+    "pulpectomy": { dx: "Diagnosis and rationale for treatment: pulp and periapical diagnosis (for example, symptomatic irreversible pulpitis, symptomatic apical periodontitis)" },
+    "full-treatment": { dx: "Diagnosis and rationale for treatment: pulp and periapical diagnosis (for example, symptomatic irreversible pulpitis, symptomatic apical periodontitis)" },
+    "implants": { assistant: [...IMPLANT_IDS, ...GRAFT_IDS.map(x => x + " (if a graft is used)")] },
+    "ridge-preservation": { assistant: [...GRAFT_IDS, MEMBRANE_ID] },
+    "sinus-lift": { assistant: [...GRAFT_IDS, MEMBRANE_ID] },
+    "ridge-augmentation": { assistant: [...GRAFT_IDS, MEMBRANE_ID] },
+    "biopsy": { assistant: ["Specimen jar labeled and lab form filled out"] },
     "other-surgery": { assistant: ["Name the procedure being done"] },
     "implant-consult": { doctor: ["Site(s), CBCT bone height and width, nerve or sinus, graft needed or not"] },
     "fmr-consult": { doctor: ["Bite, wear, vertical dimension, TMJ; records needed (mounted models, photos, wax-up)"] },
@@ -2716,7 +2713,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     "sedation-consult": { assistant: ["S: Anxiety level, past sedation, sleep apnea or breathing problems"], doctor: ["O: Airway (Mallampati), weight; A: ASA class, sedation candidate or not; P: sedation type, NPO and driver instructions"] },
     "other-consult": { assistant: ["Name what the consult is for"] }
   };
-  const fileLabel1 = t => ((t.group === "Endo" && t.id === "full-treatment") ? "Endo Full Treatment" : t.name) + (t.id === "limited-exam" && reason ? ` (${reason.file || reason.name})` : "") + (t.id === "srp" && srpLabel() ? ` (${srpLabel()})` : "");
+  const fileLabel1 = t => ((t.group === "Endo" && t.id === "full-treatment") ? "Endo Full Treatment" : t.name) + (t.id === "limited-exam" && reason ? ` (${reason.file || reason.name})` : "");
   // Combined visits are named with every type, for example "Periodic Exam + Prophy".
   const fileLabel = t => t && t.combo ? t.combo.map(fileLabel1).join(" + ") : fileLabel1(t);
   const cardTitle = (t, role) => `Katahdin Dental ${fileLabel(t)} ${ROLE_NAME[role]} Cue Card`;
@@ -2725,10 +2722,133 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     "Say \"patient name\" with first initial and last name only, for HIPAA (for example, \"patient name J. Smith\"); spell difficult last names",
     t.group === "Hygiene" ? "Say \"hygienist name\" and your first name (for example, \"hygienist name Sarah\")" : "Say \"assistant name\" and your first name (for example, \"assistant name Sarah\")",
     ...((TYPE_LINES[t.id] || {}).assistant || []),
-    ...(t.id === "srp" && srpLabel() ? ["S/RP today: " + srpLabel().replace(/ 4\+/g, " (4 or more teeth)").replace(/ 1-3/g, " (1 to 3 teeth)") + "; confirm teeth and pocket depths in each"] : []),
     ...t.prompts.assistant,
     ...(t.id === "limited-exam" && reason ? reason.assistant : [])
-  ] : [...t.prompts.doctor.map(l => /^Diagnosis and rationale for treatment$/.test(l) && (TYPE_LINES[t.id] || {}).dx ? TYPE_LINES[t.id].dx : l), ...((TYPE_LINES[t.id] || {}).doctor || []), ...(t.id === "limited-exam" && reason ? reason.doctor : [])];
+  ] : [...t.prompts.doctor.flatMap(l => /^Procedure: done step by step/.test(l) && PROC_STEPS[t.id] ? PROC_STEPS[t.id] : [/^Diagnosis and rationale for treatment$/.test(l) && (TYPE_LINES[t.id] || {}).dx ? TYPE_LINES[t.id].dx : l]), ...((TYPE_LINES[t.id] || {}).doctor || []), ...(t.id === "limited-exam" && reason ? reason.doctor : [])];
+  // Procedure steps per appointment type (Nick, Dec 15 2026): what the doctor says so the note describes the procedure.
+  const PROC_STEPS = {
+    "restorations": [
+      "Isolation: rubber dam, Isolite or cotton rolls",
+      "Tooth and surfaces restored (for example, #30 MOD)",
+      "Decay removal and prep: how deep (near the nerve or not)",
+      "Liner or base, if used (for example, Vitrebond)",
+      "Etch and bond (system), material and shade placed, cured",
+      "Finished and polished; bite and contacts checked (floss)"
+    ],
+    "crowns": [
+      "Tooth number(s): crown or bridge (abutments and pontic), and material (zirconia, e.max, PFM, gold)",
+      "Old restoration and decay removed; build-up if needed",
+      "Preparation: reduction and margin type",
+      "Gum retraction: cord or paste",
+      "Final impression or digital scan, opposing and bite registration",
+      "Temporary: material and temporary cement; bite and contacts checked"
+    ],
+    "crown-delivery": [
+      "Temporary removed; prep cleaned",
+      "Try-in: margins, contacts (floss) and fit checked; patient approved shade and look",
+      "Cemented or bonded (cement name); excess cement removed",
+      "Bite checked and adjusted, polished; radiograph of margins if taken"
+    ],
+    "build-ups": [
+      "Why a build-up is needed: remaining tooth structure, to retain the crown",
+      "Isolation: rubber dam, Isolite or cotton rolls",
+      "Post or pins, if used (type and size)",
+      "Build-up material (for example, composite core), bonded and cured"
+    ],
+    "implant-crown-impression": [
+      "Healing abutment removed; gum tissue healthy",
+      "Implant integration confirmed: no mobility, no pain",
+      "Impression coping or scan body seated; seat confirmed on radiograph",
+      "Open tray, closed tray or digital scan; opposing and bite",
+      "Healing abutment replaced"
+    ],
+    "implant-crown-delivery": [
+      "Healing abutment removed; gum tissue healthy",
+      "Abutment and crown seated; seat confirmed on radiograph",
+      "Abutment screw torqued (Ncm)",
+      "Screw access sealed (tape and composite), or crown cemented and excess cement removed",
+      "Contacts and bite checked and adjusted"
+    ],
+    "extractions": [
+      "Tooth number(s) removed",
+      "Elevators and forceps used; tooth removed whole, or any root tip left and why",
+      "Socket curetted and irrigated",
+      "Hemostasis: gauze pressure, any hemostatic agent",
+      "Sutures: type and number, or none"
+    ],
+    "surgical-extractions": [
+      "Why a surgical extraction: impacted, broken at the gumline, curved or long roots",
+      "Flap: incision and where",
+      "Bone removal and tooth sectioning with the handpiece",
+      "Tooth and all roots removed, or any root tip left and why",
+      "Socket irrigated with saline; sharp bone smoothed; graft if placed",
+      "Sutures: type and number; hemostasis",
+      "Nerve and sinus: no problems noted, or what happened"
+    ],
+    "implants": [
+      "Incision and flap, or flapless or guided (surgical guide)",
+      "Osteotomy: drills to final size, with irrigation",
+      "Implant placed: site, diameter and length, depth to the bone",
+      "Insertion torque (Ncm) and stability (ISQ, if measured)",
+      "Cover screw (two-stage) or healing abutment (one-stage), size",
+      "Bone graft and membrane, if used",
+      "Sutures (type) and post-op radiograph"
+    ],
+    "ridge-preservation": [
+      "Tooth removed, or socket debrided and irrigated",
+      "Graft material packed into the socket",
+      "Membrane or collagen plug placed",
+      "Sutures (type)"
+    ],
+    "sinus-lift": [
+      "Approach: crestal (osteotome) or lateral window",
+      "Sinus membrane lifted: intact, or perforation and repair",
+      "Graft material placed; membrane over the window",
+      "Implant placed at the same time, or later",
+      "Sutures (type); sinus precautions given (no nose blowing, sneeze with the mouth open)"
+    ],
+    "ridge-augmentation": [
+      "Flap and site; defect width or height (mm)",
+      "Site prepared (decortication)",
+      "Graft and membrane placed; tacks or screws",
+      "Tension-free closure; sutures (type)"
+    ],
+    "crown-lengthening": [
+      "Tooth number(s) and why: decay below the gum, short crown, or gum line",
+      "Flap and incisions",
+      "Bone removed (osseous recontouring), mm from the planned margin",
+      "Gum tissue removed or repositioned",
+      "Sutures (type) and periodontal dressing, if used",
+      "Healing time before the final crown (for example, 6 to 12 weeks)"
+    ],
+    "biopsy": [
+      "Lesion: site, size (mm), color and texture, how long it has been there",
+      "Biopsy type: excisional or incisional; margins",
+      "Specimen in formalin, sent to the lab (lab name)",
+      "Hemostasis and sutures (type)",
+      "How and when the patient will get the results"
+    ],
+    "pulpectomy": [
+      "Isolation: rubber dam",
+      "Access opening; canals found",
+      "Instrumentation procedure described: pulp removed, files used and length if measured",
+      "Irrigation: irrigant used (for example, sodium hypochlorite)",
+      "Intracanal medicament placed (for example, calcium hydroxide)",
+      "Temporary filling (material)",
+      "Plan: return to complete the root canal, or referral"
+    ],
+    "full-treatment": [
+      "Isolation: rubber dam",
+      "Access opening; number of canals found (for example, MB, MB2, DB, P)",
+      "Working length per canal (mm and reference point), by apex locator and radiograph",
+      "Instrumentation procedure described: file system and final file size per canal",
+      "Irrigation: irrigants used (for example, sodium hypochlorite, EDTA) and activation",
+      "Obturation procedure described: canals dried, technique (for example, warm vertical, single cone), gutta-percha and sealer",
+      "Final radiograph: fill quality",
+      "Access sealed: temporary or core build-up material",
+      "Crown or final restoration recommended, and when"
+    ]
+  };
   const ACTION_CUE = 'Follow-up for later? Say "create action item", then the task (for example, "create action item order an impression coping for #30")';
   const ACADIA_OWN = ["orthotic-adjustment"];
   const defaultLines1 = (t, role) => [...(t.group === "Acadia" && !ACADIA_OWN.includes(t.id) ? acadiaLines(t, role) : baseLines(t, role)), ];
@@ -2749,11 +2869,11 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   const CUE_STOP = new Set(["and", "or", "the", "a", "an", "of", "in", "for", "by", "with", "to", "say", "it", "out", "e", "g"]);
   const cueWords = s => new Set(String(s).replace(/^[SOAP]:\s*/, "").replace(/\([^)]*\)/g, " ").toLowerCase().replace(/#/g, " no ").match(/[a-z0-9]+/g)?.filter(w => !CUE_STOP.has(w)) || []);
   const cueRank = s => /^(Ask the patient's OK to record|Say "(patient|assistant|hygienist) name")/.test(s) ? 0
-    : /^S:/.test(s) ? 1 : /^(O:|S\/RP today)/.test(s) ? 2 : /^(A:|Diagnosis)/.test(s) ? 3
+    : /^S:/.test(s) ? 1 : /^O:/.test(s) ? 2 : /^(A:|Diagnosis)/.test(s) ? 3
     : /^(Patient tolerance|Complications|Expected post-op|Oral hygiene instructions)/.test(s) ? 4.5
     : /^Steri-pack/.test(s) ? 5 : /^(P:|Next visit|Prescriptions)/.test(s) ? 6 : 4;
   // Pairs [covered, coveredBy]: when both are on the card, the first is dropped.
-  const CUE_COVERED = [[/^A: (Assessment \/ diagnosis|Diagnoses|Periodontal status)/, /^Diagnosis and rationale for treatment/], [/^Say "assistant name"/, /^Say "hygienist name"/], [/^P: Recall interval and any treatment needed/, /^P: Treatment (needed|plan)/]];
+  const CUE_COVERED = [[/^A: (Assessment \/ diagnosis|Diagnoses|Periodontal status)/, /^Diagnosis and rationale for treatment/], [/^Say "assistant name"/, /^Say "hygienist name"/], [/^P: Recall interval and any treatment needed/, /^P: Treatment (needed|plan)/], [/^A: Periodontal status/, /^A: Caries risk .*periodontal/]];
   function mergeCueLines(lists){
     const all = [];
     lists.forEach(l => l.forEach(x => { if (!all.includes(x)) all.push(x); }));
@@ -2993,7 +3113,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   })();
   addPlaceholder($("reasonSelect"), "Select a reason…");
   REASONS.forEach(r => { const o = document.createElement("option"); o.value = r.id; o.textContent = r.name; $("reasonSelect").appendChild(o); });
-  function syncReasonRow(){ syncAcadiaRows(); syncSrpRow(); const show = hasPart("limited-exam"); $("reasonCard").classList.toggle("hidden", !show); if (!show) { reason = null; $("reasonSelect").value = ""; } }
+  function syncReasonRow(){ syncAcadiaRows(); const show = hasPart("limited-exam"); $("reasonCard").classList.toggle("hidden", !show); if (!show) { reason = null; $("reasonSelect").value = ""; } }
   ["tierSelect","osaSelect"].forEach(id => { const k = "katahdin." + id, v = store.get(k); if (v && $(id).querySelector(`option[value="${v}"]`)) $(id).value = v; $(id).onchange = () => { store.set(k, $(id).value); closeEdit(); renderCue(); if (window.__buildLive) window.__buildLive(); }; });
   $("reasonSelect").onchange = () => {
     reason = REASONS.find(r => r.id === $("reasonSelect").value) || null;
@@ -3009,16 +3129,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     if (window.__tpSync) window.__tpSync(); updateReady();
   }
   $("typeSelect").onchange = applyType;
-  // S/RP quadrants: one small choice per quadrant.
-  (() => {
-    $("srpCtl").innerHTML = SRP_Q.map(q => `<label>${q}<select data-q="${q}" aria-label="${q} quadrant"><option value="">–</option><option value="4">4+ teeth</option><option value="3">1-3 teeth</option></select></label>`).join("");
-    $("srpCtl").addEventListener("change", e => { const q = e.target.dataset.q; if (!q) return; srpQ[q] = e.target.value; closeEdit(); renderCue(); if (window.__buildLive) window.__buildLive(); updateReady(); });
-  })();
-  function syncSrpRow(){
-    const show = hasPart("srp"), el = $("srpCard");
-    el.classList.toggle("hidden", !show); el.style.display = show ? "" : "none";
-    if (!show) { SRP_Q.forEach(q => { srpQ[q] = ""; }); $("srpCtl").querySelectorAll("select").forEach(s => { s.value = ""; }); }
-  }
+
 
   function renderHeader(){ renderFolders(); if (afterInit) afterInit(); if (window.__loadActions) window.__loadActions(); }
   // Links to the chosen doctor's Recordings, Transcripts and Chart Notes folders in Drive.
@@ -3163,13 +3274,12 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     if (!dest) m.push(["destCard", "Provider"]);
     if (!type) m.push(["typeCard", "Appointment Type"]);
     else if (hasPart("limited-exam") && !reason) m.push(["reasonCard", "Limited Exam Reason"]);
-    if (hasPart("srp") && !srpLabel()) m.push(["srpCard", "S/RP Quadrants"]);
     if (!$("dosInput").value) m.push(["dosCard", "Date of Service"]);
     return m;
   };
   function updateReady(){
     const m = missingSelections();
-    ["destCard","typeCard","reasonCard","srpCard","dosCard"].forEach(id => $(id).classList.toggle("need", m.some(x => x[0] === id)));
+    ["destCard","typeCard","reasonCard","dosCard"].forEach(id => $(id).classList.toggle("need", m.some(x => x[0] === id)));
     if (rec && rec.state === "recording") return;
     $("recBtn").classList.toggle("blocked", m.length > 0);
     $("recBtn").disabled = false;
@@ -3369,7 +3479,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     { id:"xray", label:"Radiographs and findings", req:false, re:W("x-?ray","radiograph","\\bpa\\b","periapical","bitewing","\\bbwx?\\b","pano","cbct") },
     { id:"dx", label:"Diagnosis", req:true, re:W("diagnos","impression","consistent with") },
     { id:"anes", label:"Anesthetic: type and amount", req:"proc", re:W("lidocaine","xylocaine","articaine","septocaine","carbocaine","mepivacaine","marcaine","bupivacaine","carpule","anesthetic") },
-    { id:"service", label:"Service performed", req:"proc", re:W("placed","prepped","prepared","extracted","removed","restored","cemented","seated","filled","obturat","build-?up","sutur","scal(ed|ing)","root plan","debride","polish") },
+    { id:"service", label:"Service performed", req:"proc", re:W("placed","prepped","prepared","extracted","removed","restored","cemented","seated","filled","obturat","instrument","build-?up","sutur","scal(ed|ing)","root plan","debride","polish") },
     { id:"tol", label:"Patient tolerance", req:true, re:W("tolerated","did (well|great|fine)","comfortable") },
     { id:"comp", label:"Complications (or none)", req:true, re:W("complication","uneventful","no issues","without incident") },
     { id:"postop", label:"Post-op instructions", req:true, re:W("post-?op","instructions","aftercare","home care") },
@@ -3399,26 +3509,27 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     "crown-delivery": [["Fit and contacts", W("fit","contact","margin","floss")], ["Bite checked", W("bite","occlus")], ["Cement", W("cement")]],
     "implant-crown-impression": [["Impression coping or scan body", W("coping","scan body","impression","scan")], ["Shade", W("shade")], ["Healing abutment replaced", W("healing abutment","healing cap")]],
     "implant-crown-delivery": [["Torque", W("torque","newton","\\bncm\\b")], ["Seat confirmed", W("radiograph","x-?ray","\\bpa\\b","seat")], ["Bite checked", W("bite","occlus")]],
-    "crowns": [["Impression or scan", W("impression","scan")], ["Shade", W("shade")], ["Temporary", W("temp")], ["Cement", W("cement")]],
-    "build-ups": [["Build-up material", W("core","composite","flowable","build-?up material")], ["Post or pins", W("\\bpost\\b","\\bpins?\\b")]],
+    "crowns": [["Margin and retraction", W("margin","chamfer","shoulder","retraction","cord")], ["Impression or scan", W("impression","scan")], ["Shade", W("shade")], ["Temporary", W("temp")], ["Cement", W("cement")]],
+    "build-ups": [["Build-up material", W("core","composite","flowable","build-?up material")], ["Post or pins", W("\\bpost\\b","\\bpins?\\b")], ["Isolation", W("isolat","rubber dam","isolite")]],
+    "surgical-extractions": [["Flap", W("flap","incision","envelope","releasing")], ["Bone removal or sectioning", W("bone","section","split","handpiece","bur")], ["Hemostasis", W("gauze","hemostasis","bleeding")], ["Sutures", W("sutur")], ["Dry socket / nerve risks", W("dry socket","nerve","numb\\b","numbness","paresthesia","sinus")]],
     "extractions": [["Simple or surgical", W("simple","surgical","section","bone")], ["Hemostasis", W("gauze","hemostasis","bleeding")], ["Sutures", W("sutur")], ["Dry socket / nerve risks", W("dry socket","nerve","numb\\b","numbness","paresthesia")]],
     "periodic-exam": [["Oral cancer screening", W("cancer screening","oral cancer","screening")], ["Gum findings", W("probing","bleeding","recession","pocket")], ["Recall interval", W("recall","six months","6 months","cleaning")]],
     "new-patient-exam": [["Dental history", W("last (visit|cleaning|dentist)","dental history")], ["Oral cancer screening", W("cancer screening","oral cancer","screening")], ["Periodontal findings", W("probing","bleeding","recession","pocket")], ["Treatment plan", W("treatment plan","phase","sequence","first we")]],
-    "implants": [["Implant system and size", W("implant","diameter","length","\\bmm\\b")], ["Torque", W("torque","newton","\\bncm\\b")], ["Healing abutment or cover screw", W("healing abutment","healing cap","cover screw")]],
+    "implants": [["Osteotomy", W("osteotomy","drill","guide")], ["Implant system and size", W("implant","diameter","length","\\bmm\\b")], ["Torque", W("torque","newton","\\bncm\\b")], ["Healing abutment or cover screw", W("healing abutment","healing cap","cover screw")]],
     "ridge-preservation": [["Graft material", W("graft","allograft","xenograft","bone")], ["Membrane", W("membrane","collagen")], ["Sutures", W("sutur")]],
     "ridge-augmentation": [["Defect", W("width","height","horizontal","vertical","defect")], ["Graft material", W("graft","bone")], ["Membrane", W("membrane","collagen","ptfe")], ["Sutures", W("sutur")]],
     "sinus-lift": [["Approach", W("crestal","lateral","window","osteotome")], ["Sinus membrane", W("membrane","schneiderian","perforat","intact")], ["Graft material", W("graft","bone")]],
     "biopsy": [["Lesion description", W("lesion","\\bmm\\b","white","red","ulcer")], ["Biopsy type", W("excision","incision","punch","biopsy")], ["Specimen sent to lab", W("specimen","lab","pathology")]],
     "crown-lengthening": [["Bone and tissue removed", W("bone","osseous","tissue")], ["Sutures", W("sutur")], ["Dressing", W("dressing","coe-?pa[ck]","perio ?pack")]],
-    "pulpectomy": [["Canals cleaned", W("canal","pulp")], ["Medicament and temporary", W("calcium hydroxide","medicament","formocresol","temp")]],
-    "full-treatment": [["Working lengths", W("working length","length")], ["Irrigant", W("irrigat","hypochlorite","bleach","naocl","chlorhexidine","edta")], ["Obturation", W("gutta","obturat","sealer")], ["Final restoration plan", W("crown","core","build-?up")]],
+    "pulpectomy": [["Rubber dam", W("rubber dam","dam","isolat")], ["Canals cleaned", W("canal","pulp","file","instrument")], ["Irrigation", W("irrigat","hypochlorite","bleach","naocl")], ["Medicament and temporary", W("calcium hydroxide","medicament","formocresol","temp")]],
+    "full-treatment": [["Rubber dam", W("rubber dam","dam","isolat")], ["Working lengths", W("working length","length","apex locator")], ["Instrumentation", W("instrument","file","rotary","shap","master apical")], ["Irrigant", W("irrigat","hypochlorite","bleach","naocl","chlorhexidine","edta")], ["Obturation", W("gutta","obturat","sealer")], ["Final restoration plan", W("crown","core","build-?up")]],
     "tmd": [["Joint and muscle findings", W("jaw","joint","tmj","click","pop","muscle")], ["Range of motion", W("opening","range of motion","\\bmm\\b","millimet")], ["Appliance or plan", W("appliance","splint","guard")]],
     "airway": [["Sleep / breathing complaints", W("snor","sleep","apnea","breath","tired")], ["Referral or sleep study", W("refer","sleep study","physician")], ["Appliance plan", W("appliance","oral appliance","mandibular")]],
     "prophy": [["Plaque and calculus", W("calculus","tartar","plaque","build-?up","stain")], ["Polish and fluoride", W("polish","fluoride","varnish")], ["Home care instructions", W("floss","brush","water ?pik","water flosser","home care","oral hygiene")]],
     "child-prophy": [["Plaque and calculus", W("calculus","tartar","plaque","build-?up","stain")], ["Fluoride varnish", W("fluoride","varnish")], ["Home care with parent", W("floss","brush","parent","mom","dad","home care","snack","juice")]],
     "fmd": [["Why a full exam can't be done today", W("can'?t","cannot","could not","unable","too much","heavy")], ["Debridement done", W("debride","gross","ultrasonic","cavitron","scal")], ["Return for evaluation", W("come back","return","re-?evaluat","comprehensive")]],
     "sipi": [["Bleeding and inflammation", W("inflam","bleed","swollen","red")], ["Probing depths", W("probing","pocket","\\bmm\\b","millimet")], ["Re-evaluation", W("re-?evaluat","recheck","come back","four to six","4 to 6")]],
-    "srp": [["Quadrants treated", W("quadrant","upper right","upper left","lower right","lower left")], ["Probing depths", W("probing","pocket","\\bmm\\b","millimet")], ["Local antimicrobial (or none)", W("arestin","minocycline","antimicrobial","periochip","atridox","no arestin")], ["Re-evaluation in 4 to 6 weeks", W("re-?evaluat","four to six","4 to 6","six weeks","6 weeks")]],
+    "srp": [["Quadrants and teeth with 4 mm+ pockets", W("quadrant","upper right","upper left","lower right","lower left","\\bur\\b","\\bul\\b","\\bll\\b","\\blr\\b")], ["Probing depths", W("probing","pocket","\\bmm\\b","millimet")], ["Local antimicrobial (or none)", W("arestin","minocycline","antimicrobial","periochip","atridox","no arestin")], ["Re-evaluation in 4 to 6 weeks", W("re-?evaluat","four to six","4 to 6","six weeks","6 weeks")]],
     "perio-maintenance": [["Changes since last visit", W("deeper","improved","better","same","stable","worse")], ["Bleeding sites", W("bleed")], ["Maintenance interval", W("three months","3 months","four months","4 months","interval","recall")]],
     "airway-tmd": [["Joint and muscle findings", W("jaw","joint","tmj","click","muscle")], ["Sleep / breathing complaints", W("snor","sleep","apnea","breath")], ["Referral or sleep study", W("refer","sleep study","physician")], ["Appliance plan", W("appliance","splint","guard")]]
   };
@@ -4730,11 +4841,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     if (/debridement|\bfmd\b/.test(type)) add("D4355");
     if (/presence of inflammation|\bsipi\b/.test(type)) add("D4346");
     if (/s\/rp|\bsrp\b|root planing/.test(type)) {
-      const qs = ((t.match(/Appointment Type:[^\n]*S\/RP \(([^)]*)\)/i) || [])[1] || "");
-      const four = (qs.match(/\b(UR|UL|LL|LR) 4\+/g) || []).map(x => x.slice(0, 2)), few = (qs.match(/\b(UR|UL|LL|LR) 1-3/g) || []).map(x => x.slice(0, 2));
-      if (four.length) add("D4341", four.join(", ") + " (one per quadrant)");
-      if (few.length) add("D4342", few.join(", ") + " (one per quadrant)");
-      if (!four.length && !few.length) add("D4341", "per quadrant with 4+ teeth; D4342 for 1 to 3 teeth; confirm quadrants");
+      add("D4341", "per quadrant with 4 or more teeth with 4 mm+ pockets; D4342 for 1 to 3 teeth; confirm the quadrants said in the note");
     }
     if (/perio(dontal)? maintenance/.test(type)) add("D4910");
     if (/arestin|minocycline microspheres/.test(low)) add("D4381", (allTeeth || "") + " per tooth, confirm");

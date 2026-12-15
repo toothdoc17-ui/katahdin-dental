@@ -832,6 +832,11 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 .cuebar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
 .cuebar .btn{padding:5px 12px;font-size:.82rem}
 /* Base Camp Entry 3 (Dec 15) */
+.pitch{margin:4px 0 0;padding:18px 20px;border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 14%,var(--surface)),color-mix(in srgb,#f28c28 12%,var(--surface)));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line))}
+.pitch h2{font-family:"Unbounded","Segoe UI",sans-serif;font-weight:700;font-size:clamp(20px,3.6vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 8px}
+.pitch p{margin:0;font-size:1rem;line-height:1.5;max-width:72ch}
+.pitch ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0}
+.pitch li{padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.88rem;font-weight:600}
 .flowstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 0;align-items:stretch}
 .flowstrip .fs{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));font-size:.9rem;line-height:1.35;position:relative}
 .flowstrip .fs b{display:block;font-size:.95rem}
@@ -916,9 +921,18 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   </svg>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer. Then it is one click away for every patient. In Chrome, press Ctrl+D (Cmd+D on a Mac).">&#128278;</span>
-  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.26</small></h1>
+  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.27</small></h1>
 </header>
 <main class="stack">
+  <section class="pitch" aria-label="What this app does">
+    <h2>You talk. It charts. You go home on time:)</h2>
+    <p>Most offices use AI to write a nicer recall postcard. We taught it to sit in on the exam. Katahdin listens while you work, checks off the cue card as you say it, and hands you a finished chart note before the patient hits the parking lot. No typing with gloves on. No &ldquo;I&rsquo;ll finish my notes tonight.&rdquo; Built by a dentist.....for our operatories, our patients and the way we actually practice.</p>
+    <ul>
+      <li>&#129335; Hands in the mouth, not on the keyboard</li>
+      <li>&#9989; Catches what&rsquo;s missing before they leave the chair</li>
+      <li>&#128736; Built by us, tuned by us, upgraded on request</li>
+    </ul>
+  </section>
   <div class="flowstrip" aria-label="How it works"><div class="fs"><span class="n">1</span><div><b>Set Up</b>Pick the doctor and visit type.</div></div><div class="fs"><span class="n">2</span><div><b>Record</b>Tap record and talk.</div></div><div class="fs res"><span class="n">3</span><div><b>Results</b>Chart note ready in minutes.</div></div></div>
   <div class="group-label" role="presentation"><span>1</span>Set Up</div>
   <p class="chrome-only" id="chromeOnly" role="note"><b>Use Google Chrome only.</b> On computers, iPhones and iPads, open this page in the Chrome browser. Other browsers, including Safari, are not supported.</p>

@@ -715,6 +715,25 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 #dsModal .aux a:hover,#dsModal .aux a:focus-visible{border-color:#0e8f8a;background:#e6f5f4}
 #dsModal .aux a small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}
 #dsModal .aux .k{flex:none;font:800 .6rem/1 -apple-system,sans-serif;letter-spacing:.04em;padding:4px 6px;border-radius:6px;background:#0f3b4c;color:#fff;margin-top:1px;min-width:44px;text-align:center}
+#auxModal .aux{display:flex;flex-direction:column;gap:12px}
+#auxModal .auxf{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px}
+#auxModal .auxf > summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px 2px;list-style:none;font-size:1rem}
+#auxModal .auxf > summary::-webkit-details-marker{display:none}
+#auxModal .auxf > summary::after{content:"\25B8";margin-left:6px;color:var(--muted);transition:transform .15s}
+#auxModal .auxf[open] > summary::after{transform:rotate(90deg)}
+#auxModal .auxf > summary small{color:var(--muted);font-size:.8rem}
+#auxModal .auxf > summary .ct{margin-left:auto;font:700 .72rem/1 -apple-system,sans-serif;padding:4px 8px;border-radius:999px;background:#e3ecef;color:#0f3b4c}
+#auxModal .auxf .fi{font-size:1.2rem}
+#auxModal .auxf section{padding:0 0 12px}
+#auxModal .aux h4{margin:0 0 6px;font:800 .76rem/1 -apple-system,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#0e6f6b}
+#auxModal .aux ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
+#auxModal .aux a{display:flex;gap:8px;align-items:flex-start;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-decoration:none;font-size:.9rem;line-height:1.3;height:100%}
+#auxModal .aux a:hover,#auxModal .aux a:focus-visible{border-color:#0e8f8a;background:#e6f5f4}
+#auxModal .aux a small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}
+#auxModal .aux .k{flex:none;font:800 .6rem/1 -apple-system,sans-serif;letter-spacing:.04em;padding:4px 6px;border-radius:6px;background:#0f3b4c;color:#fff;margin-top:1px;min-width:44px;text-align:center}
+#auxModal .aux-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
+#auxModal .aux-tools input{flex:1;min-width:200px;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#auxModal .aux{max-height:62vh;overflow:auto;padding-right:4px}
 #dsModal .fmic{display:flex;gap:6px;align-items:flex-start}
 #dsModal .fmic textarea{flex:1;min-height:42px}
 #dsModal .mbtn{flex:none;min-width:42px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:1rem;color:var(--ink)}
@@ -927,6 +946,43 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 #printArea{display:none}
 @media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block!important;color:#000;background:#fff;font:11pt/1.35 -apple-system,Arial,sans-serif}#printArea h1{font-size:16pt;margin:0 0 2pt}#printArea .pmeta{margin:0 0 8pt;color:#444;font-size:9pt}#printArea .pcols{display:grid;grid-template-columns:1fr 1fr;gap:16pt}#printArea h2{font-size:13pt;border-bottom:1.5pt solid #000;margin:6pt 0 4pt}#printArea ol{list-style:none;padding:0;margin:0}#printArea li{margin:3pt 0;break-inside:avoid}#printArea .pint{columns:2;column-gap:16pt;margin-top:12pt;font-size:10pt}#printArea h3{font-size:11pt;margin:8pt 0 2pt;break-after:avoid}#printArea h4{font-size:10pt;margin:3pt 0 1pt}#printArea ul{margin:0;padding-left:14pt}#printArea.large{font-size:15pt}#printArea.large .pint{font-size:13pt}}
 
+/* ---- 3.30 (Nick, Dec 15): one look for every live mic: pulsing green with a ring, reads Recording ---- */
+@keyframes micRing{0%{box-shadow:0 0 0 0 rgba(24,201,120,.65)}70%{box-shadow:0 0 0 14px rgba(24,201,120,0)}100%{box-shadow:0 0 0 0 rgba(24,201,120,0)}}
+@keyframes micGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+button.listening,#dsModal .mic.listening,#dsModal .mbtn.listening,#perioModal #perioMic.listening{background:linear-gradient(135deg,#0fae6e,#0b8a57)!important;border-color:#16c47f!important;color:#fff!important;outline:2px solid #16c47f;outline-offset:3px;animation:micRing 1.5s ease-out infinite,micGlow 1.5s ease-in-out infinite!important}
+button.listening .recdot,.recdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#b9ffd9;margin-right:6px;vertical-align:middle;box-shadow:0 0 6px #7dffbd;animation:tpulse 1s ease-in-out infinite}
+#recBtn.on:not(.paused){animation:micRing 1.6s ease-out infinite}
+.micbtn{flex:none;width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:1.25rem;line-height:1}
+.micbtn,#perioNameMic,#missMic,#dsModal .mbtn{position:relative}
+.micbtn.listening::after,#perioNameMic.listening::after,#missMic.listening::after,#dsModal .mbtn.listening::after{content:"Recording";position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);font:800 .64rem/1 -apple-system,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#0b8a57;white-space:nowrap;animation:tpulse 1s ease-in-out infinite;pointer-events:none}
+.mic-field{display:flex;gap:10px;align-items:flex-start}
+.mic-field textarea{flex:1;margin:0}
+.stopwarn .upd-row{margin:10px 0 0;justify-content:flex-start}
+#snModal .sn-brew{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));margin:0 0 10px;font-size:.92rem}
+#snModal .sn-brew .quill{font-size:1.3rem;display:inline-block;animation:quill 1.4s ease-in-out infinite}
+#snModal .sn-brew.ready .quill{animation:none}
+@keyframes quill{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(3px) rotate(-8deg)}75%{transform:translateX(-3px) rotate(6deg)}}
+#snModal .sn-grid{display:grid;gap:10px;margin:10px 0 0}
+#snModal .sn-grid label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.9rem}
+#snModal .sn-grid input,#snModal .sn-grid select{font:inherit;font-size:16px;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#snModal .sn-grid small{font-weight:400;color:var(--muted)}
+#snModal .sn-to{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:10px}
+#snModal .sn-to h4,.ldg h4{margin:0;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.actadd .micbtn{width:40px;height:40px;font-size:1.05rem}
+.ldgbox{margin-top:12px;padding:12px 16px}
+.ldg-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.ldg-tools input{flex:1;min-width:180px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.ldg-wrap{overflow:auto;margin-top:10px}
+table.ldg{width:100%;border-collapse:collapse;font-size:.9rem}
+table.ldg th{text-align:left;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.ldg td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.ldg td b{font-weight:600}
+table.ldg td small{display:block;color:var(--muted);font-size:.8rem}
+table.ldg a.lk{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:.82rem;white-space:nowrap}
+table.ldg a.lk:hover{border-color:var(--accent)}
+table.ldg .none{color:var(--muted)}
+.emconsent{margin:6px 0 0;font-size:.85em;color:var(--muted)}
+#emailFields .row{justify-content:flex-start;margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -952,7 +1008,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   </svg>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer. Then it is one click away for every patient. In Chrome, press Ctrl+D (Cmd+D on a Mac).">&#128278;</span>
-  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.29</small></h1>
+  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.30</small></h1>
 </header>
 <main class="stack">
   <section class="pitch" aria-label="What this app does">
@@ -1037,11 +1093,11 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       <div class="row" style="justify-content:flex-start;margin:0 0 10px">
         <button class="btn primary" id="resumeBtn" type="button">Resume recording</button>
         <button class="btn" id="saveAnywayBtn" type="button">Save anyway</button>
-        <button class="btn primary hidden" id="updateTxBtn" type="button" disabled>Update transcript before processing</button>
       </div>
       <strong id="stopWarnTitle">Not covered yet:</strong>
       <ul id="stopWarnList"></ul>
       <p class="hint" id="stopWarnHint" style="margin:8px 0 0">Recording is paused. Resume to cover these, or tap an item below to mark it done or N/A.</p>
+      <div class="row upd-row"><button class="btn primary hidden" id="updateTxBtn" type="button" disabled>Update transcript before processing</button></div>
     </div>
     <div class="row hidden" id="after">
       <button class="btn primary" id="retryBtn">Try Drive Again</button>
@@ -1155,7 +1211,8 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       <label class="emrow" for="emailOn"><span class="emtitle">Email Summary to Patient</span><input type="checkbox" class="switch" id="emailOn"></label>
       <div class="emfields" id="emailFields" style="display:none">
         <input type="email" id="patientEmail" placeholder="patient@example.com" autocomplete="off">
-        <p class="emnote">Test mode: nothing is emailed to patients yet. Sending turns on after the BAAs are signed.</p>
+        <div class="row"><button class="btn" id="emailSumBtn" type="button" disabled>Write and Email Summary</button></div>
+        <p class="emconsent">Email only patients who gave verbal and written consent to receive email from this practice. Sent from your Gmail. Ready once the chart note is in.</p>
       </div>
     </div>
     <div class="card actbox" id="actBox">
@@ -1170,10 +1227,23 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
         <div class="actadd">
           <input id="actPt" placeholder="Patient (J. Smith)" autocomplete="off">
           <input id="actNew" placeholder="Add a sticky note…" autocomplete="off">
+          <button class="btn micbtn" id="actMic" type="button" aria-pressed="false" aria-label="Dictate a sticky note" title="Dictate">&#127908;</button>
           <button class="btn" id="actAdd" type="button">Add</button>
           <button class="btn" id="actRefresh" type="button">Refresh</button>
         </div>
         <details id="actDoneWrap"><summary>Done (<span id="actDoneN">0</span>)</summary><ul class="actlist done" id="actDoneList"></ul></details>
+      </div>
+    </div>
+    <div class="card ldgbox" id="ldgBox">
+      <div class="actrow">
+        <span class="emtitle">Patient Ledger <span class="info" tabindex="0" data-tip="Every recent visit for this doctor in one list: patient, date, and links to the audio, the transcript, the chart note and any Sticky Notes for that patient. Hidden until you tap Show, so the next patient doesn't see names.">i</span></span>
+        <span class="actcount zero" id="ldgCount" aria-label="Recent visits">0</span>
+        <button class="btn" id="ldgToggle" type="button" aria-expanded="false">Show</button>
+      </div>
+      <div id="ldgBody" style="display:none">
+        <div class="ldg-tools"><input type="search" id="ldgFind" placeholder="Find a patient" autocomplete="off" aria-label="Find a patient"><button class="btn" id="ldgRefresh" type="button">Refresh</button></div>
+        <p class="emnote" id="ldgState"></p>
+        <div class="ldg-wrap"><table class="ldg"><thead><tr><th>Patient</th><th>Date</th><th>Audio</th><th>Transcript</th><th>Chart Note</th><th>Sticky Notes</th></tr></thead><tbody id="ldgRows"></tbody></table></div>
       </div>
     </div>
     <div class="row" style="margin-top:12px"><button class="btn" id="clearResultsBtn" type="button">Clear</button></div>
@@ -1198,6 +1268,10 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       <div class="card result-btn">
         <button class="btn big" id="openPdmBtn" type="button">&#128203; Patient Document Manager</button>
         <p class="rb-state">Post-op instructions by procedure. Open, print or send the right handout in one tap.</p>
+      </div>
+      <div class="card result-btn">
+        <button class="btn big" id="openAuxBtn" type="button">&#128218; Dental Auxiliaries</button>
+        <p class="rb-state">PIE Sheets, consents, treatment planning guides and patient handouts, sorted into folders and searchable.</p>
       </div>
     </div>
   </section>
@@ -1744,6 +1818,21 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       </div>
     </div>
   </div>
+  <div class="popup hidden result-modal" id="auxModal" role="dialog" aria-modal="true" aria-labelledby="auxTitle">
+    <div class="popup-box modal-box">
+      <h3 id="auxTitle">Dental Auxiliaries <span class="info" tabindex="0" data-tip="Every chairside and patient resource in one place: PIE Sheets (Patient Information Essays), the Dental Analogies guide, consents and refusals, treatment planning guides and medical clearance forms. Files open in Google Drive, where you can print, download or share them. The same library is in Dental Sherpa.">i</span></h3>
+      <div class="aux-tools">
+        <input type="search" id="auxSearch" placeholder="Find a sheet, consent or guide" autocomplete="off" aria-label="Search Dental Auxiliaries">
+        <button class="btn" type="button" id="auxExpand">Open All</button>
+        <a class="btn" href="https://drive.google.com/drive/folders/1OuY4V65voq0PYLgk-l_Bzer-yVeYl5Fo" target="_blank" rel="noopener">PIE Sheets in Drive</a>
+      </div>
+      <p class="rb-state" id="auxState"></p>
+      <div class="aux" id="auxList"></div>
+      <div class="row">
+        <button class="btn" type="button" data-close="auxModal">Close</button>
+      </div>
+    </div>
+  </div>
   <div class="popup hidden result-modal" id="pdmModal" role="dialog" aria-modal="true" aria-labelledby="pdmTitle">
     <div class="popup-box modal-box">
       <h3 id="pdmTitle">Patient Document Manager <span class="info" tabindex="0" data-tip="Every post-op handout from Google Drive, sorted by procedure. Files open in Drive, where you can print, download or share them. Staff need access to the Katahdin Patient Document Manager folder to open them.">i</span></h3>
@@ -1799,12 +1888,18 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       </div>
       <textarea class="rb-text" id="pvsText" aria-label="Patient visit summary (you can type to edit)"></textarea>
       <p class="rb-state" id="pvsState">Written from this visit's chart note in plain language. Check it before giving it to the patient.</p>
+      <p class="emconsent" id="pvsConsent" hidden>Email only patients who gave verbal and written consent to receive email from this practice.</p>
       <p class="hint">Post-op instruction sheets will come from the Patient Document Manager once it's built. For now the summary only includes instructions given during the visit.</p>
       <div class="row">
         <button class="btn primary" id="pvsPrint" type="button">Print</button>
         <button class="btn" id="pvsCopy" type="button">Copy</button>
         <button class="btn" id="pvsRedo" type="button">Redraft</button>
+        <button class="btn" id="pvsEmail" type="button">Email to Patient</button>
         <button class="btn" type="button" data-close="pvsModal">Close</button>
+      </div>
+      <div class="row" style="justify-content:flex-start;margin:6px 0 0;gap:8px;flex-wrap:wrap" id="pvsEmailRow" hidden>
+        <input type="email" id="pvsTo" placeholder="patient@example.com" autocomplete="off" aria-label="Patient email" style="flex:1;min-width:200px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
+        <button class="btn primary" id="pvsSend" type="button">Send</button>
       </div>
     </div>
   </div>
@@ -1836,15 +1931,26 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   </div>
   <div class="popup hidden result-modal" id="snModal" role="dialog" aria-modal="true" aria-labelledby="snTitle">
     <div class="popup-box modal-box">
-      <h3 id="snTitle">Any Loose Ends? <span class="info" tabindex="0" data-tip="Catch follow-ups before the next patient sits down. Say what you want to be reminded about on this patient. It saves to your private Sticky Notes. Anything clinical still belongs in the chart note.">i</span></h3>
+      <h3 id="snTitle">While Your Note Writes Itself <span class="info" tabindex="0" data-tip="Katahdin keeps drafting the chart note in the background while you're here, so nothing waits on you. Say what you want to be reminded about on this patient. It saves to your private Sticky Notes. Anything clinical still belongs in the chart note.">i</span></h3>
       <p class="hint" id="snWho" style="margin:0 0 8px"></p>
-      <p style="margin:0 0 8px"><b>Any loose ends on this patient you want a reminder about?</b></p>
+      <div class="sn-brew" id="snBrew" role="status"><span class="quill" aria-hidden="true">&#9997;&#65039;</span><span id="snNoteState">Your chart note is being drafted in the background.</span></div>
+      <p style="margin:0 0 8px"><b>Perfect moment to tie up loose ends. Anything on this patient you want a reminder about?</b></p>
       <div class="perio-head"><label>Patient <input type="text" id="snPt" placeholder="J. Smith" autocomplete="off"></label></div>
-      <textarea class="rb-text small" id="snText" placeholder="Say or type the reminder. For example: call about the biopsy result in two weeks." aria-label="Sticky note"></textarea>
-      <div class="perio-head"><label>Remind me <select id="snDue" aria-label="Remind me"><option value="">No date</option><option value="1">Tomorrow</option><option value="7">In 1 week</option><option value="14">In 2 weeks</option><option value="30">In 1 month</option><option value="90">In 3 months</option></select></label> <span class="hint" id="snDueHint"></span></div>
-      <p class="emnote">Private to this doctor. Reminder emails never include patient details. Test mode: fictitious patients only.</p>
+      <div class="mic-field">
+        <textarea class="rb-text small" id="snText" placeholder="Say or type the reminder. For example: call about the biopsy result in two weeks." aria-label="Sticky note"></textarea>
+        <button class="btn micbtn" id="snMic" type="button" aria-pressed="false" aria-label="Dictate the sticky note" title="Dictate">&#127908;</button>
+      </div>
+      <div class="sn-grid">
+        <label>Remind me on <input type="date" id="snDate" aria-label="Remind me on"><small id="snDueHint"></small></label>
+        <label>Repeat <select id="snRepeat" aria-label="Repeat"><option value="">Just once</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="yearly">Yearly</option></select></label>
+        <div class="sn-to">
+          <h4>Who gets the reminder</h4>
+          <label>Doctor (always gets it) <input type="email" id="snDocEmail" placeholder="doctor@yourpractice.com" autocomplete="off"><small id="snDocWho"></small></label>
+          <label>Additional recipients <input type="text" id="snCc" placeholder="Other providers or assistants, comma separated" autocomplete="off"><small>Optional. They get the same reminder.</small></label>
+        </div>
+      </div>
+      <p class="emnote">Private to this doctor. Reminder emails never include patient details, only that a Sticky Note is waiting. Fictitious patients only while testing.</p>
       <div class="row">
-        <button class="btn" id="snMic" type="button" aria-pressed="false">&#127908; Dictate</button>
         <button class="btn primary" id="snSave" type="button" disabled>Save Sticky Note</button>
         <button class="btn" type="button" data-close="snModal">No Thanks</button>
       </div>
@@ -2044,6 +2150,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       doctor: [
         "Diagnosis and rationale for treatment",
         "Consent: risks, benefits and alternatives discussed; patient consents",
+        "Wash your hands and glove up, and say it out loud so the patient hears: \"I'm washing my hands and putting on fresh gloves\"",
         "Say \"topical applied\" before injecting",
         "LA: local anesthetic type, amount and injection site (e.g. \"two carpules of lidocaine, IANB\"); say \"no positive aspiration noted\"",
         "Procedure: done step by step, and materials used",
@@ -2229,6 +2336,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   // Narrow live-hearing words for identifier cues, so "implant" alone does not tick them all.
   const HEAR_FIX = [
     [/^Follow-up for later\?/, /action item/i],
+    [/^Wash your hands/, /wash(ing|ed)? (my |our |your )?hands|hand ?wash|hand hygiene|fresh gloves|new gloves|clean gloves/i],
     [/^Implant manufacturer/, /manufactur|nobel|straumann|zimmer|biohorizons|hiossen|neodent|megagen|osstem|dentsply|astra|keystone|bicon|blue sky/i],
     [/^Implant model/, /implant model|\bmodel\b|tapered|bone level|tissue level/i],
     [/^Implant platform/, /platform/i],
@@ -3287,7 +3395,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     if (key !== stopKey) { stopKey = key; [...addenda.keys()].forEach(id => { if (!m.some(x => x.id === id)) addenda.delete(id); }); $("stopWarnList").replaceChildren(...m.map(addendumRow)); syncAddenda(); }
     $("saveAnywayBtn").textContent = "Save anyway";
     $("saveAnywayBtn").classList.toggle("hidden", stopMode === "block");
-    $("stopWarnHint").textContent = stopMode === "block" ? "Recording is paused. Resume to cover these, or tap each item below to mark it done or N/A before saving." : "Recording is paused. Resume to cover them, or tick an item to type or dictate what was missed, then tap Update transcript before processing.";
+    $("stopWarnHint").textContent = stopMode === "block" ? "Recording is paused. Resume to cover these, or tap each item below to mark it done or N/A before saving." : "Recording is paused. Resume to cover them, or tick an item to type or dictate what was missed, then tap Update transcript before processing at the bottom.";
   }
   function requestStop(){
     if (type && missingReq().length && rec && rec.state === "recording") {
@@ -3431,7 +3539,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       if (dictMode !== "edit") return;
       const on = state === "listening" || state === "starting";
       $("voiceBtn").classList.toggle("listening", on); $("voiceBtn").setAttribute("aria-pressed", String(on));
-      $("voiceBtn").innerHTML = on ? "&#9632; Done Talking" : "&#127908; Edit by Voice";
+      $("voiceBtn").innerHTML = on ? '<span class="recdot"></span>Recording · Done' : "&#127908; Edit by Voice";
       if (state === "idle") {
         if (reason === "not_granted") { $("voiceBtn").hidden = true; $("voiceState").textContent = "Microphone access for voice editing was turned off. You can still type to edit."; return; }
         if (heard) applyVoiceEdit(heard);
@@ -3490,13 +3598,14 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   let toolDict = null, toolMode = null, toolHandlers = null;
   dictReady.then(d => {
     toolDict = d;
-    if (!d) { ["perioMic", "addMic", "missMic", "perioNameMic", "snMic"].forEach(id => $(id).hidden = true); return; }
+    if (!d) { ["perioMic", "addMic", "missMic", "perioNameMic", "snMic", "actMic"].forEach(id => $(id).hidden = true); return; }
     d.onPartial(({text}) => { if (toolMode && toolHandlers) toolHandlers.partial(text); });
     d.onFinal(({text}) => { if (toolMode && toolHandlers) toolHandlers.final(text); });
     d.onState(({state}) => {
       if (!toolMode) return;
       const on = state === "listening" || state === "starting";
-      const TB = { name: ["perioNameMic", "&#9632; Done", "&#127908;"], perio: ["perioMic", "&#9632; Stop Charting", "&#127908; Start Charting"], add: ["addMic", "&#9632; Done", "&#127908; Dictate"], missing: ["missMic", "&#9632; Done", "&#127908;"], addendum: ["adMicActive", "&#9632; Done", "&#127908; Dictate"], sticky: ["snMic", "&#9632; Done", "&#127908; Dictate"] }[toolMode];
+      const RC = '<span class="recdot"></span>Recording';
+      const TB = { name: ["perioNameMic", "&#127908;", "&#127908;"], perio: ["perioMic", RC + " · Stop", "&#127908; Start Charting"], add: ["addMic", RC, "&#127908; Dictate"], missing: ["missMic", "&#127908;", "&#127908;"], addendum: ["adMicActive", RC, "&#127908; Dictate"], sticky: ["snMic", "&#127908;", "&#127908;"], actadd: ["actMic", "&#127908;", "&#127908;"] }[toolMode];
       const btn = $(TB[0]);
       btn.classList.toggle("listening", on); btn.setAttribute("aria-pressed", String(on));
       btn.innerHTML = on ? TB[1] : TB[2];
@@ -4027,6 +4136,28 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     $("pvsModal").classList.remove("hidden");
     if (!$("pvsText").value.trim()) draftPvs();
   };
+
+  // ---- Email the patient summary (Nick, Dec 15 2026): allowed before BAAs for patients who gave verbal and written consent ----
+  const pvsEmailShow = () => { $("pvsEmailRow").hidden = false; $("pvsConsent").hidden = false; if (!$("pvsTo").value) $("pvsTo").value = ($("patientEmail").value || "").trim(); $("pvsTo").focus(); };
+  $("pvsEmail").onclick = pvsEmailShow;
+  $("pvsSend").onclick = async () => {
+    const to = $("pvsTo").value.trim(), body = $("pvsText").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { $("pvsState").textContent = "Enter the patient's email address."; $("pvsTo").focus(); return; }
+    if (!body) { $("pvsState").textContent = "There's no summary to send yet."; return; }
+    const subj = "Your dental visit summary";
+    $("pvsSend").disabled = true; $("pvsState").textContent = "Sending…";
+    try {
+      if (!mcp) mcp = await claude.use("mcp");
+      if (!mcp) throw { code: "unavailable" };
+      await mcp.callTool("Gmail", "send_message", { to: [to], subject: subj, body });
+      $("pvsState").textContent = "Sent to " + to + ".";
+    } catch (e) {
+      const url = "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
+      $("pvsState").innerHTML = 'Gmail couldn\'t send from this view. <a href="' + url + '">Open the email in your mail app</a> instead.';
+    } finally { $("pvsSend").disabled = false; }
+  };
+  $("emailSumBtn").onclick = () => { $("pvsBtn").click(); pvsEmailShow(); };
+  new MutationObserver(() => { $("emailSumBtn").disabled = !/^Ready/.test($("noteState").textContent || ""); }).observe($("noteState"), { childList: true, characterData: true, subtree: true });
   $("pvsRedo").onclick = draftPvs;
   $("pvsLevel").onchange = draftPvs;
   $("pvsModal").addEventListener("click", e => { if (e.target.id === "pvsModal") $("pvsModal").classList.add("hidden"); });
@@ -4299,11 +4430,16 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     $("actDoneWrap").hidden = !act.done.length;
   }
   const actSay = (t, cls) => { const s = $("actState"); s.textContent = t; s.className = "emnote" + (cls ? " " + cls : ""); s.hidden = !t; };
-  async function loadActions(){
+  // Speed (Nick, Dec 15): the last list for this doctor shows at once from this computer, and Drive is checked in the background.
+  const actCacheKey = d => "katahdin.snCache." + (d ? d.name : "");
+  function actCacheSave(){ if (dest) try { localStorage.setItem(actCacheKey(dest), JSON.stringify({ at: Date.now(), open: act.open, done: act.done })); } catch (e) {} }
+  function actCacheLoad(){ try { const j = JSON.parse(localStorage.getItem(actCacheKey(dest)) || "null"); if (j && Array.isArray(j.open)) return j; } catch (e) {} return null; }
+  async function loadActions(quiet){
     const run = ++act.run;
-    act.open = []; act.done = []; actRender();
-    if (!dest) { actSay("Choose a Provider above to see that doctor's list."); return; }
-    actSay("Checking Drive…");
+    if (!dest) { act.open = []; act.done = []; actRender(); actSay("Choose a Provider above to see that doctor's list."); return; }
+    const cached = actCacheLoad();
+    if (cached) { act.open = cached.open; act.done = cached.done || []; actRender(); if (!quiet) actSay("Checking for new notes…"); }
+    else { act.open = []; act.done = []; actRender(); if (!quiet) actSay("Loading your Sticky Notes…"); }
     try {
       if (!mcp) mcp = await claude.use("mcp");
       if (!mcp) throw { code: "unavailable" };
@@ -4318,15 +4454,20 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       const doneIds = new Set(files(marks).map(f => f.title || "").filter(t => t.startsWith(donePre)).map(t => t.slice(donePre.length).trim()));
       const all = files(items).map(actParse).filter(Boolean).sort((a, b) => (b.dos || "").localeCompare(a.dos || ""));
       act.open = all.filter(x => !doneIds.has(x.id)); act.done = all.filter(x => doneIds.has(x.id));
-      actRender();
+      actRender(); actCacheSave();
+      if (quiet && !act.shown) return;
       actSay(act.open.length ? "" : "Nothing open. Answer \"Any loose ends?\" after Stop, or say \"create action item\" while recording.");
     } catch (e) {
-      if (run !== act.run) return;
+      if (run !== act.run || (quiet && !act.shown)) return;
       const c = e && e.code;
+      if (cached) { actSay("Showing your last saved list. Drive didn't answer; tap Refresh to try again.", "warn"); return; }
       actSay(c === "not_granted" || c === "unavailable" || c === "server_not_connected" ? "The Katahdin uploader can't reach Drive right now, so the list can't show here." : "Couldn't load the list. Tap Refresh to try again.", "warn");
     }
   }
-  window.__loadActions = () => { if (act.shown) loadActions(); else act.run++; };
+  window.__loadActions = () => loadActions(!act.shown);
+  // Fetch in the background when the doctor is chosen, so Show is instant.
+  $("destSelect").addEventListener("change", () => { if (dest) setTimeout(() => loadActions(!act.shown), 400); });
+  setTimeout(() => { if (dest) loadActions(true); }, 2500);
   $("actToggle").onclick = () => {
     act.shown = !act.shown;
     $("actBody").style.display = act.shown ? "" : "none";
@@ -4342,7 +4483,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     try {
       if (!mcp) mcp = await claude.use("mcp");
       await mcp.callTool("Google Drive", "create_file", { title: "Action Item Done - " + dest.name + " - " + x.id, parentId: x.parentId || dest.notes, textContent: "Done: " + new Date().toISOString() + "\nItem: " + x.title + "\nProvider: " + dest.name, contentMimeType: "text/plain", disableConversionToGoogleType: true });
-      act.open = act.open.filter(i => i !== x); act.done.unshift(x); actRender();
+      act.open = act.open.filter(i => i !== x); act.done.unshift(x); actRender(); actCacheSave();
       if (!act.open.length) actSay("All caught up.", "ok");
     } catch (err) { b.disabled = false; b.textContent = "Done"; actSay("Couldn't save Done. Try again.", "warn"); }
   });
@@ -4367,12 +4508,101 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       const r = await mcp.callTool("Google Drive", "create_file", { title, parentId: parent, textContent: ["Action Item: " + task, "Status: Open", "Provider: " + dest.name, "Patient Name: " + pt, "Date of Service: " + dos, "Appointment Type: " + tp, "Added on the page (typed)", "Created: " + new Date().toISOString()].join("\n"), contentMimeType: "text/plain" });
       const f = (r && r.payload) || {};
       const x = actParse({ id: f.id || ("new-" + Date.now()), title, viewUrl: f.viewUrl, parentId: parent });
-      if (x) { act.open.unshift(x); actRender(); }
+      if (x) { act.open.unshift(x); actRender(); actCacheSave(); }
       $("actNew").value = ""; actSay("Added.", "ok");
     } catch (e) { actSay("Couldn't add it. Try again.", "warn"); }
     finally { $("actAdd").disabled = false; }
   };
   $("actNew").addEventListener("keydown", e => { if (e.key === "Enter") $("actAdd").click(); });
+  $("actMic").onclick = () => {
+    const el = $("actNew"); let base = el.value ? el.value.replace(/\s*$/, " ") : "";
+    stopCommands();
+    toolListen("actadd", { partial: t => { el.value = base + t; }, final: t => { base = base + t + " "; el.value = base; }, done: () => { el.value = el.value.trim(); } });
+  };
+
+
+  // ---- Patient Ledger (Nick, Dec 15 2026): recent visits for this doctor with links to audio, transcript, chart note and Sticky Notes ----
+  // Files follow the Zapier names: audio "<Patient> - <Type> - <DOS>.ext", "Transcript - <Patient> - <Type> - <DOS>", "<Patient> - <Type> - <DOS> - Chart Note".
+  const ldg = { rows: [], shown: false, run: 0 };
+  const ldgKey = d => "katahdin.ldgCache." + (d ? d.name : "");
+  const ldgBase = t => (t || "").replace(/^Transcript - /, "").replace(/ - Chart Note$/, "").replace(/\.(m4a|mp3|wav|webm|mp4|ogg|aac|txt|docx?|pdf)$/i, "").trim();
+  function ldgRender(){
+    const q = ($("ldgFind").value || "").trim().toLowerCase();
+    const rows = ldg.rows.filter(r => !q || (r.pt + " " + r.tp).toLowerCase().includes(q));
+    $("ldgCount").textContent = String(ldg.rows.length); $("ldgCount").classList.toggle("zero", !ldg.rows.length);
+    const lk = (u, t) => u ? `<a class="lk" href="${aEsc(u)}" target="_blank" rel="noopener">${t}</a>` : `<span class="none">—</span>`;
+    $("ldgRows").innerHTML = rows.map(r => {
+      const sn = act.open.concat(act.done).filter(x => x.patient.toLowerCase() === r.pt.toLowerCase() && (!r.dos || x.dos === r.dos));
+      const snCell = sn.length ? sn.slice(0, 3).map(x => lk(x.url, (act.done.includes(x) ? "Done: " : "") + aEsc(x.task.slice(0, 28)) + (x.task.length > 28 ? "…" : ""))).join(" ") : `<span class="none">—</span>`;
+      return `<tr><td><b>${aEsc(r.pt)}</b><small>${aEsc(r.tp)}</small></td><td>${aEsc(actDate(r.dos))}</td><td>${lk(r.audio, "Audio")}</td><td>${lk(r.tx, "Transcript")}</td><td>${lk(r.note, "Chart Note")}</td><td>${snCell}</td></tr>`;
+    }).join("") || `<tr><td colspan="6" class="none">${q ? "No match." : "No recent visits yet."}</td></tr>`;
+  }
+  const ldgSay = (t, cls) => { const s = $("ldgState"); s.textContent = t; s.className = "emnote" + (cls ? " " + cls : ""); s.hidden = !t; };
+  async function ldgFolders(rootId){
+    const r = await mcp.callTool("Google Drive", "search_files", { query: `'${rootId}' in parents and mimeType = 'application/vnd.google-apps.folder'`, orderBy: "modifiedTime desc", pageSize: 12, excludeContentSnippets: true });
+    return [rootId, ...(((r && r.payload && r.payload.files) || []).map(f => f.id))].slice(0, 12);
+  }
+  async function ldgFiles(rootId, extra){
+    const opts = { orderBy: "modifiedTime desc", pageSize: 50, excludeContentSnippets: true };
+    try {
+      // Claude's Drive connector: everything under the doctor's folder, date folders included.
+      const r = await mcp.callTool("Google Drive", "search_files", Object.assign({ query: `'${rootId}' in ancestors and mimeType != 'application/vnd.google-apps.folder'` + (extra || "") }, opts));
+      return (r && r.payload && r.payload.files) || [];
+    } catch (e) {
+      if (e && (e.code === "not_granted" || e.code === "unavailable" || e.code === "server_not_connected")) throw e;
+      // Website uploader (Apps Script): the folder and its newest date folders.
+      const ids = await ldgFolders(rootId);
+      const r = await mcp.callTool("Google Drive", "search_files", Object.assign({ query: "(" + ids.map(i => `'${i}' in parents`).join(" or ") + ") and mimeType != 'application/vnd.google-apps.folder'" + (extra || "") }, opts));
+      return (r && r.payload && r.payload.files) || [];
+    }
+  }
+  async function loadLedger(quiet){
+    const run = ++ldg.run, d = dest;
+    if (!d) { ldg.rows = []; ldgRender(); ldgSay("Choose a Provider above to see that doctor's recent visits."); return; }
+    try { const c = JSON.parse(localStorage.getItem(ldgKey(d)) || "null"); if (c && Array.isArray(c.rows)) { ldg.rows = c.rows; ldgRender(); if (!quiet) ldgSay("Checking for new visits…"); } else if (!quiet) ldgSay("Loading recent visits…"); } catch (e) {}
+    try {
+      if (!mcp) mcp = await claude.use("mcp");
+      if (!mcp) throw { code: "unavailable" };
+      const [aud, txs, notes] = await Promise.all([ldgFiles(d.folder), ldgFiles(d.transcripts, " and title contains 'Transcript'"), ldgFiles(d.notes, " and title contains 'Chart Note'")]);
+      if (run !== ldg.run) return;
+      const map = new Map();
+      // "<Patient> - <Type> - <DOS>", or, with no name said, the website name "<Dr> - <Type> - DOS <date> - <time>".
+      const row = base => {
+        if (!map.has(base)) {
+          const p = base.split(" - "), m = /(\d{4}-\d{2}-\d{2})/.exec(base), web = /^Dr\.? /.test(base) || p.length < 2;
+          map.set(base, { base, pt: web ? "Unnamed Patient" : p[0], tp: web ? (p.length > 2 ? p[1] : "") : (p.length >= 3 ? p[1] : ""), dos: m ? m[1] : "", at: "" });
+        }
+        return map.get(base);
+      };
+      txs.filter(f => /^Transcript - /.test(f.title || "")).forEach(f => { const r = row(ldgBase(f.title)); r.tx = f.viewUrl; r.at = r.at || f.createdTime || ""; });
+      notes.forEach(f => {
+        const b = ldgBase(f.title), u = /^Unnamed Patient - (\d{4}-\d{2}-\d{2}) (\d{2}-\d{2})/.exec(b);
+        const hit = u && [...map.values()].find(r => !r.note && r.base.includes("DOS " + u[1] + " - " + u[2]));
+        const r = hit || row(b); r.note = f.viewUrl; r.at = r.at || f.createdTime || "";
+      });
+      aud.filter(f => /^(audio|video)\//.test(f.mimeType || "") || /\.(m4a|mp3|wav|webm|mp4|ogg|aac)$/i.test(f.title || "")).forEach(f => { const r = map.get(ldgBase(f.title)); if (r) r.audio = f.viewUrl; });
+      ldg.rows = [...map.values()].filter(r => r.note || r.tx).sort((a, b) => (b.dos + b.at).localeCompare(a.dos + a.at)).slice(0, 40);
+      try { localStorage.setItem(ldgKey(d), JSON.stringify({ at: Date.now(), rows: ldg.rows })); } catch (e) {}
+      ldgRender();
+      if (!quiet) ldgSay(ldg.rows.length ? "" : "No recent visits found in this doctor's folders yet.");
+    } catch (e) {
+      if (run !== ldg.run || quiet) return;
+      const c = e && e.code;
+      ldgSay(ldg.rows.length ? "Showing the last saved list. Drive didn't answer; tap Refresh to try again." : (c === "not_granted" || c === "unavailable" || c === "server_not_connected" ? "The Katahdin uploader can't reach Drive right now, so the ledger can't show here." : "Couldn't load the ledger. Tap Refresh to try again."), "warn");
+    }
+  }
+  $("ldgToggle").onclick = () => {
+    ldg.shown = !ldg.shown;
+    $("ldgBody").style.display = ldg.shown ? "" : "none";
+    $("ldgToggle").textContent = ldg.shown ? "Hide" : "Show";
+    $("ldgToggle").setAttribute("aria-expanded", String(ldg.shown));
+    if (ldg.shown) { if (!act.open.length && !act.done.length) loadActions(true); loadLedger(); }
+  };
+  $("ldgRefresh").onclick = () => loadLedger();
+  $("ldgFind").oninput = ldgRender;
+  $("destSelect").addEventListener("change", () => { ldg.rows = []; ldgRender(); if (dest) setTimeout(() => loadLedger(!ldg.shown), 900); });
+  setTimeout(() => { if (dest) loadLedger(true); }, 4000);
+  new MutationObserver(() => { if (/^Ready/.test($("noteState").textContent || "")) setTimeout(() => loadLedger(!ldg.shown), 5000); }).observe($("noteState"), { childList: true, characterData: true, subtree: true });
 
   // ---- Digital Sticky Note (Nick, Dec 15 2026) ----
   // After Stop and save: "Any loose ends on this patient you want a reminder about?" The doctor says it.
@@ -4405,23 +4635,42 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   function snDueFromText(){
     if (snDuePicked) return;
     const hit = snDueDays($("snText").value);
-    const sel = $("snDue");
-    sel.querySelectorAll("option[data-heard]").forEach(o => o.remove());
-    if (!hit) { sel.value = ""; $("snDueHint").textContent = ""; return; }
-    let o = [...sel.options].find(x => x.value === String(hit[0]));
-    if (!o) { o = new Option("In " + hit[0] + " days", String(hit[0])); o.dataset.heard = "1"; sel.add(o); }
-    sel.value = o.value;
+    if (!hit) { $("snDate").value = ""; $("snDueHint").textContent = ""; return; }
+    const d = new Date(); d.setDate(d.getDate() + hit[0]); $("snDate").value = ymd(d);
     $("snDueHint").textContent = "Heard “" + hit[1] + "”";
+    const rp = /\b(every day|daily)\b/i.test($("snText").value) ? "daily" : /\b(every week|weekly)\b/i.test($("snText").value) ? "weekly" : /\b(every month|monthly)\b/i.test($("snText").value) ? "monthly" : /\b(every quarter|quarterly|every three months)\b/i.test($("snText").value) ? "quarterly" : /\b(every year|yearly|annually)\b/i.test($("snText").value) ? "yearly" : "";
+    if (rp) $("snRepeat").value = rp;
   }
-  const snDueDate = () => { const n = +$("snDue").value; if (!n) return ""; const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+  const snDueDate = () => $("snDate").value || "";
+  // Who gets the reminder (Nick, Dec 15): the doctor always; extra providers or assistants in their own box. Remembered per doctor on this computer.
+  const snToKey = d => "katahdin.snTo." + d.name, snCcKey = d => "katahdin.snCc." + d.name;
+  const snEmails = t => (t || "").split(/[\s,;]+/).map(x => x.trim()).filter(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));
+  const SN_RRULE = { daily: "RRULE:FREQ=DAILY", weekly: "RRULE:FREQ=WEEKLY", monthly: "RRULE:FREQ=MONTHLY", quarterly: "RRULE:FREQ=MONTHLY;INTERVAL=3", yearly: "RRULE:FREQ=YEARLY" };
+  const SN_SITE = "https://toothdoc17-ui.github.io/katahdin-dental/";
+  function snCalLink(date, rr, who){
+    const d = date.replace(/-/g, "");
+    const q = new URLSearchParams({ action: "TEMPLATE", text: "Katahdin: a Sticky Note is waiting for your review", dates: d + "T080000/" + d + "T081500", details: "Open Katahdin and tap Show on Sticky Notes to see it: " + SN_SITE + "\nNo patient details are included in this reminder." });
+    if (rr) q.set("recur", rr);
+    if (who.length) q.set("add", who.join(","));
+    return "https://calendar.google.com/calendar/render?" + q.toString();
+  }
+  // The pop-up tracks the chart note that is being written behind it.
+  function snBrew(){
+    const ready = /^Ready/.test($("noteState").textContent || "");
+    $("snBrew").classList.toggle("ready", ready);
+    $("snNoteState").textContent = ready ? "Your chart note is ready and waiting in Results." : "Your chart note is being drafted in the background. Nothing waits on you.";
+  }
+  new MutationObserver(snBrew).observe($("noteState"), { childList: true, characterData: true, subtree: true });
   const snSay = (t, cls) => { const s = $("snState"); s.textContent = t; s.className = "rb-state" + (cls ? " " + cls : ""); };
   function snCanSave(){ $("snSave").disabled = !$("snText").value.trim(); }
   function stickyAsk(v){
     if (!v || !v.d) return;
     snVisitNow = v; snDuePicked = false;
     $("snWho").textContent = v.d.name + " · " + v.tp + " · " + actDate(v.dos);
-    $("snPt").value = v.pt || ""; $("snText").value = ""; $("snDue").value = ""; $("snDueHint").textContent = ""; snSay("");
-    $("snDue").querySelectorAll("option[data-heard]").forEach(o => o.remove());
+    $("snPt").value = v.pt || ""; $("snText").value = ""; $("snDate").value = ""; $("snRepeat").value = ""; $("snDueHint").textContent = ""; snSay("");
+    $("snDocEmail").value = store.get(snToKey(v.d)) || ""; $("snCc").value = store.get(snCcKey(v.d)) || "";
+    $("snDocWho").textContent = "Reminders for " + v.d.name + " go here.";
+    $("snSave").textContent = "Save Sticky Note"; snBrew();
     snCanSave();
     openModal("snModal");
     $("snText").focus();
@@ -4429,7 +4678,8 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   }
   window.__stickyAsk = stickyAsk;
   $("snText").oninput = () => { snCanSave(); snDueFromText(); };
-  $("snDue").onchange = () => { snDuePicked = true; $("snDueHint").textContent = ""; };
+  $("snDate").onchange = () => { snDuePicked = true; $("snDueHint").textContent = ""; };
+  $("snRepeat").onchange = () => { snDuePicked = true; };
   $("snMic").onclick = () => {
     let base = $("snText").value ? $("snText").value.replace(/\s*$/, " ") : "";
     const ta = $("snText");
@@ -4446,7 +4696,9 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     const v = snVisitNow, task = $("snText").value.trim().replace(/\s+/g, " ");
     if (!v || !task) return;
     if (toolDict && toolMode === "sticky") toolDict.stop().catch(() => {});
-    const due = snDueDate();
+    const due = snDueDate(), rpt = $("snRepeat").value;
+    const docTo = snEmails($("snDocEmail").value), ccTo = snEmails($("snCc").value).filter(x => !docTo.includes(x));
+    store.set(snToKey(v.d), $("snDocEmail").value.trim()); store.set(snCcKey(v.d), $("snCc").value.trim());
     const pt = ($("snPt").value.trim() || "Unnamed Patient").replace(/\s+-\s+/g, " ");
     const short = task.replace(/\s+-\s+/g, " ").slice(0, 80) + (due ? " (remind " + actDate(due) + ")" : "");
     const title = ["Action Item", v.d.name, pt, v.tp, v.dos, short].join(" - ");
@@ -4455,11 +4707,29 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
       if (!mcp) mcp = await claude.use("mcp");
       if (!mcp) throw { code: "unavailable" };
       const parent = await actFolder(v.d);
-      const r = await mcp.callTool("Google Drive", "create_file", { title, parentId: parent, textContent: ["Sticky Note: " + task, "Status: Open", "Remind: " + (due || "No date"), "Provider: " + v.d.name, "Patient Name: " + pt, "Date of Service: " + v.dos, "Appointment Type: " + v.tp, "Recording: " + (v.rec || ""), "Added after Stop (Digital Sticky Note)", "Created: " + new Date().toISOString()].join("\n"), contentMimeType: "text/plain" });
+      const r = await mcp.callTool("Google Drive", "create_file", { title, parentId: parent, textContent: ["Sticky Note: " + task, "Status: Open", "Remind: " + (due || "No date"), "Repeat: " + (rpt || "Once"), "Email to (doctor): " + (docTo.join(", ") || "not set"), "Also email: " + (ccTo.join(", ") || "none"), "Provider: " + v.d.name, "Patient Name: " + pt, "Date of Service: " + v.dos, "Appointment Type: " + v.tp, "Recording: " + (v.rec || ""), "Added after Stop (Digital Sticky Note)", "Created: " + new Date().toISOString()].join("\n"), contentMimeType: "text/plain" });
       const f = (r && r.payload) || {};
-      if (dest === v.d) { const x = actParse({ id: f.id || ("new-" + Date.now()), title, viewUrl: f.viewUrl, parentId: parent }); if (x) { act.open.unshift(x); actRender(); } }
-      snSay("Sticky Note saved.", "ok");
-      setTimeout(() => $("snModal").classList.add("hidden"), 900);
+      if (dest === v.d) { const x = actParse({ id: f.id || ("new-" + Date.now()), title, viewUrl: f.viewUrl, parentId: parent }); if (x) { act.open.unshift(x); actRender(); actCacheSave(); } }
+      const who = [...docTo, ...ccTo];
+      let msg = "Sticky Note saved.", keepOpen = false;
+      if (due) {
+        // Calendar reminder on the date (and repeating), sent to the doctor and anyone added. No patient details.
+        try {
+          const end = due + "T08:15:00";
+          await mcp.callTool("Google Calendar", "create_event", { summary: "Katahdin: a Sticky Note is waiting for your review", description: "Open Katahdin and tap Show on Sticky Notes to see it: " + SN_SITE + "\nNo patient details are included in this reminder.", startTime: due + "T08:00:00", endTime: end, attendees: who.map(email => ({ email })), recurrenceData: rpt ? [SN_RRULE[rpt]] : undefined, overrideReminders: [{ method: "email", minutes: 0 }, { method: "popup", minutes: 0 }], visibility: "private" });
+          msg += " Reminder set for " + actDate(due) + (rpt ? ", repeating " + rpt : "") + (who.length ? ", to " + who.join(", ") : "") + ".";
+        } catch (err) {
+          keepOpen = true;
+          $("snState").innerHTML = 'Sticky Note saved. <a href="' + snCalLink(due, rpt ? SN_RRULE[rpt] : "", who) + '" target="_blank" rel="noopener">Add the reminder to Google Calendar</a> to get the email on ' + actDate(due) + '.';
+          $("snState").className = "rb-state ok";
+        }
+      }
+      // "Every update" emails right away; daily, weekly and monthly digests come from the scheduled sender.
+      if ($("snFreq").value === "each" && who.length) {
+        try { await mcp.callTool("Gmail", "send_message", { to: who, subject: "Katahdin: new items waiting for your review", body: "You have new items waiting for your review in Katahdin.\n\nOpen Katahdin and tap Show on Sticky Notes: " + SN_SITE + "\n\nNo patient details are included in this email." }); msg += " Email sent."; } catch (err) {}
+      }
+      if (!keepOpen) { snSay(msg, "ok"); setTimeout(() => $("snModal").classList.add("hidden"), 1800); }
+      else { $("snSave").textContent = "Saved"; }
     } catch (e) {
       const c = e && e.code;
       snSay(c === "not_granted" || c === "unavailable" || c === "server_not_connected" ? "The Katahdin uploader can't reach Drive right now, so the note wasn't saved." : "Couldn't save it. Try again.", "warn");
@@ -4994,9 +5264,9 @@ const clr=document.getElementById("clearResultsBtn");if(clr)clr.addEventListener
       if (s === "idle") { listening = false; micUi(); if (reason === "not_granted") istate("The microphone isn't allowed. You can paste or use Cue Cards instead."); }
     });
   });
-  function micUi(){ $("dsMic").classList.toggle("listening", listening); $("dsMic").innerHTML = listening ? "&#9632; Stop" : "&#127908; Start talking"; }
+  function micUi(){ $("dsMic").classList.toggle("listening", listening); $("dsMic").innerHTML = listening ? '<span class="recdot"></span>Recording · Stop' : "&#127908; Start talking"; }
   function stopMic(){ if (listening && dict) { dict.stop().catch(() => {}); } listening = false; micUi(); stopFieldMic(); }
-  function fieldMicUi(){ document.querySelectorAll("#dsModal [data-mic]").forEach(b => { const on = b.dataset.mic === fieldMic; b.classList.toggle("listening", on); b.innerHTML = on ? "&#9632;" : "&#127908;"; }); }
+  function fieldMicUi(){ document.querySelectorAll("#dsModal [data-mic]").forEach(b => { const on = b.dataset.mic === fieldMic; b.classList.toggle("listening", on); b.innerHTML = "&#127908;"; b.classList.toggle("micbtn-live", on); }); }
   function stopFieldMic(){ if (fieldMic && dict) dict.stop().catch(() => {}); fieldMic = null; fieldMicUi(); }
   $("dsDetails").addEventListener("click", e => {
     const b = e.target.closest("[data-mic]"); if (!b) return;
@@ -5885,6 +6155,21 @@ DOCTOR NOTES: ${cur.intake.docNotes || "none"}`, { modelTier: "default", cache: 
   const auxN = f => f[2].reduce((n, g) => n + g[1].length, 0);
   $("dsAuxList").innerHTML = AUX.map(([h, note, groups], fi) => `<details class="auxf"${fi === 0 ? " open" : ""}><summary><span class="fi">&#128193;</span><b>${esc(h)}</b>${note ? `<small>${esc(note)}</small>` : ""}<span class="ct">${auxN([h, note, groups])}</span></summary>${groups.map(([sub, items]) => `<section>${sub ? `<h4>${esc(sub)}</h4>` : ""}<ul>${items.map(([t, u, n]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener"><span class="k">${auxKind(u)}</span><span>${esc(t)}${n ? `<small>${esc(n)}</small>` : ""}</span></a></li>`).join("")}</ul></section>`).join("")}</details>`).join("");
   $("dsNavAux").onclick = () => pop("dsAuxPop", true);
+  // ---------- Dental Auxiliaries module (section 4, its own tool; Nick Dec 15) ----------
+  function auxModRender(){
+    const q = ($("auxSearch").value || "").trim().toLowerCase(); let total = 0;
+    const html = AUX.map(([h, note, groups], fi) => {
+      const gs = groups.map(([sub, items]) => [sub, items.filter(([t, u, nn]) => !q || [h, sub || "", t, nn || ""].join(" ").toLowerCase().includes(q))]).filter(g => g[1].length);
+      const ct = gs.reduce((k, g) => k + g[1].length, 0); total += ct; if (!ct) return "";
+      return `<details class="auxf"${q || fi === 0 ? " open" : ""}><summary><span class="fi">&#128193;</span><b>${esc(h)}</b>${note ? `<small>${esc(note)}</small>` : ""}<span class="ct">${ct}</span></summary>${gs.map(([sub, items]) => `<section>${sub ? `<h4>${esc(sub)}</h4>` : ""}<ul>${items.map(([t, u, nn]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener"><span class="k">${auxKind(u)}</span><span>${esc(t)}${nn ? `<small>${esc(nn)}</small>` : ""}</span></a></li>`).join("")}</ul></section>`).join("")}</details>`;
+    }).join("");
+    $("auxList").innerHTML = html || `<p class="rb-state">No matches. Try another word.</p>`;
+    $("auxState").textContent = q ? `${total} match${total === 1 ? "" : "es"}` : `${AUX.length} folders, ${total} resources`;
+    $("auxExpand").textContent = "Open All";
+  }
+  $("openAuxBtn").onclick = () => { $("auxSearch").value = ""; auxModRender(); $("auxModal").classList.remove("hidden"); $("auxSearch").focus(); };
+  $("auxSearch").oninput = auxModRender;
+  $("auxExpand").onclick = () => { const ds = [...$("auxList").querySelectorAll("details")], open = ds.some(d => !d.open); ds.forEach(d => { d.open = open; }); $("auxExpand").textContent = open ? "Close All" : "Open All"; };
 
   // ---------- Upload Fee Schedule (replaces the default directory until reset) ----------
   function parseFeeSchedule(t){

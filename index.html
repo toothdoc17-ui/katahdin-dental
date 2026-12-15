@@ -508,8 +508,18 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 #scModal .sc-set code{font-size:.8rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 7px;overflow-wrap:anywhere;white-space:pre-wrap;max-height:4.6em;overflow:auto}
 #scModal .sc-set .btn{padding:4px 10px;font-size:.8rem}
 #scModal .sc-f{display:grid;grid-template-columns:80px 1fr;gap:2px 10px;margin:4px 0}
-#scModal .sc-f b{font-family:Menlo,Consolas,monospace;font-weight:600}
+#scModal .sc-f>b{font-family:Menlo,Consolas,monospace;font-weight:600}
 #scModal .sc-warn{background:color-mix(in srgb,#f76707 10%,var(--surface));border-left:4px solid #f76707;border-radius:6px;padding:6px 10px;margin:8px 0 0}
+#scModal .sc-body ol.sc-steps{padding-left:30px}#scModal .sc-steps>li{margin:10px 0}
+#scModal .sc-st{color:var(--accent)}
+#scModal .sc-does{background:color-mix(in srgb,var(--accent) 8%,var(--surface));border-radius:6px;padding:4px 8px;margin:4px 0}
+#scModal .sc-terms{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:4px 0}
+#scModal .sc-terms dt{font-weight:700}#scModal .sc-terms dd{margin:0}
+#scModal .sc-tbl{width:100%;border-collapse:collapse;margin:6px 0;font-size:.85rem}
+#scModal .sc-tbl th,#scModal .sc-tbl td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+#scModal .sc-tbl th{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+#scModal .sc-tipline{color:var(--muted);font-size:.82rem;margin:4px 0}
+#scModal .sc-body p{margin:4px 0;font-size:.9rem;font-weight:400;line-height:1.5}
 /* Section colors: 3 Results blue, 4 More Tools violet, 5 Reference rose (1 and 2 keep green and orange) */
 :root{--vio-bg:#f3effa;--vio-line:#cfc2e6;--vio-ink:#5b3f8c;--rose-bg:#fbeff3;--rose-line:#e8c1cf;--rose-ink:#8c3555}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--vio-bg:#1d1828;--vio-line:#3f3358;--vio-ink:#c7b3ea;--rose-bg:#2a161e;--rose-line:#57303f;--rose-ink:#eab0c4}}
@@ -805,7 +815,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     <path class="kspark" d="M104 8L106 14L112 16L106 18L104 24L102 18L96 16L102 14Z" fill="#ffffff"/>
   </svg>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
-  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.23</small></h1>
+  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.24</small></h1>
 </header>
 <main class="stack">
   <div class="group-label" role="presentation"><span>1</span>Set Up</div>
@@ -1419,7 +1429,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
         <p class="voice-heard hidden" id="voiceHeard"></p>
       </div>
       <div class="row">
-        <button class="btn primary" id="copyNoteBtn" type="button" disabled>Copy Note for Curve</button>
+        <button class="btn primary" id="copyNoteBtn" type="button" disabled>Copy Note for PMS</button>
         <a class="btn" id="noteLink" target="_blank" rel="noopener" hidden>Open in Drive</a>
         <button class="btn" type="button" data-close="noteModal">Close</button>
       </div>
@@ -1464,49 +1474,117 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   <div class="popup hidden result-modal" id="scModal" role="dialog" aria-modal="true" aria-labelledby="scTitle">
     <div class="popup-box modal-box">
       <h3 id="scTitle">iPhone Shortcut Setup <span class="info" tabindex="0" data-tip="Build this once on your own iPhone. Then one tap records the visit and saves it to your Recordings folder in Google Drive. The transcript and chart note follow on their own.">i</span></h3>
-      <div class="sc-flow" aria-label="How it works"><span>Tap Shortcut</span><i>&rarr;</i><span>Record Visit</span><i>&rarr;</i><span class="o">Katahdin Uploader</span><i>&rarr;</i><span>Your Recordings Folder</span><i>&rarr;</i><span>Transcript</span><i>&rarr;</i><span>Chart Note</span></div>
+      <div class="sc-flow" aria-label="How it works"><span>Tap the Button</span><i>&rarr;</i><span>Pick the Appointment Type</span><i>&rarr;</i><span>Talk</span><i>&rarr;</i><span>Tap Stop</span><i>&rarr;</i><span class="o">Saved to Drive</span><i>&rarr;</i><span>Transcript + Chart Note</span></div>
       <div class="sc-body">
-        <h4>1. Your Settings</h4>
-        <p class="hint" id="scWho" style="margin:0">Choose a Provider in Set Up first.</p>
-        <div class="sc-set">
-          <b>Provider Name</b><code id="scName">&ndash;</code><button class="btn" type="button" data-sc="name">Copy</button>
-          <b>Provider Code</b><code id="scCode">&ndash;</code><button class="btn" type="button" data-sc="code">Copy</button>
-          <b>Upload Address</b><code id="scUrl">&ndash;</code><button class="btn" type="button" data-sc="url">Copy</button>
-          <b>Key</b><code id="scKey">&ndash;</code><button class="btn" type="button" data-sc="key">Copy</button>
-          <b>Appointment Types</b><code id="scTypes">&ndash;</code><button class="btn" type="button" data-sc="types">Copy</button>
-        </div>
-        <p class="sc-warn">Your Key is private. Paste it only into your own Shortcut. Never email or text it.</p>
-        <h4>2. Build the Shortcut</h4>
-        <ol>
-          <li>Open the <b>Shortcuts</b> app. Tap <b>+</b>. Tap the name at the top and call it <b>Katahdin Record</b>.</li>
-          <li>Add <b>Text</b>. Paste the <b>Appointment Types</b>.</li>
-          <li>Add <b>Split Text</b>. Set it to <b>New Lines</b>.</li>
-          <li>Add <b>Choose from List</b>. Tap Show More and set the prompt to <b>Appointment Type</b>.</li>
-          <li>Add <b>Record Audio</b>. Tap the arrow: Start Recording <b>Immediately</b>, Finish Recording <b>On Tap</b>.</li>
-          <li>Add <b>Format Date</b> (Current Date). Date Format <b>Custom</b>: <code>yyyy-MM-dd</code></li>
-          <li>Add <b>Format Date</b> again. Date Format <b>Custom</b>: <code>HH-mm-ss</code></li>
-          <li>Add <b>Encode</b> (Base64). Input: <b>Recorded Audio</b>. Tap the arrow: Line Breaks <b>None</b>.</li>
-          <li>Add <b>Get Contents of URL</b>. Paste the <b>Upload Address</b>. Tap the arrow: Method <b>POST</b>, Request Body <b>JSON</b>. Add five <b>Text</b> fields:
-            <div class="sc-f"><b>token</b><span>paste the Key</span><b>dest</b><span>paste the Provider Code</span><b>mimeType</b><span><code>audio/mp4</code></span><b>name</b><span>Provider Name, <code> - </code>, <i>Chosen Item</i>, <code> - DOS </code>, <i>Formatted Date</i>, <code> - </code>, <i>Formatted Date 2</i>, <code>.m4a</code> (tap the blue variables above the keyboard)</span><b>data</b><span><i>Base64 Encoded</i></span></div></li>
-          <li>Add <b>Get Dictionary Value</b>. Get Value for <code>id</code> in <i>Contents of URL</i>.</li>
-          <li>Add <b>If</b>: <i>Dictionary Value</i> <b>has any value</b>. Inside If, add <b>Show Notification</b>: <code>Saved to Drive</code>. Under Otherwise, add <b>Show Alert</b>: <code>Not saved. Record this visit on the website instead.</code></li>
-          <li>Tap <b>Done</b>. Long-press <b>Katahdin Record</b>, tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>
-        </ol>
-        <h4>3. Use It</h4>
-        <ol>
-          <li>Tap <b>Katahdin Record</b> and pick the Appointment Type.</li>
-          <li>Recording starts. Wait one second, then say "patient name" and the first initial and last name only.</li>
-          <li>Keep the screen on and the shortcut open. Tap <b>Stop</b> when done.</li>
-          <li>Wait for <b>Saved to Drive</b>. The transcript and chart note appear in your Drive folders in a few minutes.</li>
-        </ol>
-        <p class="hint" style="margin:6px 0 0">First time only: allow the Microphone, and tap Always Allow to connect to script.google.com.</p>
-        <h4>Good to Know</h4>
-        <ul>
-          <li><b>Fictitious patients only</b> until the BAAs are signed.</li>
-          <li>Audio isn't kept on the phone. If you see Not saved, record again on the website.</li>
-          <li>Keep recordings under 60 minutes. Use Wi-Fi when you can.</li>
-          <li>Results show in your Drive folders, not in Latest Recording here.</li>
-        </ul>
+<h4>What This Is</h4>
+<p>A button on your iPhone's home screen that records a patient visit and sends the audio straight to your Recordings folder in Google Drive. A few minutes later, the transcript and chart note appear in your Drive, the same as when you record on the Katahdin website.</p>
+<h4>Why Use It</h4>
+<p>The website works great at a computer. The shortcut is for when you'd rather just grab your phone.</p>
+<ul>
+  <li><b>One tap.</b> No browser, no logging in, no menus. Tap the icon, pick the visit type, and it's recording.</li>
+  <li><b>Same results.</b> The recording lands in the same Recordings folder, so the transcript and chart note are made automatically, just like the website.</li>
+  <li><b>Build it once.</b> Setup takes about 15 minutes, one time only. After that it lives on your home screen like any other app.</li>
+</ul>
+<h4>Before You Start</h4>
+<ul>
+  <li><b>Your iPhone with the Shortcuts app.</b> It comes on every iPhone (a blue and pink icon of overlapping squares). If you deleted it, download it free from the App Store.</li>
+  <li><b>About 15 quiet minutes.</b> You'll be switching back and forth between two apps, so it helps not to be interrupted.</li>
+  <li><b>The Katahdin website open in Chrome on that same iPhone.</b> Choose your name under <b>Provider</b> in Set Up, then tap <b>iPhone Shortcut Setup</b>. That box has Copy buttons for the five settings you'll paste in. Having it on the same phone means you can tap Copy, switch to Shortcuts and paste.</li>
+  <li><b>Know how to switch apps.</b> Swipe up from the bottom of the screen and pause, then tap the app you want (Chrome or Shortcuts).</li>
+</ul>
+<h4>Words to Know</h4>
+<dl class="sc-terms">
+  <dt>Shortcut</dt><dd>A small program you build by stacking steps in order, top to bottom. This guide builds one called Katahdin Record.</dd>
+  <dt>Action</dt><dd>One step in the shortcut. To add one, tap the <b>search box at the bottom of the screen</b>, type the action's name, and tap it. It drops in at the bottom of your list.</dd>
+  <dt>Blue bubble</dt><dd>A result from an earlier step, like <i>Recorded Audio</i>. When you tap into a typing field, a row of these appears just above the keyboard. Tap one to drop it in.</dd>
+  <dt>Arrow ( &rsaquo; ) or Show More</dt><dd>Tap it on an action to see its extra settings. Several steps below ask you to change one of those.</dd>
+</dl>
+<h4>Copy Your Settings</h4>
+<p class="hint" id="scWho" style="margin:0">Choose a Provider in Set Up first.</p>
+<p>Tap Copy, switch to Shortcuts and paste. You'll paste these in while you build the shortcut.</p>
+<div class="sc-set">
+  <b>Provider Name <span class="info" tabindex="0" data-tip="Your name as it appears on each file, for example Dr. Roy.">i</span></b><code id="scName">&ndash;</code><button class="btn" type="button" data-sc="name">Copy</button>
+  <b>Provider Code <span class="info" tabindex="0" data-tip="Tells the system which doctor's Recordings folder to put the audio in.">i</span></b><code id="scCode">&ndash;</code><button class="btn" type="button" data-sc="code">Copy</button>
+  <b>Upload Address <span class="info" tabindex="0" data-tip="The web address your shortcut sends the recording to.">i</span></b><code id="scUrl">&ndash;</code><button class="btn" type="button" data-sc="url">Copy</button>
+  <b>Key <span class="info" tabindex="0" data-tip="A private password that proves the recording came from you.">i</span></b><code id="scKey">&ndash;</code><button class="btn" type="button" data-sc="key">Copy</button>
+  <b>Appointment Types <span class="info" tabindex="0" data-tip="The list of visit types you'll pick from each time you record.">i</span></b><code id="scTypes">&ndash;</code><button class="btn" type="button" data-sc="types">Copy</button>
+</div>
+<p class="sc-warn"><b>Your Key is private, like a password.</b> Paste it only into your own shortcut. Never email it, text it or share your shortcut with anyone.</p>
+<p class="sc-tipline">If a Copy button says "Not available", choose your name under Provider in Set Up first. The Upload Address and Key only show on the live Katahdin website.</p>
+<h4>Build the Shortcut</h4>
+<p>Twelve steps. Each one says exactly what to tap, then what that step does, so you know why it's there. Add the actions in this order; they run top to bottom.</p>
+<ol class="sc-steps">
+  <li><b class="sc-st">Start a new shortcut and name it</b>
+    <ol type="a"><li>Open the <b>Shortcuts</b> app and tap <b>+</b> in the top right corner.</li><li>Tap the name at the top (it says "New Shortcut"), tap <b>Rename</b>, type <b>Katahdin Record</b>, and tap <b>Done</b>.</li></ol>
+    <p class="sc-does"><b>What it does:</b> creates an empty shortcut with a name you'll recognize on your home screen.</p></li>
+  <li><b class="sc-st">Add your list of appointment types</b>
+    <ol type="a"><li>Tap the search box at the bottom, type <b>Text</b>, and tap the action called <b>Text</b>.</li><li>Tap inside the box that appears, then paste your <b>Appointment Types</b> (switch to Chrome, tap Copy next to Appointment Types, switch back, then press and hold in the box and tap Paste).</li></ol>
+    <p class="sc-does"><b>What it does:</b> stores the list of visit types, one per line.</p></li>
+  <li><b class="sc-st">Split the list into separate choices</b>
+    <ol type="a"><li>Search <b>Split Text</b> and tap it.</li><li>It should read <i>Split Text by <b>New Lines</b></i>. If it says something else, tap that word and choose <b>New Lines</b>.</li></ol>
+    <p class="sc-does"><b>What it does:</b> turns the block of text into individual items, so each visit type becomes its own option.</p></li>
+  <li><b class="sc-st">Show the menu of visit types</b>
+    <ol type="a"><li>Search <b>Choose from List</b> and tap it.</li><li>Tap the arrow ( &rsaquo; ) or <b>Show More</b>. In <b>Prompt</b>, type <b>Appointment Type</b>.</li></ol>
+    <p class="sc-does"><b>What it does:</b> each time you tap the button, a menu pops up titled "Appointment Type" so you can pick the kind of visit. Your pick is saved as the blue bubble <i>Chosen Item</i>.</p></li>
+  <li><b class="sc-st">Record the visit</b>
+    <ol type="a"><li>Search <b>Record Audio</b> and tap it.</li><li>Tap the arrow ( &rsaquo; ). Set <b>Start Recording</b> to <b>Immediately</b> and <b>Finish Recording</b> to <b>On Tap</b>.</li></ol>
+    <p class="sc-does"><b>What it does:</b> starts recording the moment you pick a visit type, and stops only when you tap Stop. The audio is saved as <i>Recorded Audio</i>.</p></li>
+  <li><b class="sc-st">Stamp today's date</b>
+    <ol type="a"><li>Search <b>Format Date</b> and tap it. It should read <i>Format Current Date</i>.</li><li>Tap the arrow ( &rsaquo; ). Set <b>Date Format</b> to <b>Custom</b>, then type exactly <code>yyyy-MM-dd</code> (the two M's are capitals). If you see <b>Time Format</b>, set it to <b>None</b>.</li></ol>
+    <p class="sc-does"><b>What it does:</b> makes the date for the file name, like 2026-12-14. Saved as <i>Formatted Date</i>.</p></li>
+  <li><b class="sc-st">Stamp the time</b>
+    <ol type="a"><li>Search <b>Format Date</b> again and tap it, so you have a second one.</li><li>Tap the arrow ( &rsaquo; ). Set <b>Date Format</b> to <b>Custom</b>, then type exactly <code>HH-mm-ss</code> (the two H's are capitals).</li></ol>
+    <p class="sc-does"><b>What it does:</b> makes the time for the file name, like 14-05-30, so two visits on the same day never share a name. Saved as <i>Formatted Date 2</i>.</p></li>
+  <li><b class="sc-st">Package the audio for sending</b>
+    <ol type="a"><li>Search <b>Base64</b> and tap <b>Base64 Encode</b> (on some iPhones it's called <b>Encode</b>).</li><li>It will probably say <i>Encode Formatted Date 2</i>. Tap that blue bubble and choose <b>Recorded Audio</b> instead.</li><li>Tap the arrow ( &rsaquo; ) and set <b>Line Breaks</b> to <b>None</b>.</li></ol>
+    <p class="sc-does"><b>What it does:</b> converts the recording into a form that can travel over the internet in one piece. Saved as <i>Base64 Encoded</i>.</p></li>
+  <li class="sc-avoid"><b class="sc-st">Send it to your Recordings folder</b>
+    <ol type="a"><li>Search <b>Get Contents of URL</b> and tap it.</li><li>Tap the blue <b>URL</b> placeholder and paste your <b>Upload Address</b>.</li><li>Tap the arrow ( &rsaquo; ). Set <b>Method</b> to <b>POST</b> and <b>Request Body</b> to <b>JSON</b>.</li><li>Tap <b>Add new field</b> and choose <b>Text</b>. Do this five times. For each one, type the word on the left as the <b>Key</b>, then fill the <b>Text</b> as shown:</li></ol>
+    <div class="sc-f"><b>token</b><span>Paste your <b>Key</b>.</span><b>dest</b><span>Paste your <b>Provider Code</b>.</span><b>mimeType</b><span>Type <code>audio/mp4</code></span><b>name</b><span>Build it in this order: paste your <b>Provider Name</b>, type <code> - </code> (space, dash, space), tap the <i>Chosen Item</i> bubble, type <code> - DOS </code>, tap <i>Formatted Date</i>, type <code> - </code>, tap <i>Formatted Date 2</i>, then type <code>.m4a</code><br><small>It will come out like: Dr. Roy - Limited Exam - DOS 2026-12-14 - 14-05-30.m4a</small></span><b>data</b><span>Don't type anything. Just tap the <i>Base64 Encoded</i> bubble.</span></div>
+    <p class="sc-does"><b>What it does:</b> sends the recording, its file name and your Key to Katahdin, which saves it in your Recordings folder. The transcript and chart note start from there.</p></li>
+  <li><b class="sc-st">Check that it was saved</b>
+    <ol type="a"><li>Search <b>Get Dictionary Value</b> and tap it.</li><li>Make it read <i>Get <b>Value</b> for <b>id</b> in Contents of URL</i>: tap <b>Key</b> and type <code>id</code>.</li></ol>
+    <p class="sc-does"><b>What it does:</b> when the upload works, Katahdin sends back a receipt number called an id. This step reads it, so the next step can tell you whether the save worked.</p></li>
+  <li class="sc-avoid"><b class="sc-st">Tell me if it worked</b>
+    <ol type="a"><li>Search <b>If</b> and tap it. It should read <i>If Dictionary Value</i>. Tap <b>Condition</b> and choose <b>has any value</b>.</li><li>Search <b>Show Notification</b>, tap it, and type <code>Saved to Drive</code>. Then press and hold it and drag it up so it sits <b>between "If" and "Otherwise"</b>.</li><li>Search <b>Show Alert</b>, tap it, and type <code>Not saved. Record this visit on the website instead.</code> Drag it so it sits <b>between "Otherwise" and "End If"</b>.</li></ol>
+    <p class="sc-does"><b>What it does:</b> shows "Saved to Drive" when the upload worked, or a clear warning when it didn't, so you never lose a visit without knowing.</p>
+    <p class="sc-tipline">New actions always land at the very bottom. If one ends up in the wrong place, press and hold it and drag it where it belongs.</p></li>
+  <li><b class="sc-st">Save it and put it on your home screen</b>
+    <ol type="a"><li>Tap <b>Done</b> in the top right.</li><li>In your list of shortcuts, press and hold <b>Katahdin Record</b>, tap <b>Share</b>, then <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
+    <p class="sc-does"><b>What it does:</b> puts a Katahdin Record icon on your home screen so recording is one tap away.</p></li>
+</ol>
+<h4>Test It With a Pretend Patient</h4>
+<p>Do this once before using it with a real visit.</p>
+<ol>
+  <li><b>Run it.</b> Tap the <b>Katahdin Record</b> icon. The first time, iPhone asks two questions: tap <b>Allow</b> for the microphone, and <b>Always Allow</b> to connect to script.google.com. You won't be asked again.</li>
+  <li><b>Record a few seconds.</b> Pick any visit type. Say "patient name, T Smith", talk for about 15 seconds, then tap <b>Stop</b>.</li>
+  <li><b>Look for the result.</b> Within about 30 seconds you should see <b>Saved to Drive</b>. Open your Recordings folder in Google Drive and the file should be there. A few minutes later the transcript and chart note follow.</li>
+</ol>
+<h4>Every Day</h4>
+<ol>
+  <li><b>Tap and pick.</b> Tap <b>Katahdin Record</b> and choose the appointment type.</li>
+  <li><b>Say the patient's name.</b> Recording starts right away. Wait one second, then say "patient name" followed by the first initial and last name only, for example "patient name, J Doe".</li>
+  <li><b>Keep the screen on until you stop.</b> Leave the shortcut open and the screen awake during the visit. Tap <b>Stop</b> when you're done.</li>
+  <li><b>Wait for "Saved to Drive".</b> Once you see it, you're finished. The transcript and chart note appear in your Drive folders in a few minutes.</li>
+</ol>
+<h4>If Something Goes Wrong</h4>
+<table class="sc-tbl">
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>"Not saved. Record this visit on the website instead."</td><td>The audio is not kept on your phone, so record the visit on the website. Then check your Wi-Fi or signal, and make sure the whole Upload Address and Key were pasted in Step 9.</td></tr>
+    <tr><td>No menu of visit types appears</td><td>Check Step 2 (your list is in the Text box) and Step 3 (Split Text is set to New Lines).</td></tr>
+    <tr><td>The file name looks odd in Drive</td><td>Recheck the <b>name</b> field in Step 9: the pieces must be in the exact order shown, with the spaces and dashes.</td></tr>
+    <tr><td>A file arrives but has no sound</td><td>In Step 8, the Encode action must use <b>Recorded Audio</b>, not a date.</td></tr>
+    <tr><td>The recording stopped early</td><td>The screen locked or you left the shortcut. Keep the screen on and the shortcut open until you tap Stop.</td></tr>
+    <tr><td>A Copy button says "Not available"</td><td>Choose your name under Provider in Set Up on the Katahdin website first.</td></tr>
+  </tbody>
+</table>
+<h4>Good to Know</h4>
+<ul>
+  <li><b>Pretend patients only</b> until the business associate agreements (BAAs) are signed.</li>
+  <li>Keep each recording under 60 minutes, and use Wi-Fi when you can.</li>
+  <li>Results show up in your Google Drive folders, not under "Latest Recording" on the website.</li>
+</ul>
       </div>
       <div class="row">
         <a class="btn" id="scPdf" href="iphone-shortcut-directions.pdf" download="Katahdin iPhone Shortcut Setup.pdf" target="_blank" rel="noopener">Download PDF</a>
@@ -3005,37 +3083,15 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
   $("noteText").addEventListener("input", () => { $("copyNoteBtn").disabled = !$("noteText").value; });
   $("copyNoteBtn").onclick = async () => {
     const t = $("noteText").value; if (!t) return;
-    // Copies two versions: formatted (bold labels, bold underlined section headings) for editors that keep formatting,
-    // and plain text with blank lines for editors that don't.
-    const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    // Same layout as the Google Doc notes (Nick, Dec 14): divider + bold underlined section headings,
-    // bold underlined sub-headings, indented bullets with bold labels, diagnosis/consent on their own lines.
-    const BL = '<p style="margin:0">&nbsp;</p>', LN = 'margin:0 0 4pt 0;line-height:1.4';
-    const out = []; let inSec = false, open = false;
-    const close = () => { if (open) { out.push("</ul>"); open = false; } };
-    const lab = s => { const m = s.match(/^([A-Z][^:]{1,90}:)(\s.*|)$/); return m ? "<b>" + esc(m[1]) + "</b>" + esc(m[2]) : null; };
-    for (const l of t.split("\n")) {
-      const s = l.replace(/\*\*/g, "").replace(/^[-•*]\s+/, "").trim();
-      if (!s) { close(); continue; }
-      if (/^[A-Z]\s*[-–—]\s*[A-Z][A-Z \/&]+$/.test(s)) { close(); if (out.length) out.push(BL, '<hr style="border:none;border-top:1px solid #bbbbbb;margin:4pt 0">'); out.push('<p style="margin:6pt 0"><span style="font-size:13pt"><b><u>' + esc(s) + '</u></b></span></p>'); inSec = true; continue; }
-      if (/^(SUBJECTIVE|OBJECTIVE|PROCEDURE):?$/.test(s)) { close(); out.push('<p style="margin:8pt 0 2pt 0"><b><u>' + esc(s) + '</u></b></p>'); continue; }
-      if (/^[A-Z][^:]{0,90}:$/.test(s)) continue;
-      const body = lab(s) ?? esc(s);
-      if (/^(Diagnosis to justify treatment|Consent \(risks)/i.test(s)) { close(); if (out[out.length - 1] !== BL) out.push(BL); out.push('<p style="' + LN + '">' + body + '</p>'); continue; }
-      if (!inSec) { out.push('<p style="' + LN + '">' + body + '</p>'); continue; }
-      if (lab(s) === null && s.length > 120) { close(); out.push('<p style="margin:0 0 4pt 36pt;line-height:1.4">' + body + '</p>'); continue; }
-      if (!open) { out.push('<ul style="margin:2pt 0 4pt 0">'); open = true; }
-      out.push('<li style="' + LN + '">' + body + '</li>');
-    }
-    close();
-    const html = '<div style="font-family:Arial,sans-serif;font-size:11pt;line-height:1.4">' + out.join("") + "</div>";
+    // Copies two versions: formatted (the same layout as the Google Doc note) for editors that keep formatting,
+    // and plain text with bullets and blank lines for editors that don't.
+    const { html, text } = noteForPms(t);
     try {
-      if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([t], { type: "text/plain" }) })]);
-      else await navigator.clipboard.writeText(t);
+      if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([text], { type: "text/plain" }) })]);
+      else await navigator.clipboard.writeText(text);
     }
     catch (e) { $("noteText").focus(); $("noteText").select(); try { document.execCommand("copy"); } catch (e2) {} }
-    $("copyNoteBtn").textContent = "Copied"; setTimeout(() => $("copyNoteBtn").textContent = "Copy Note for Curve", 2000);
+    $("copyNoteBtn").textContent = "Copied"; setTimeout(() => $("copyNoteBtn").textContent = "Copy Note for PMS", 2000);
   };
 
   // ---- Progress fill on the two buttons while the transcript and note are being made ----
@@ -3561,7 +3617,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     if (!mcp) { $("addState").textContent = "Addendum ready to copy. The Katahdin uploader can't reach Drive right now, so it wasn't saved."; return; }
     try {
       await mcp.callTool("Google Drive", "create_file", { title: `${addPick.title} - Addendum ${dateOfService()}`, parentId: addPick.parentId || (dest && dest.notes), textContent: addOut, contentMimeType: "text/plain" });
-      $("addState").textContent = "Addendum saved next to the original note. Copy it into Curve too.";
+      $("addState").textContent = "Addendum saved next to the original note. Copy it into your PMS too.";
     } catch (e) { $("addState").textContent = "Addendum ready to copy, but it didn't save to Drive."; }
   };
   $("addCopy").onclick = async () => { try { await navigator.clipboard.writeText(addOut); $("addState").textContent = "Addendum copied."; } catch (e) {} };
@@ -3621,44 +3677,139 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
     const note = $("noteText").value;
     if (!note.trim()) { $("voiceState").textContent = "There's no note yet."; return; }
     if (!sampler) sampler = await claude.use("sample");
-    if (!sampler) { $("voiceState").textContent = "CDT suggestions aren't available here."; return; }
     const medical = false;
+    if (!sampler) { addCdtLine(note, localCdt(note)); return; }
     $("cdtBtn").disabled = true; $("voiceState").textContent = medical ? "Finding medical codes…" : "Finding CDT codes…";
     try {
-      const prompt = medical ? "You suggest medical billing codes for a dental sleep / TMD (medical insurance) chart entry. Give ICD-10-CM diagnosis codes for the diagnoses the note states, and CPT procedure codes (or CDT where a dental code is the norm) ONLY for services the note or transcript says were actually performed at this visit; nothing only discussed or planned. Do not invent findings. If unsure, give the likelier code and add ' confirm'. Answer with ONE line of plain text only, no commentary, in exactly this form:\nCDT: Dx G47.33, M26.621; Px 99203, 70355\nIf nothing codable is documented, answer exactly: CDT: none identified\n\nChart note:\n" + note.slice(0, 8000) + "\n\nTranscript:\n" + ($("rawText").textContent || "").slice(0, 8000) : "You suggest CDT procedure codes for a dental chart entry. Use ONLY procedures, exams and radiographs that the note or transcript says were actually performed at this visit. Do not code treatment that was only discussed, recommended or planned. Do not invent tooth numbers or surfaces. If you are unsure between two codes, give the likelier one and add ' confirm'. Answer with ONE line of plain text only, no commentary, in exactly this form:\nCDT: D2392 #14 MO; D0220; D0230\n(code, then tooth number and surfaces if any, separated by semicolons). If nothing billable was performed, answer exactly: CDT: none identified\n\nChart note:\n" + note.slice(0, 8000) + "\n\nTranscript:\n" + ($("rawText").textContent || "").slice(0, 8000);
+      const prompt = medical ? "You suggest medical billing codes for a dental sleep / TMD (medical insurance) chart entry. Give ICD-10-CM diagnosis codes for the diagnoses the note states, and CDT procedure codes ONLY for services the note or transcript says were actually performed at this visit; nothing only discussed or planned. Do not invent findings. If unsure, give the likelier code and add ' confirm'. Answer with ONE line of plain text only, no commentary, in exactly this form:\nCDT: Dx G47.33, M26.621; Px D9947\nIf nothing codable is documented, answer exactly: CDT: none identified\n\nChart note:\n" + note.slice(0, 8000) + "\n\nTranscript:\n" + ($("rawText").textContent || "").slice(0, 8000) : "You suggest CDT procedure codes for a dental chart entry. Use ONLY procedures, exams and radiographs that the note or transcript says were actually performed at this visit. Do not code treatment that was only discussed, recommended or planned. Do not invent tooth numbers or surfaces. If you are unsure between two codes, give the likelier one and add ' confirm'. Answer with ONE line of plain text only, no commentary, in exactly this form:\nCDT: D2392 #14 MO; D0220; D0230\n(code, then tooth number and surfaces if any, separated by semicolons). If nothing billable was performed, answer exactly: CDT: none identified\n\nChart note:\n" + note.slice(0, 8000) + "\n\nTranscript:\n" + ($("rawText").textContent || "").slice(0, 8000);
       const r = await sampler(prompt, { modelTier: "default", cache: false });
       let line = String((r && r.text) || "").split("\n").map(x => x.trim()).find(x => /^CDT:/i.test(x)) || "";
       if (!line) throw { code: "empty" };
-      line = line.replace(/^CDT:/i, medical ? "Codes (suggested, verify before billing):" : "CDT (suggested, verify before billing):");
-      undoStack.push(note); $("undoBtn").disabled = false;
-      const lines = note.split("\n");
-      if (/^(CDT|Codes) \(suggested/i.test(lines[0])) lines[0] = line; else lines.unshift(line);
-      $("noteText").value = lines.join("\n"); $("copyNoteBtn").disabled = false;
-      $("voiceState").textContent = (medical ? "Medical codes" : "CDT codes") + " added as the first line. Check them before billing; Undo removes them.";
+      addCdtLine(note, line.replace(/^CDT:\s*/i, ""));
     } catch (e) {
-      $("voiceState").textContent = e && e.code === "rate_limited" ? "Too many requests at once. Try again in a moment." : "Couldn't suggest codes. Try again.";
+      // The AI isn't reachable (for example on the website before its key is set): use the built-in code list.
+      addCdtLine(note, localCdt(note));
     } finally { $("cdtBtn").disabled = false; }
   };
+  function addCdtLine(note, codes){
+    const line = "CDT (suggested, verify before billing): " + (codes || "none identified");
+    undoStack.push(note); $("undoBtn").disabled = false;
+    const lines = note.split("\n");
+    if (/^(CDT|Codes) \(suggested/i.test(lines[0])) lines[0] = line; else lines.unshift(line);
+    $("noteText").value = lines.join("\n"); $("copyNoteBtn").disabled = false;
+    $("voiceState").textContent = codes && codes !== "none identified" ? "CDT codes added as the first line. Check them before billing; Undo removes them." : "No billable procedure found in the note. Add codes by hand if needed.";
+  }
+  // Built-in CDT suggestions from the note's own words (CDT only, never CPT). Procedures done at this visit only;
+  // the Next visit / plan lines are skipped. Always shown as suggestions to verify.
+  function localCdt(note){
+    const kept = String(note || "").split("\n").filter(l => !/^\s*[•\-*]?\s*(Next visit|Treatment options|Patient's decision|Referrals|Doctor follow-up|CDT \()/i.test(l));
+    const t = kept.join("\n"), low = t.toLowerCase();
+    const type = ((t.match(/Appointment Type:\s*(.+)/i) || [])[1] || "").toLowerCase();
+    const teeth = s => Array.from(new Set((s.match(/#\s?\d{1,2}\b/g) || []).map(x => x.replace(/\s/g, "")))).join(", ");
+    const allTeeth = teeth(t);
+    const out = []; const add = (code, what) => { if (!out.some(o => o.startsWith(code))) out.push(code + (what ? " " + what : "")); };
+    // Exams
+    if (/periodic exam/.test(type)) add("D0120");
+    if (/new patient exam|comprehensive/.test(type)) add("D0150");
+    if (/limited exam/.test(type) || /consult/.test(type)) add(/consult/.test(type) ? "D9310" : "D0140");
+    // Radiographs taken
+    if (/\bcbct\b|cone beam/.test(low)) add("D0367", "confirm field of view");
+    if (/panoramic|\bpano\b/.test(low)) add("D0330");
+    if (/\bfmx\b|full mouth series/.test(low)) add("D0210");
+    const bw = (low.match(/(\w+)\s+bitewings?/) || [])[1];
+    if (/bitewing|\bbwx?\b/.test(low)) add(bw === "four" || bw === "4" ? "D0274" : bw === "one" || bw === "1" ? "D0270" : "D0272", "confirm number of films");
+    if (/periapical|\bpa\b|\bpas\b/.test(low.replace(/pa in \d+ months?|periapical radiograph in \d+ months?/g, ""))) add("D0220", "add D0230 for each extra PA");
+    // Restorative
+    if (/composite|resin restoration/.test(low)) {
+      const surf = ((t.match(/\b([MODBLIF]{1,5})\b(?=[^\n]*composite)|composite[^\n]*?\b([MODBLIF]{1,5})\b/) || []).slice(1).find(Boolean) || "");
+      const n = surf.length || 1, front = /#\s?([6-9]|1[01]|2[2-7])\b/.test(t);
+      add(front ? ["D2330", "D2331", "D2332", "D2335"][Math.min(n, 4) - 1] : ["D2391", "D2392", "D2393", "D2394"][Math.min(n, 4) - 1], (allTeeth + " " + surf).trim() + " confirm surfaces");
+    }
+    if (/crown delivery|crown seat|cemented|bonded the crown/.test(type + " " + low) && !/implant crown/.test(type)) add(/zirconia|e\.?max|lithium disilicate|ceramic/.test(low) ? "D2740" : /pfm|porcelain fused/.test(low) ? "D2750" : "D2740", allTeeth + " confirm material");
+    else if (/crown prep|crown preparation|^crowns?$/.test(type) || /crown preparation/.test(low)) add(/pfm|porcelain fused/.test(low) ? "D2750" : "D2740", allTeeth + " (billed at delivery in most plans)");
+    if (/build-?up|core buildup/.test(type + " " + low)) add("D2950", allTeeth);
+    if (/post and core|fiber post/.test(low)) add("D2954", allTeeth);
+    // Endodontics
+    if (/root canal|rct|obturat/.test(type + " " + low) && !/pulpectomy/.test(type)) {
+      const tn = parseInt(((t.match(/#\s?(\d{1,2})/) || [])[1]) || "0", 10);
+      const molar = [1,2,3,14,15,16,17,18,19,30,31,32].includes(tn), premolar = [4,5,12,13,20,21,28,29].includes(tn);
+      add(molar ? "D3330" : premolar ? "D3320" : "D3310", allTeeth);
+    }
+    if (/pulpectomy|pulpal debridement/.test(type + " " + low)) add("D3221", allTeeth + " confirm (pulpal debridement)");
+    // Surgery
+    if (/extraction/.test(type) || /\bextract(ed|ion)\b/.test(low)) add(/surgical|flap|sectioned|bone removal/.test(low) ? "D7210" : "D7140", allTeeth);
+    if (/implant placement|^implants?$/.test(type) || /implant (was )?placed/.test(low)) add("D6010", allTeeth);
+    if (/ridge preservation|socket preservation/.test(type + " " + low)) add("D7953", allTeeth + " per site");
+    if (/sinus lift|sinus augmentation/.test(type + " " + low)) add(/crestal|osteotome|vertical/.test(low) ? "D7952" : "D7951", allTeeth);
+    if (/ridge augmentation/.test(type + " " + low)) add("D7950", allTeeth + " confirm");
+    if (/(implant placement|^implants?$)/.test(type) && /bone graft name|graft placed|grafted/.test(low)) add("D6104", allTeeth + " bone graft at implant placement");
+    if (/membrane/.test(low)) add(/non-?resorbable|ptfe|titanium/.test(low) ? "D4267" : "D4266", "confirm");
+    if (/crown lengthening/.test(type + " " + low)) add("D4249", allTeeth);
+    if (/biopsy/.test(type + " " + low)) add("D7286", "confirm hard or soft tissue");
+    // Implant restorations
+    if (/implant crown delivery/.test(type)) { add("D6065", allTeeth + " confirm material"); add(/custom abutment/.test(low) ? "D6057" : "D6056", allTeeth + " confirm abutment"); }
+    // TMD / sleep
+    if (/sleep appliance|mandibular advancement|oral appliance/.test(low) && /deliver|fabricat|impression|scan/.test(low)) add("D9947", "confirm");
+    if (/occlusal (splint|orthotic)|orthotic/.test(low) && /tmd/.test(type)) add("D7880", "confirm");
+    if (/night ?guard|occlusal guard/.test(low)) add("D9944", "confirm hard full arch");
+    if (/occlusal adjustment|equilibration/.test(low)) add(/complete|full/.test(low) ? "D9952" : "D9951");
+    return out.length ? out.join("; ") : "none identified";
+  }
 
   async function driveSearch(query){
     const res = await mcp.callTool("Google Drive", "search_files", { query, orderBy: "modifiedTime asc", pageSize: 10, excludeContentSnippets: true });
     const files = res && res.payload && res.payload.files;
     return Array.isArray(files) ? files : [];
   }
-  // Chart note text for the pop-up and Copy: one blank line between sections, none doubled.
-  function tidyNote(t){
-    t = String(t || "").replace(/\r/g, "");
-    if ((t.match(/\n\n/g) || []).length > (t.match(/\n/g) || []).length * 0.4) t = t.replace(/\n\n/g, "\n");
-    const out = [];
-    for (const raw of t.split("\n")) {
-      const s = raw.replace(/\*\*/g, "").trim();
-      if (!s) { if (out.length && out[out.length - 1] !== "") out.push(""); continue; }
-      if ((/^[A-Z]\s*[-–—]\s*[A-Z][A-Z \/&]+$/.test(s) || /^(SUBJECTIVE|OBJECTIVE|PROCEDURE):?$|^Diagnosis to justify treatment:/.test(s)) && out.length && out[out.length - 1] !== "") out.push("");
-      out.push(s);
+  // Chart note layout, the same everywhere Katahdin shows or copies a note (Nick, Dec 14 2026):
+  // header lines, then each section heading with a blank line after it; sub-headings with a blank line
+  // after them; everything under a heading is a bullet (bold label in the formatted copy); diagnosis and
+  // consent are bullets set apart by a blank line; never "Not stated" or any other placeholder, and a
+  // heading with nothing under it is left out.
+  function noteParts(t){
+    const SEC = /^[A-Z]\s*[-–—]\s*[A-Z][A-Z \/&]+$/, SUB = /^(SUBJECTIVE|OBJECTIVE|PROCEDURE|SURGICAL MATERIAL IDENTIFIERS):?$/;
+    const APART = /^(Diagnosis to justify treatment|Diagnosis and rationale for treatment|Consent \(risks)/i;
+    const EMPTY = /:\s*\(?\s*(not stated|not mentioned|not discussed|not addressed|not documented|not recorded|not provided|not specified|none stated|none mentioned|n\/a|unknown)\s*\)?\.?\s*$/i;
+    const header = [], sections = [];
+    for (const raw of String(t || "").replace(/\r/g, "").split("\n")) {
+      const s = raw.replace(/\*\*/g, "").replace(/^#+\s+(?=[A-Za-z])/, "").replace(/^\s*[-•●○◦*]\s+/, "").replace(/^-{3,}$/, "").trim();
+      if (!s) continue;
+      if (SEC.test(s)) { sections.push({ title: s, items: [] }); continue; }
+      if (SUB.test(s)) { if (sections.length) sections[sections.length - 1].items.push({ sub: s.replace(/:$/, "") }); continue; }
+      if (/^[A-Z][^:]{0,90}:$/.test(s) || EMPTY.test(s)) continue;
+      if (!sections.length) header.push(s); else sections[sections.length - 1].items.push({ line: s, apart: APART.test(s) });
     }
-    while (out.length && out[out.length - 1] === "") out.pop();
-    return out.join("\n");
+    for (const sec of sections) sec.items = sec.items.filter((it, i) => it.line || (sec.items.slice(i + 1).find(n => n.sub || n.line) || {}).line);
+    return { header, sections: sections.filter(sec => sec.items.some(it => it.line)) };
   }
+  function noteForPms(t){
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const lab = s => { const m = s.match(/^([A-Z][^:]{1,90}:)(\s.*|)$/); return m ? "<b>" + esc(m[1]) + "</b>" + esc(m[2]) : esc(s); };
+    const BL = '<p style="margin:0">&nbsp;</p>', LN = "margin:0 0 4pt 0;line-height:1.4";
+    const { header, sections } = noteParts(t);
+    const h = header.map(s => '<p style="' + LN + '">' + lab(s) + "</p>"), p = [...header];
+    for (const sec of sections) {
+      if (h.length) { if (h[h.length - 1] !== BL) h.push(BL); h.push('<hr style="border:none;border-top:1px solid #bbbbbb;margin:4pt 0">'); }
+      h.push('<p style="margin:6pt 0 0 0"><span style="font-size:13pt"><b><u>' + esc(sec.title) + "</u></b></span></p>", BL);
+      if (p.length && p[p.length - 1] !== "") p.push("");
+      p.push(sec.title, "");
+      let open = false;
+      const close = () => { if (open) { h.push("</ul>"); open = false; } };
+      const gap = () => { if (h[h.length - 1] !== BL) h.push(BL); if (p[p.length - 1] !== "") p.push(""); };
+      for (const it of sec.items) {
+        if (it.sub) { if (open) { close(); gap(); } else if (p[p.length - 1] !== "") p.push(""); h.push('<p style="margin:0"><b><u>' + esc(it.sub) + "</u></b></p>", BL); p.push(it.sub, ""); continue; }
+        if (it.apart && open) { close(); gap(); }
+        if (!open) { h.push('<ul style="list-style-type:disc;margin:0">'); open = true; }
+        h.push('<li style="' + LN + '">' + lab(it.line) + "</li>"); p.push("• " + it.line);
+        if (it.apart) { close(); gap(); }
+      }
+      close();
+    }
+    while (h[h.length - 1] === BL) h.pop();
+    while (p.length && p[p.length - 1] === "") p.pop();
+    return { html: '<div style="font-family:Arial,sans-serif;font-size:11pt;line-height:1.4">' + h.join("") + "</div>", text: p.join("\n") };
+  }
+  function tidyNote(t){ return noteForPms(t).text; }
   async function driveRead(id){
     const res = await mcp.callTool("Google Drive", "read_file_content", { fileId: id });
     return (res && res.payload) || {};
@@ -3705,7 +3856,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
           if (run !== resultsRun) return;
           if (n && c) {
             finishProgress("note");
-            setBox("note", "Ready: " + (c.title || n.title || "Chart note") + ". Review before pasting into Curve.", "ok", tidyNote(c.fileContent), c.viewUrl || n.viewUrl);
+            setBox("note", "Ready: " + (c.title || n.title || "Chart note") + ". Review before pasting into your PMS.", "ok", tidyNote(c.fileContent), c.viewUrl || n.viewUrl);
             if (/create (an? )?action item/i.test($("rawText").textContent || "")) [15000, 60000].forEach(ms => setTimeout(() => { if (window.__loadActions) window.__loadActions(); }, ms));
             return;
           }

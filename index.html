@@ -983,6 +983,30 @@ table.ldg a.lk:hover{border-color:var(--accent)}
 table.ldg .none{color:var(--muted)}
 .emconsent{margin:6px 0 0;font-size:.85em;color:var(--muted)}
 #emailFields .row{justify-content:flex-start;margin:8px 0 0}
+/* 3.31 (Nick, Dec 15): Add to an Earlier Note scrolls; Drive buttons */
+#addModal .modal-box{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#addModal .modal-box > *{flex:none}
+#addModal #addOrig{max-height:38vh;min-height:0;overflow:auto;white-space:pre-wrap}
+#addModal #addText{min-height:140px;max-height:none}
+#addModal .add-drive{justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:0}
+#addModal .add-drive a{text-decoration:none}
+/* 3.31: Patient Document List remove + summary */
+.ldg-tools select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+table.ldg button.lk{font:inherit;font-size:.82rem;cursor:pointer;background:var(--surface);padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+table.ldg button.lk:hover{border-color:var(--accent)}
+table.ldg button.rm{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1.1rem;padding:2px 6px;border-radius:6px}
+table.ldg button.rm:hover{color:var(--rec);background:color-mix(in srgb,var(--rec) 10%,transparent)}
+table.ldg tr.gone td{opacity:.5}
+table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;margin-top:3px}
+#resetPtBtn{margin:6px auto 0;display:block;font-size:.85rem;padding:6px 14px}
+#emailSumBtn.waiting{opacity:.6}
+/* 3.31 (Nick, Dec 15): pop-ups fit and scroll on phones; Loose Ends has a close X that stays in view */
+.result-modal .modal-box{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#snModal .modal-box > *{flex:none}
+#snModal #snTitle{position:sticky;top:-22px;z-index:2;background:var(--surface);margin:-22px -22px 0;padding:16px 56px 10px 22px;border-bottom:1px solid var(--line)}
+#snModal .sn-x{position:absolute;right:10px;top:8px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.1rem;line-height:1;cursor:pointer;display:grid;place-items:center}
+#snModal .row{position:sticky;bottom:-18px;background:var(--surface);padding:8px 0 4px;margin:0}
+@media (max-width:600px){.popup.result-modal{padding:8px}.result-modal .modal-box{padding:16px 14px 12px}#snModal #snTitle{top:-16px;margin:-16px -14px 0;padding:14px 54px 10px 14px}#snModal .row{bottom:-12px}}
 </style>
 </head>
 <body>
@@ -1008,7 +1032,7 @@ table.ldg .none{color:var(--muted)}
   </svg>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer. Then it is one click away for every patient. In Chrome, press Ctrl+D (Cmd+D on a Mac).">&#128278;</span>
-  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.30</small></h1>
+  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.31</small></h1>
 </header>
 <main class="stack">
   <section class="pitch" aria-label="What this app does">
@@ -1066,7 +1090,7 @@ table.ldg .none{color:var(--muted)}
       <span class="sctl"><input type="checkbox" class="switch" id="cueOn" checked></span>
     </label>
     <div class="srow" id="snRow">
-      <label class="slabel" for="snOn"><b>Digital Sticky Note</b><span class="tag">Default: on</span><span class="info" tabindex="0" data-tip="Never lose a loose end. After you tap Stop, Katahdin asks if you want a reminder about this patient. Say it, and it goes to your private Sticky Notes. The email only says you have new items waiting, with no patient details.">i</span></label>
+      <label class="slabel" for="snOn"><b>Digital Sticky Note</b><span class="tag">Default: on</span><span class="info" tabindex="0" data-tip="Never lose a loose end. After you tap Stop, Katahdin asks if you want a reminder about this patient. Say it, and it goes to your private Digital Sticky Notes. The email only says you have new items waiting, with no patient details.">i</span></label>
       <span class="sctl"><input type="checkbox" class="switch" id="snOn" checked aria-label="Digital Sticky Note"></span>
       <p class="hint smsg" id="snFreqRow" style="display:flex;justify-content:flex-end;align-items:center;gap:8px"><label style="display:inline-flex;align-items:center;gap:8px">Email me <select id="snFreq" style="width:auto" aria-label="Sticky Note email frequency"><option value="each">Every update</option><option value="daily" selected>Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label> <span class="info" tabindex="0" data-tip="How often you get the reminder email. Each email says only &quot;You have new items waiting for your review&quot; and a sign-in link. Test mode: no emails are sent yet.">i</span></p>
     </div>
@@ -1087,6 +1111,7 @@ table.ldg .none{color:var(--muted)}
     <div id="timer">0:00</div>
     <button class="btn hidden" id="pauseBtn" type="button" aria-label="Pause recording">Pause</button>
     <div id="status">Tap to record</div>
+    <button class="btn" id="resetPtBtn" type="button" data-tip="Clears this screen for the next patient. Anything already recorded keeps processing.">Reset Patient</button>
     <p class="hint hidden" id="cmdHint" style="margin:0;text-align:center"></p>
     <div class="saved-banner hidden" id="savedBanner" role="status"><div class="tick" aria-hidden="true">&#10003;</div><div><b id="savedTitle">Saved to Drive</b><span id="savedDetail"></span></div></div>
     <div class="stopwarn hidden" id="stopWarn" role="alert">
@@ -1211,13 +1236,13 @@ table.ldg .none{color:var(--muted)}
       <label class="emrow" for="emailOn"><span class="emtitle">Email Summary to Patient</span><input type="checkbox" class="switch" id="emailOn"></label>
       <div class="emfields" id="emailFields" style="display:none">
         <input type="email" id="patientEmail" placeholder="patient@example.com" autocomplete="off">
-        <div class="row"><button class="btn" id="emailSumBtn" type="button" disabled>Write and Email Summary</button></div>
+        <div class="row"><button class="btn" id="emailSumBtn" type="button">Write and Email Summary</button></div>
         <p class="emconsent">Email only patients who gave verbal and written consent to receive email from this practice. Sent from your Gmail. Ready once the chart note is in.</p>
       </div>
     </div>
     <div class="card actbox" id="actBox">
       <div class="actrow">
-        <span class="emtitle">Sticky Notes <span class="info" tabindex="0" data-tip="Every loose end in one place. Answer &quot;Any loose ends?&quot; after Stop, or say &quot;create action item&quot; and the task while recording. Each note lands here for this doctor with the patient, date and visit. Tap Done when it's finished; nothing is deleted. The list stays hidden until you tap Show, so the next patient doesn't see it.">i</span></span>
+        <span class="emtitle">Digital Sticky Notes <span class="info" tabindex="0" data-tip="Every loose end in one place. Answer &quot;Any loose ends?&quot; after Stop, or say &quot;create action item&quot; and the task while recording. Each note lands here for this doctor with the patient, date and visit. Tap Done when it's finished; nothing is deleted. The list stays hidden until you tap Show, so the next patient doesn't see it.">i</span></span>
         <span class="actcount zero" id="actCount" aria-label="Open sticky notes">0</span>
         <button class="btn" id="actToggle" type="button" aria-expanded="false">Show</button>
       </div>
@@ -1236,14 +1261,15 @@ table.ldg .none{color:var(--muted)}
     </div>
     <div class="card ldgbox" id="ldgBox">
       <div class="actrow">
-        <span class="emtitle">Patient Ledger <span class="info" tabindex="0" data-tip="Every recent visit for this doctor in one list: patient, date, and links to the audio, the transcript, the chart note and any Sticky Notes for that patient. Hidden until you tap Show, so the next patient doesn't see names.">i</span></span>
+        <span class="emtitle">Patient Document List <span class="info" tabindex="0" data-tip="Every recent visit for this doctor in one list: patient, date, and links to the audio, the transcript, the chart note and any Digital Sticky Notes for that patient. Send the patient summary later if you didn't on the day. Remove only hides a row here; the files stay in Google Drive. Hidden until you tap Show, so the next patient doesn't see names.">i</span></span>
         <span class="actcount zero" id="ldgCount" aria-label="Recent visits">0</span>
         <button class="btn" id="ldgToggle" type="button" aria-expanded="false">Show</button>
       </div>
       <div id="ldgBody" style="display:none">
-        <div class="ldg-tools"><input type="search" id="ldgFind" placeholder="Find a patient" autocomplete="off" aria-label="Find a patient"><button class="btn" id="ldgRefresh" type="button">Refresh</button></div>
+        <div class="ldg-tools"><input type="search" id="ldgFind" placeholder="Find a patient" autocomplete="off" aria-label="Find a patient"><select id="ldgRange" aria-label="Show visits from"><option value="2" selected>Today and yesterday</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="all">All recent</option></select><button class="btn" id="ldgRefresh" type="button">Refresh</button></div>
         <p class="emnote" id="ldgState"></p>
-        <div class="ldg-wrap"><table class="ldg"><thead><tr><th>Patient</th><th>Date</th><th>Audio</th><th>Transcript</th><th>Chart Note</th><th>Sticky Notes</th></tr></thead><tbody id="ldgRows"></tbody></table></div>
+        <p class="emnote" id="ldgHiddenRow" hidden><button class="btn" id="ldgShowHidden" type="button" style="padding:4px 10px;font-size:.82rem">Show removed</button></p>
+        <div class="ldg-wrap"><table class="ldg"><thead><tr><th>Patient</th><th>Date</th><th>Audio</th><th>Transcript</th><th>Chart Note</th><th>Digital Sticky Notes</th><th>Patient Summary</th><th></th></tr></thead><tbody id="ldgRows"></tbody></table></div>
       </div>
     </div>
     <div class="row" style="margin-top:12px"><button class="btn" id="clearResultsBtn" type="button">Clear</button></div>
@@ -1806,6 +1832,10 @@ table.ldg .none{color:var(--muted)}
         <label>Patient <input type="text" id="addSearch" placeholder="First initial and last name" autocomplete="off"></label>
         <button class="btn" id="addFind" type="button">Find Notes</button>
       </div>
+      <div class="row add-drive">
+        <a class="btn" id="addDriveSearch" href="https://drive.google.com/drive/search?q=Chart%20Note" target="_blank" rel="noopener" data-tip="Searches all of Google Drive for this patient's name, in a new tab.">&#128269; Search Google Drive</a>
+        <a class="btn" id="addDriveGo" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener" data-tip="Opens this doctor's Chart Notes folder in Google Drive, in a new tab.">&#128193; Go to Google Drive</a>
+      </div>
       <p class="rb-state" id="addState">Uses the doctor chosen in Provider above.</p>
       <div class="add-list" id="addList"></div>
       <pre class="rb-text small hidden" id="addOrig" tabindex="0" aria-label="Original note"></pre>
@@ -1931,11 +1961,11 @@ table.ldg .none{color:var(--muted)}
   </div>
   <div class="popup hidden result-modal" id="snModal" role="dialog" aria-modal="true" aria-labelledby="snTitle">
     <div class="popup-box modal-box">
-      <h3 id="snTitle">While Your Note Writes Itself <span class="info" tabindex="0" data-tip="Katahdin keeps drafting the chart note in the background while you're here, so nothing waits on you. Say what you want to be reminded about on this patient. It saves to your private Sticky Notes. Anything clinical still belongs in the chart note.">i</span></h3>
+      <h3 id="snTitle">While Your Note Writes Itself <button class="sn-x" type="button" data-close="snModal" aria-label="Close">&#10005;</button><span class="info" tabindex="0" data-tip="Katahdin keeps drafting the chart note in the background while you're here, so nothing waits on you. Say what you want to be reminded about on this patient. It saves to your private Digital Sticky Notes. Anything clinical still belongs in the chart note.">i</span></h3>
       <p class="hint" id="snWho" style="margin:0 0 8px"></p>
       <div class="sn-brew" id="snBrew" role="status"><span class="quill" aria-hidden="true">&#9997;&#65039;</span><span id="snNoteState">Your chart note is being drafted in the background.</span></div>
       <p style="margin:0 0 8px"><b>Perfect moment to tie up loose ends. Anything on this patient you want a reminder about?</b></p>
-      <div class="perio-head"><label>Patient <input type="text" id="snPt" placeholder="J. Smith" autocomplete="off"></label></div>
+      <div class="perio-head"><label>Patient <input type="text" id="snPt" placeholder="Current patient" autocomplete="off" aria-describedby="snPtHint"></label> <span class="hint" id="snPtHint"></span></div>
       <div class="mic-field">
         <textarea class="rb-text small" id="snText" placeholder="Say or type the reminder. For example: call about the biopsy result in two weeks." aria-label="Sticky note"></textarea>
         <button class="btn micbtn" id="snMic" type="button" aria-pressed="false" aria-label="Dictate the sticky note" title="Dictate">&#127908;</button>
@@ -2106,6 +2136,13 @@ table.ldg .none{color:var(--muted)}
     const s = $("status"); if (s) { s.textContent = "Ready for the next patient. The last patient's transcript and chart note will show up in Results (Output) when they're done."; s.className = "ok"; }
     const setup = $("setupCard"); if (setup) setup.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  // Reset Patient (Nick, Dec 15): same clean slate as Start New Patient, from the Recording box.
+  $("resetPtBtn").onclick = () => {
+    const s = $("status");
+    if ($("recBtn").classList.contains("on")) { if (s) { s.textContent = "Stop or save the recording first, then reset."; s.className = "warn"; } return; }
+    $("mkNewPatient").onclick();
+    if (s) { s.textContent = "Fresh start for the next patient. Resetting only clears this screen: anything already recorded is still saved and keeps turning into its transcript and chart note in Results."; s.className = "ok"; }
+  };
   $("mkViewRaw").onclick = () => rawB.click();
   $("mkViewNote").onclick = () => noteB.click();
   const obs = new MutationObserver(update);
@@ -2267,6 +2304,26 @@ table.ldg .none{color:var(--muted)}
       "P: Next visit #1 and next visit #2"
     ]
   };
+  // Orthotic Adjustment (Acadia, Nick Dec 15 2026): a short follow-up visit for an occlusal orthotic.
+  const ORTHO_PROMPTS = {
+    assistant: [
+      "S: How the orthotic has felt since the last visit: comfort, fit, hours worn (night, day)",
+      "S: Jaw pain, headaches, clicking or locking now (0 to 10): better, same or worse",
+      "S: Medical history changes, medications",
+      "Orthotic type (for example, flat-plane stabilization, anterior repositioning, mandibular advancement)"
+    ],
+    doctor: [
+      "Diagnosis and rationale for treatment",
+      "Consent: adjustment explained; patient agrees",
+      "Wash your hands and glove up, and say it out loud so the patient hears: \"I'm washing my hands and putting on fresh gloves\"",
+      "O: Fit, retention and contacts checked with articulating paper",
+      "O: Muscle and jaw joint palpation, opening in mm",
+      "Procedure: where it was adjusted and why; polished",
+      "Patient comfort and bite after adjustment",
+      "Wear and cleaning instructions given",
+      "Next visit #1 and next visit #2"
+    ]
+  };
   const GROUPS = [
     { group: "General", prompts: PROCEDURE_PROMPTS, types: [
       { id: "general", name: "General" } ] },
@@ -2296,7 +2353,8 @@ table.ldg .none{color:var(--muted)}
     { group: "Acadia", prompts: ACADIA_PROMPTS, types: [
       { id: "tmd", name: "TMD" },
       { id: "airway", name: "Airway" },
-      { id: "airway-tmd", name: "Airway + TMD" } ] },
+      { id: "airway-tmd", name: "Airway + TMD" },
+      { id: "orthotic-adjustment", name: "Orthotic Adjustment", prompts: ORTHO_PROMPTS } ] },
     { group: "Consults", prompts: CONSULT_PROMPTS, types: [
       { id: "implant-consult", name: "Implant Consult" },
       { id: "fmr-consult", name: "Full Mouth Reconstruction Consult" },
@@ -2394,7 +2452,7 @@ table.ldg .none{color:var(--muted)}
     ...(t.id === "limited-exam" && reason ? reason.assistant : [])
   ] : [...t.prompts.doctor.map(l => /^Diagnosis and rationale for treatment$/.test(l) && (TYPE_LINES[t.id] || {}).dx ? TYPE_LINES[t.id].dx : l), ...((TYPE_LINES[t.id] || {}).doctor || []), ...(t.id === "limited-exam" && reason ? reason.doctor : [])];
   const ACTION_CUE = 'Follow-up for later? Say "create action item", then the task (for example, "create action item order an impression coping for #30")';
-  const defaultLines = (t, role) => [...(t.group === "Acadia" ? acadiaLines(t, role) : baseLines(t, role)), ];
+  const defaultLines = (t, role) => [...(t.group === "Acadia" && t.id !== "orthotic-adjustment" ? acadiaLines(t, role) : baseLines(t, role)), ];
   // ---- Acadia cue cards: Simple / Moderate / Advanced detail, and a sleep apnea toggle (STOP-BANG only if not diagnosed) ----
   // Each line: [level 1-3, scope (b both, t TMD, a airway, n no OSA dx, y OSA dx), text]. Wording follows Dawson and Piper.
   const ACADIA_A = [
@@ -2452,7 +2510,7 @@ table.ldg .none{color:var(--muted)}
     return role === "assistant" ? [...baseLines(t, "assistant").slice(0, 2), ...rows] : rows;
   }
   function syncAcadiaRows(){
-    const show = !!(type && type.group === "Acadia");
+    const show = !!(type && type.group === "Acadia" && type.id !== "orthotic-adjustment");
     ["acadiaCard","osaCard"].forEach(id => { const el = $(id); if (el) { el.classList.toggle("hidden", !show); el.style.display = show ? "" : "none"; } });
   }
   // Hover tips on cue card rows: short how-to text, plus simple drawn diagrams for Mallampati and turbinate grade.
@@ -4005,7 +4063,14 @@ table.ldg .none{color:var(--muted)}
 
   // ---- Add to an earlier note ----
   let addPick = null, addOut = "";
-  $("openAddBtn").onclick = () => { $("addModal").classList.remove("hidden"); $("addState").textContent = dest ? `Searching ${dest.name}'s chart notes.` : "Choose a Provider above first."; $("addSearch").focus(); };
+  // Drive buttons follow the patient typed and the Provider chosen.
+  function addDriveLinks(){
+    const q = $("addSearch").value.trim();
+    $("addDriveSearch").href = "https://drive.google.com/drive/search?q=" + encodeURIComponent(q ? q : "Chart Note");
+    $("addDriveGo").href = dest && dest.notes ? "https://drive.google.com/drive/folders/" + dest.notes : "https://drive.google.com/drive/my-drive";
+  }
+  $("addSearch").addEventListener("input", addDriveLinks);
+  $("openAddBtn").onclick = () => { addDriveLinks(); $("addModal").classList.remove("hidden"); $("addState").textContent = dest ? `Searching ${dest.name}'s chart notes.` : "Choose a Provider above first."; $("addSearch").focus(); };
   $("addFind").onclick = async () => {
     const name = $("addSearch").value.trim();
     if (!dest) { $("addState").textContent = "Choose a Provider above first."; return; }
@@ -4115,8 +4180,17 @@ table.ldg .none{color:var(--muted)}
 
   // ---- Patient Visit Summary (Base Camp Entry 4, item 1, Dec 15 2026): plain-language summary for the patient ----
   const PVS_LEVEL = { simple: "about a 6th-grade reading level, short sentences, no dental jargon (explain any dental word in a few plain words)", standard: "an 8th-grade reading level, plain language, dental terms explained briefly", detailed: "a well-informed adult reader; dental terms allowed with a short explanation" };
+  // A summary can also be written later from an earlier visit in the Patient Document List (Nick, Dec 15).
+  let pvsNoteOverride = null, pvsRow = null;
+  function pvsFromLedger(note, r){
+    pvsNoteOverride = note; pvsRow = r;
+    $("pvsTitle").textContent = "Patient Visit Summary: " + r.pt + ", " + actDate(r.dos);
+    $("pvsText").value = ""; $("pvsTo").value = "";
+    $("pvsModal").classList.remove("hidden");
+    draftPvs(); $("pvsEmailRow").hidden = false; $("pvsConsent").hidden = false;
+  }
   async function draftPvs(){
-    const note = $("noteText").value;
+    const note = pvsNoteOverride != null ? pvsNoteOverride : $("noteText").value;
     if (!sampler) sampler = await claude.use("sample");
     if (!sampler) { $("pvsState").textContent = "Patient summaries need the AI, which isn't turned on in this view yet."; return; }
     $("pvsText").value = ""; $("pvsState").textContent = "Writing the summary…"; $("pvsRedo").disabled = true;
@@ -4133,6 +4207,7 @@ table.ldg .none{color:var(--muted)}
   }
   $("pvsBtn").onclick = () => {
     if (!$("noteText").value.trim()) { $("voiceState").textContent = "There's no note yet."; return; }
+    if (pvsNoteOverride != null) { pvsNoteOverride = null; pvsRow = null; $("pvsText").value = ""; $("pvsTitle").textContent = "Patient Visit Summary"; }
     $("pvsModal").classList.remove("hidden");
     if (!$("pvsText").value.trim()) draftPvs();
   };
@@ -4151,13 +4226,25 @@ table.ldg .none{color:var(--muted)}
       if (!mcp) throw { code: "unavailable" };
       await mcp.callTool("Gmail", "send_message", { to: [to], subject: subj, body });
       $("pvsState").textContent = "Sent to " + to + ".";
+      if (pvsRow) { const k = "katahdin.ldgSent." + (dest ? dest.name : ""); let m = {}; try { m = JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) {} m[pvsRow.base] = ymd(new Date()); try { localStorage.setItem(k, JSON.stringify(m)); } catch (e) {} if (typeof window.__ldgRender === "function") window.__ldgRender(); }
     } catch (e) {
       const url = "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
       $("pvsState").innerHTML = 'Gmail couldn\'t send from this view. <a href="' + url + '">Open the email in your mail app</a> instead.';
     } finally { $("pvsSend").disabled = false; }
   };
-  $("emailSumBtn").onclick = () => { $("pvsBtn").click(); pvsEmailShow(); };
-  new MutationObserver(() => { $("emailSumBtn").disabled = !/^Ready/.test($("noteState").textContent || ""); }).observe($("noteState"), { childList: true, characterData: true, subtree: true });
+  // Tapped before the chart note is in (Nick, Dec 15): say why instead of doing nothing.
+  $("emailSumBtn").onclick = () => {
+    const ready = /^Ready/.test($("noteState").textContent || "") && $("noteText").value.trim();
+    if (!ready) {
+      const busy = /^Waiting|Transcript is in/.test($("noteState").textContent || "") || /^Waiting/.test($("rawState").textContent || "");
+      showPopup(busy
+        ? "Almost there. The patient summary is written from this visit's chart note, and Katahdin is still creating it (usually 2 to 5 minutes). When Results shows the chart note is ready, tap Write and Email Summary again."
+        : "There's no chart note here yet to write a summary from. Record a visit first, or open Patient Document List and tap Write and Send next to an earlier visit.");
+      return;
+    }
+    $("pvsBtn").click(); pvsEmailShow();
+  };
+  new MutationObserver(() => { $("emailSumBtn").classList.toggle("waiting", !/^Ready/.test($("noteState").textContent || "")); }).observe($("noteState"), { childList: true, characterData: true, subtree: true });
   $("pvsRedo").onclick = draftPvs;
   $("pvsLevel").onchange = draftPvs;
   $("pvsModal").addEventListener("click", e => { if (e.target.id === "pvsModal") $("pvsModal").classList.add("hidden"); });
@@ -4439,7 +4526,7 @@ table.ldg .none{color:var(--muted)}
     if (!dest) { act.open = []; act.done = []; actRender(); actSay("Choose a Provider above to see that doctor's list."); return; }
     const cached = actCacheLoad();
     if (cached) { act.open = cached.open; act.done = cached.done || []; actRender(); if (!quiet) actSay("Checking for new notes…"); }
-    else { act.open = []; act.done = []; actRender(); if (!quiet) actSay("Loading your Sticky Notes…"); }
+    else { act.open = []; act.done = []; actRender(); if (!quiet) actSay("Loading your Digital Sticky Notes…"); }
     try {
       if (!mcp) mcp = await claude.use("mcp");
       if (!mcp) throw { code: "unavailable" };
@@ -4521,21 +4608,33 @@ table.ldg .none{color:var(--muted)}
   };
 
 
-  // ---- Patient Ledger (Nick, Dec 15 2026): recent visits for this doctor with links to audio, transcript, chart note and Sticky Notes ----
+  // ---- Patient Ledger (Nick, Dec 15 2026): recent visits for this doctor with links to audio, transcript, chart note and Digital Sticky Notes ----
   // Files follow the Zapier names: audio "<Patient> - <Type> - <DOS>.ext", "Transcript - <Patient> - <Type> - <DOS>", "<Patient> - <Type> - <DOS> - Chart Note".
   const ldg = { rows: [], shown: false, run: 0 };
   const ldgKey = d => "katahdin.ldgCache." + (d ? d.name : "");
   const ldgBase = t => (t || "").replace(/^Transcript - /, "").replace(/ - Chart Note$/, "").replace(/\.(m4a|mp3|wav|webm|mp4|ogg|aac|txt|docx?|pdf)$/i, "").trim();
+  // Remove hides a row on this computer only; nothing in Google Drive is deleted (Nick, Dec 15).
+  const ldgHidKey = () => "katahdin.ldgHidden." + (dest ? dest.name : ""), ldgSentKey = () => "katahdin.ldgSent." + (dest ? dest.name : "");
+  const ldgJson = k => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } };
+  const ldgSetJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  let ldgShowGone = false;
   function ldgRender(){
-    const q = ($("ldgFind").value || "").trim().toLowerCase();
-    const rows = ldg.rows.filter(r => !q || (r.pt + " " + r.tp).toLowerCase().includes(q));
+    const q = ($("ldgFind").value || "").trim().toLowerCase(), hid = ldgJson(ldgHidKey()), sent = ldgJson(ldgSentKey());
+    const rg = $("ldgRange").value, cut = rg === "all" ? "" : (() => { const d = new Date(); d.setDate(d.getDate() - (+rg - 1)); return ymd(d); })();
+    const inRange = ldg.rows.filter(r => !cut || (r.dos && r.dos >= cut));
+    const goneN = inRange.filter(r => hid[r.base]).length;
+    $("ldgHiddenRow").hidden = !goneN; $("ldgShowHidden").textContent = ldgShowGone ? "Hide removed" : "Show removed (" + goneN + ")";
+    const rows = inRange.filter(r => (ldgShowGone || !hid[r.base]) && (!q || (r.pt + " " + r.tp).toLowerCase().includes(q)));
     $("ldgCount").textContent = String(ldg.rows.length); $("ldgCount").classList.toggle("zero", !ldg.rows.length);
     const lk = (u, t) => u ? `<a class="lk" href="${aEsc(u)}" target="_blank" rel="noopener">${t}</a>` : `<span class="none">—</span>`;
     $("ldgRows").innerHTML = rows.map(r => {
       const sn = act.open.concat(act.done).filter(x => x.patient.toLowerCase() === r.pt.toLowerCase() && (!r.dos || x.dos === r.dos));
       const snCell = sn.length ? sn.slice(0, 3).map(x => lk(x.url, (act.done.includes(x) ? "Done: " : "") + aEsc(x.task.slice(0, 28)) + (x.task.length > 28 ? "…" : ""))).join(" ") : `<span class="none">—</span>`;
-      return `<tr><td><b>${aEsc(r.pt)}</b><small>${aEsc(r.tp)}</small></td><td>${aEsc(actDate(r.dos))}</td><td>${lk(r.audio, "Audio")}</td><td>${lk(r.tx, "Transcript")}</td><td>${lk(r.note, "Chart Note")}</td><td>${snCell}</td></tr>`;
-    }).join("") || `<tr><td colspan="6" class="none">${q ? "No match." : "No recent visits yet."}</td></tr>`;
+      const gone = !!hid[r.base], sentAt = sent[r.base];
+      const sumCell = r.noteId ? `<button class="lk" type="button" data-ldgsum="${aEsc(r.base)}">Write and Send</button>${sentAt ? `<span class="sent">Sent ${aEsc(actDate(sentAt))}</span>` : ""}` : `<span class="none">—</span>`;
+      const rmCell = `<button class="rm" type="button" data-ldgrm="${aEsc(r.base)}" title="${gone ? "Put back in this list" : "Remove from this list only. The files stay in Google Drive."}" aria-label="${gone ? "Put back" : "Remove from list"}">${gone ? "&#8634;" : "&#10005;"}</button>`;
+      return `<tr${gone ? ' class="gone"' : ""}><td><b>${aEsc(r.pt)}</b><small>${aEsc(r.tp)}</small></td><td>${aEsc(actDate(r.dos))}</td><td>${lk(r.audio, "Audio")}</td><td>${lk(r.tx, "Transcript")}</td><td>${lk(r.note, "Chart Note")}</td><td>${snCell}</td><td>${sumCell}</td><td>${rmCell}</td></tr>`;
+    }).join("") || `<tr><td colspan="8" class="none">${q ? "No match." : rg === "2" ? "No visits today or yesterday. Try Last 7 days." : "No recent visits yet."}</td></tr>`;
   }
   const ldgSay = (t, cls) => { const s = $("ldgState"); s.textContent = t; s.className = "emnote" + (cls ? " " + cls : ""); s.hidden = !t; };
   async function ldgFolders(rootId){
@@ -4578,7 +4677,7 @@ table.ldg .none{color:var(--muted)}
       notes.forEach(f => {
         const b = ldgBase(f.title), u = /^Unnamed Patient - (\d{4}-\d{2}-\d{2}) (\d{2}-\d{2})/.exec(b);
         const hit = u && [...map.values()].find(r => !r.note && r.base.includes("DOS " + u[1] + " - " + u[2]));
-        const r = hit || row(b); r.note = f.viewUrl; r.at = r.at || f.createdTime || "";
+        const r = hit || row(b); r.note = f.viewUrl; r.noteId = f.id; r.at = r.at || f.createdTime || "";
       });
       aud.filter(f => /^(audio|video)\//.test(f.mimeType || "") || /\.(m4a|mp3|wav|webm|mp4|ogg|aac)$/i.test(f.title || "")).forEach(f => { const r = map.get(ldgBase(f.title)); if (r) r.audio = f.viewUrl; });
       ldg.rows = [...map.values()].filter(r => r.note || r.tx).sort((a, b) => (b.dos + b.at).localeCompare(a.dos + a.at)).slice(0, 40);
@@ -4600,6 +4699,22 @@ table.ldg .none{color:var(--muted)}
   };
   $("ldgRefresh").onclick = () => loadLedger();
   $("ldgFind").oninput = ldgRender;
+  $("ldgRange").onchange = ldgRender;
+  window.__ldgRender = ldgRender;
+  $("ldgShowHidden").onclick = () => { ldgShowGone = !ldgShowGone; ldgRender(); };
+  $("ldgRows").addEventListener("click", async e => {
+    const rm = e.target.closest("[data-ldgrm]");
+    if (rm) { const h = ldgJson(ldgHidKey()), k = rm.dataset.ldgrm; if (h[k]) delete h[k]; else h[k] = Date.now(); ldgSetJson(ldgHidKey(), h); ldgRender(); ldgSay(h[k] ? "Removed from this list. The files are still in Google Drive." : "Put back in the list.", "ok"); return; }
+    const sb = e.target.closest("[data-ldgsum]"); if (!sb) return;
+    const r = ldg.rows.find(x => x.base === sb.dataset.ldgsum); if (!r || !r.noteId) return;
+    sb.disabled = true; sb.textContent = "Opening…";
+    try {
+      if (!mcp) mcp = await claude.use("mcp");
+      const c = await driveRead(r.noteId);
+      pvsFromLedger(String(c.fileContent || ""), r);
+    } catch (err) { ldgSay("Couldn't open that chart note. Try again.", "warn"); }
+    finally { sb.disabled = false; sb.textContent = "Write and Send"; }
+  });
   $("destSelect").addEventListener("change", () => { ldg.rows = []; ldgRender(); if (dest) setTimeout(() => loadLedger(!ldg.shown), 900); });
   setTimeout(() => { if (dest) loadLedger(true); }, 4000);
   new MutationObserver(() => { if (/^Ready/.test($("noteState").textContent || "")) setTimeout(() => loadLedger(!ldg.shown), 5000); }).observe($("noteState"), { childList: true, characterData: true, subtree: true });
@@ -4618,8 +4733,8 @@ table.ldg .none{color:var(--muted)}
   snSync(); snFreqLoad();
   // Best effort: the patient's name as said while recording ("patient name is Jane Smith" -> "J. Smith").
   function snHeardName(){
-    const m = /patient(?:'s)? name(?: is)?[,:]?\s+([A-Z][a-z]+)\s+([A-Z][a-z'-]+)/.exec(liveFinal || "");
-    return m ? m[1][0] + ". " + m[2] : "";
+    const m = /patient(?:'s)? name(?: is)?[,:]?\s+([a-z])[a-z]*\.?\s+([a-z][a-z'-]+)/i.exec(liveFinal || "");
+    return m ? m[1].toUpperCase() + ". " + m[2][0].toUpperCase() + m[2].slice(1) : "";
   }
   const SN_NUM = { a:1, an:1, one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, twelve:12, couple:2, few:3 };
   function snDueDays(t){
@@ -4649,7 +4764,7 @@ table.ldg .none{color:var(--muted)}
   const SN_SITE = "https://toothdoc17-ui.github.io/katahdin-dental/";
   function snCalLink(date, rr, who){
     const d = date.replace(/-/g, "");
-    const q = new URLSearchParams({ action: "TEMPLATE", text: "Katahdin: a Sticky Note is waiting for your review", dates: d + "T080000/" + d + "T081500", details: "Open Katahdin and tap Show on Sticky Notes to see it: " + SN_SITE + "\nNo patient details are included in this reminder." });
+    const q = new URLSearchParams({ action: "TEMPLATE", text: "Katahdin: a Sticky Note is waiting for your review", dates: d + "T080000/" + d + "T081500", details: "Open Katahdin and tap Show on Digital Sticky Notes to see it: " + SN_SITE + "\nNo patient details are included in this reminder." });
     if (rr) q.set("recur", rr);
     if (who.length) q.set("add", who.join(","));
     return "https://calendar.google.com/calendar/render?" + q.toString();
@@ -4663,18 +4778,28 @@ table.ldg .none{color:var(--muted)}
   new MutationObserver(snBrew).observe($("noteState"), { childList: true, characterData: true, subtree: true });
   const snSay = (t, cls) => { const s = $("snState"); s.textContent = t; s.className = "rb-state" + (cls ? " " + cls : ""); };
   function snCanSave(){ $("snSave").disabled = !$("snText").value.trim(); }
+  let snPtTyped = false;
+  function snPtFromResults(){
+    if (snPtTyped || $("snModal").classList.contains("hidden")) return;
+    const t = ($("noteState").textContent || "") + "\n" + ($("rawState").textContent || "");
+    const m = /Ready: (?:Transcript - )?([^\n]+?) - /.exec(t);
+    if (m && !/^(Unnamed Patient|Dr\.? |Katahdin Recording)/.test(m[1])) { $("snPt").value = m[1]; $("snPtHint").textContent = "From the transcript"; return; }
+    if (!$("snPt").value) $("snPtHint").textContent = "Pulling the name from the transcript. Or type it now.";
+  }
+  ["noteState", "rawState"].forEach(id => new MutationObserver(snPtFromResults).observe($(id), { childList: true, characterData: true, subtree: true }));
+  $("snPt").addEventListener("input", () => { snPtTyped = true; $("snPtHint").textContent = ""; });
   function stickyAsk(v){
     if (!v || !v.d) return;
     snVisitNow = v; snDuePicked = false;
     $("snWho").textContent = v.d.name + " · " + v.tp + " · " + actDate(v.dos);
-    $("snPt").value = v.pt || ""; $("snText").value = ""; $("snDate").value = ""; $("snRepeat").value = ""; $("snDueHint").textContent = ""; snSay("");
+    $("snPt").value = v.pt || ""; snPtTyped = false; $("snPtHint").textContent = v.pt ? "Heard while recording" : ""; $("snText").value = ""; $("snDate").value = ""; $("snRepeat").value = ""; $("snDueHint").textContent = ""; snSay("");
     $("snDocEmail").value = store.get(snToKey(v.d)) || ""; $("snCc").value = store.get(snCcKey(v.d)) || "";
     $("snDocWho").textContent = "Reminders for " + v.d.name + " go here.";
-    $("snSave").textContent = "Save Sticky Note"; snBrew();
+    $("snSave").textContent = "Save Sticky Note"; snBrew(); setTimeout(snPtFromResults, 0);
     snCanSave();
     openModal("snModal");
     $("snText").focus();
-    if (toolDict) setTimeout(() => { if (!$("snModal").classList.contains("hidden") && !toolMode) $("snMic").click(); }, 300);
+    if (toolDict) setTimeout(() => { if (!$("snModal").classList.contains("hidden") && toolMode !== "sticky") $("snMic").click(); }, 300);
   }
   window.__stickyAsk = stickyAsk;
   $("snText").oninput = () => { snCanSave(); snDueFromText(); };
@@ -4688,10 +4813,17 @@ table.ldg .none{color:var(--muted)}
       final: t => { base = base + t + " "; ta.value = base; ta.oninput(); },
       done: () => { ta.value = ta.value.trim(); ta.oninput(); }
     };
+    if (toolMode === "sticky" && toolDict && toolDict.active()) { toolDict.stop().catch(() => {}); return; }
     stopCommands();
-    toolListen("sticky", h);
+    let tries = 0;
+    const go = () => { if (toolMode === "sticky") return; if (toolDict && toolDict.active()) toolDict.stop().catch(() => {}); if (!toolListen("sticky", h) && ++tries < 5) setTimeout(go, 400); };
+    if (toolDict && toolDict.active()) { toolDict.stop().catch(() => {}); setTimeout(go, 400); } else go();
   };
-  $("snModal").querySelector("[data-close]").addEventListener("click", () => { if (toolDict && toolMode === "sticky") toolDict.stop().catch(() => {}); });
+  const snClose = () => { if (toolDict && toolMode === "sticky") toolDict.stop().catch(() => {}); $("snModal").classList.add("hidden"); };
+  $("snModal").querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", snClose));
+  // Tap outside the box or press Escape to close. The recording is already saved and keeps processing.
+  $("snModal").addEventListener("click", e => { if (e.target === $("snModal")) snClose(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("snModal").classList.contains("hidden")) snClose(); });
   $("snSave").onclick = async () => {
     const v = snVisitNow, task = $("snText").value.trim().replace(/\s+/g, " ");
     if (!v || !task) return;
@@ -4716,7 +4848,7 @@ table.ldg .none{color:var(--muted)}
         // Calendar reminder on the date (and repeating), sent to the doctor and anyone added. No patient details.
         try {
           const end = due + "T08:15:00";
-          await mcp.callTool("Google Calendar", "create_event", { summary: "Katahdin: a Sticky Note is waiting for your review", description: "Open Katahdin and tap Show on Sticky Notes to see it: " + SN_SITE + "\nNo patient details are included in this reminder.", startTime: due + "T08:00:00", endTime: end, attendees: who.map(email => ({ email })), recurrenceData: rpt ? [SN_RRULE[rpt]] : undefined, overrideReminders: [{ method: "email", minutes: 0 }, { method: "popup", minutes: 0 }], visibility: "private" });
+          await mcp.callTool("Google Calendar", "create_event", { summary: "Katahdin: a Sticky Note is waiting for your review", description: "Open Katahdin and tap Show on Digital Sticky Notes to see it: " + SN_SITE + "\nNo patient details are included in this reminder.", startTime: due + "T08:00:00", endTime: end, attendees: who.map(email => ({ email })), recurrenceData: rpt ? [SN_RRULE[rpt]] : undefined, overrideReminders: [{ method: "email", minutes: 0 }, { method: "popup", minutes: 0 }], visibility: "private" });
           msg += " Reminder set for " + actDate(due) + (rpt ? ", repeating " + rpt : "") + (who.length ? ", to " + who.join(", ") : "") + ".";
         } catch (err) {
           keepOpen = true;
@@ -4726,7 +4858,7 @@ table.ldg .none{color:var(--muted)}
       }
       // "Every update" emails right away; daily, weekly and monthly digests come from the scheduled sender.
       if ($("snFreq").value === "each" && who.length) {
-        try { await mcp.callTool("Gmail", "send_message", { to: who, subject: "Katahdin: new items waiting for your review", body: "You have new items waiting for your review in Katahdin.\n\nOpen Katahdin and tap Show on Sticky Notes: " + SN_SITE + "\n\nNo patient details are included in this email." }); msg += " Email sent."; } catch (err) {}
+        try { await mcp.callTool("Gmail", "send_message", { to: who, subject: "Katahdin: new items waiting for your review", body: "You have new items waiting for your review in Katahdin.\n\nOpen Katahdin and tap Show on Digital Sticky Notes: " + SN_SITE + "\n\nNo patient details are included in this email." }); msg += " Email sent."; } catch (err) {}
       }
       if (!keepOpen) { snSay(msg, "ok"); setTimeout(() => $("snModal").classList.add("hidden"), 1800); }
       else { $("snSave").textContent = "Saved"; }

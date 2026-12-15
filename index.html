@@ -1014,6 +1014,9 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
 .pendbox li small{color:var(--muted);overflow-wrap:anywhere}
 .pendbox li .row{justify-content:flex-start;gap:6px;flex-wrap:wrap;margin:0}
 .pendbox li .btn{padding:6px 12px;font-size:.85rem}
+.awake-note,.phone-tip{margin:4px 0 0;text-align:center;font-size:.8rem}
+.awake-note{color:var(--ok);font-weight:600}
+@media (min-width:900px) and (hover:hover){.phone-tip{display:none}}
 </style>
 </head>
 <body>
@@ -1039,7 +1042,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   </svg>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer. Then it is one click away for every patient. In Chrome, press Ctrl+D (Cmd+D on a Mac).">&#128278;</span>
-  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.32</small></h1>
+  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.33</small></h1>
 </header>
 <main class="stack">
   <section class="pitch" aria-label="What this app does">
@@ -1118,6 +1121,8 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     <div id="timer">0:00</div>
     <button class="btn hidden" id="pauseBtn" type="button" aria-label="Pause recording">Pause</button>
     <div id="status">Tap to record</div>
+    <p class="hint awake-note hidden" id="awakeNote">&#128161; Screen stays on while recording and saving. Keep this page open until it says Saved.</p>
+    <p class="hint phone-tip" id="phoneTip">&#128241; On a phone: keep this page open and the screen unlocked until it says Saved. Locking the phone or switching apps can stop a recording.</p>
     <button class="btn" id="resetPtBtn" type="button" data-tip="Clears this screen for the next patient. Anything already recorded keeps processing.">Reset Patient</button>
     <p class="hint hidden" id="cmdHint" style="margin:0;text-align:center"></p>
     <div class="saved-banner hidden" id="savedBanner" role="status"><div class="tick" aria-hidden="true">&#10003;</div><div><b id="savedTitle">Saved to Drive</b><span id="savedDetail"></span></div></div>
@@ -1365,13 +1370,34 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   let statusP = null;
   // GET, so an older uploader (which treats unknown POSTs as uploads) is never sent a junk file.
   const status = () => statusP || (statusP = fetch(API + "?action=status&token=" + encodeURIComponent(TOKEN))
-    .then(r => r.json()).then(j => ({ drive: !!(j && j.drive), claude: !!(j && j.claude) }))
+    .then(r => r.json()).then(j => { const st = { drive: !!(j && j.drive), claude: !!(j && j.claude), chunked: !!(j && j.chunked) }; if (st.chunked) window.KATAHDIN_MAX_UPLOAD = 1024 * 1048576; return st; })
     .catch(() => ({ claude: false, drive: false })));
 
   // Google Drive (same call shape as Claude's Drive connector).
   // Recordings and transcript files use the original upload, which every uploader version accepts.
   const mcp = { callTool: async (server, tool, args) => {
     args = args || {};
+    // Uploader v6+: send in 9 MB pieces into a Drive resumable upload (no size limit, each piece retried).
+    if (tool === "create_file" && args.base64Content && args.base64Content.length > 1048576 && (await status()).chunked) {
+      const b64 = args.base64Content, CH = 9437184, CS = CH / 3 * 4;
+      const total = b64.length / 4 * 3 - (b64.endsWith("==") ? 2 : b64.endsWith("=") ? 1 : 0);
+      const st = await call("upload_start", { folder: args.parentId, name: args.title, mimeType: args.contentMimeType, size: total });
+      let start = 0;
+      for (let guard = 0; guard < 2000; guard++) {
+        const piece = b64.slice(start / 3 * 4, start / 3 * 4 + CS);
+        let r = null;
+        for (let t = 0; ; t++) {
+          try { r = await call("upload_chunk", { session: st.session, start, total, data: piece, mimeType: args.contentMimeType }); break; }
+          catch (e) { if (t >= 4) throw e; await new Promise(res => setTimeout(res, 2000 * (t + 1))); }
+        }
+        if (r.done) return { payload: { id: r.id || "", title: r.name || args.title, viewUrl: r.url || "" } };
+        const next = r.next || (start + CH);
+        if (next % 3) throw { code: "tool_error", message: "Upload resumed at an odd byte." };
+        start = next;
+        try { window.dispatchEvent(new CustomEvent("katahdin-upload-progress", { detail: { sent: start, total } })); } catch (e) {}
+      }
+      throw { code: "tool_error", message: "Upload didn't finish." };
+    }
     if (tool === "create_file" && args.base64Content) {
       const j = await call("upload", { folder: args.parentId, kind: /^audio|^video/.test(args.contentMimeType || "") ? "recording" : "transcript",
         name: args.title, mimeType: args.contentMimeType, data: args.base64Content });
@@ -2900,6 +2926,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     };
     startWave(stream);
     rec.start(1000);
+    if (window.__keepAwake) window.__keepAwake(true);
     liveBegin(stream);
     refreshToday();
     t0 = Date.now(); manualPause = false;
@@ -4906,12 +4933,14 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   const pendAll = () => pendTx("readonly", st => st.getAll()).then(a => a || []).catch(() => []);
   const mb = n => (n / 1048576).toFixed(1) + " MB";
   // Google's limit for one request to the uploader is about 50 MB; base64 adds a third.
-  const TOO_BIG = 36 * 1048576;
+  // On the website with uploader v6, recordings go up in pieces, so the cap is much higher.
+  const TOO_BIG_BASE = 36 * 1048576;
+  const maxUp = () => window.KATAHDIN_MAX_UPLOAD || TOO_BIG_BASE;
   function pendSaveLocal(e){ const a = document.createElement("a"); a.href = URL.createObjectURL(e.blob); a.download = e.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
   async function pendSend(e){
     if (!mcp) mcp = await claude.use("mcp");
     if (!mcp) throw { code: "unavailable" };
-    if (e.blob.size > TOO_BIG) throw { code: "too_large" };
+    if (e.blob.size > maxUp()) throw { code: "too_large" };
     const res = await mcp.callTool("Google Drive", "create_file", { title: e.name, parentId: e.folder, base64Content: await toBase64(e.blob), contentMimeType: (e.blob.type || "audio/webm").split(";")[0], disableConversionToGoogleType: true });
     const p = (res && res.payload) || {};
     const id = (typeof p.id === "string" && p.id) || (typeof p.viewUrl === "string" && (p.viewUrl.match(/\/d\/([\w-]+)/) || [])[1]) || "";
@@ -4926,7 +4955,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     $("pendTitle").textContent = all.length === 1 ? "A recording hasn't reached Google Drive yet" : all.length + " recordings haven't reached Google Drive yet";
     $("pendList").replaceChildren(...all.map(e => {
       const li = document.createElement("li");
-      const big = e.blob.size > TOO_BIG;
+      const big = e.blob.size > maxUp();
       li.innerHTML = `<b></b><small></small><div class="row"><button class="btn primary" type="button" data-a="send"${big ? " hidden" : ""}>Upload Again</button><button class="btn" type="button" data-a="save">Save to This Device</button><button class="btn" type="button" data-a="drive">Open Recordings Folder</button><button class="btn" type="button" data-a="del">Discard</button></div>`;
       li.querySelector("b").textContent = e.name;
       li.querySelector("small").textContent = mb(e.blob.size) + " · recorded " + new Date(e.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + (big ? " · too long to send from the browser: save it, then upload it in the Google Drive app" : "");
@@ -4939,8 +4968,21 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     }));
   }
   setTimeout(pendRender, 800);
+  // Keep the screen on while recording and saving (Nick, Dec 15: a locked phone can stop a recording or upload).
+  let wakeLock = null, awakeWanted = false;
+  async function keepAwake(on){
+    awakeWanted = on; $("awakeNote").classList.toggle("hidden", !on);
+    try {
+      if (on && !wakeLock && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); }
+      if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && awakeWanted && !wakeLock) keepAwake(true); });
+  window.__keepAwake = keepAwake;
+  window.addEventListener("katahdin-upload-progress", e => { const d = e.detail || {}; if (d.total) setStatus("Saving to Drive… " + Math.min(99, Math.round(d.sent / d.total * 100)) + "%"); });
   async function upload(){
     if (!lastBlob) return;
+    keepAwake(true);
     pendPut({ name: lastName, folder: lastFolder || (dest && dest.folder) || "", tx: lastTx || "", at: Date.now(), blob: lastBlob });
     $("recBtn").disabled = true;
     const uploadStartIso = new Date(Date.now() - 60000).toISOString();
@@ -4959,7 +5001,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
         });
         pendingAddendum = "";
       }
-      if (lastBlob.size > TOO_BIG) throw { code: "too_large" };
+      if (lastBlob.size > maxUp()) throw { code: "too_large" };
       const b64 = await toBase64(lastBlob);
       const res = await mcp.callTool("Google Drive", "create_file", {
         title: lastName,
@@ -5002,6 +5044,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       pendRender();
       $("after").classList.remove("hidden");
     } finally {
+      keepAwake(false);
       updateReady();
     }
   }

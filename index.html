@@ -1194,7 +1194,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   </svg>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer. Then it is one click away for every patient. In Chrome, press Ctrl+D (Cmd+D on a Mac).">&#128278;</span>
-  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.38</small></h1>
+  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.39</small></h1>
 </header>
 <main class="stack">
   <section class="pitch" aria-label="What this app does">
@@ -3607,13 +3607,14 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   function stopCommands(){ if (dictMode === "commands" && cmdDict) { cmdDict.stop().catch(() => {}); } dictMode = dictMode === "commands" ? "idle" : dictMode; setCmdHint(""); }
   function runCommand(word){
     if (!rec || rec.state === "inactive") return;
-    if ((word === "pause" || word === "paws") && rec.state === "recording") $("pauseBtn").click();
-    else if ((word === "resume" || word === "continue") && rec.state === "paused") resumeRec();
-    else if (word === "stop and save" || word === "stop" || word === "save") { if (rec.state === "paused") { if (!$("stopWarn").classList.contains("hidden")) return; resumeRec(); } requestStop(); }
+    if ((word === "pause" || word === "paws") && (rec.state === "recording" || SIL.paused)) $("pauseBtn").click();
+    else if ((word === "resume" || word === "continue") && rec.state === "paused" && !SIL.paused) resumeRec();
+    else if (word === "stop and save" || word === "stop" || word === "save") { if (rec.state === "paused" && !SIL.paused) { if (!$("stopWarn").classList.contains("hidden")) return; resumeRec(); } requestStop(); }
   }
 
   $("recBtn").onclick = () => {
-    if (rec && rec.state === "recording") return requestStop();
+    // A quiet-spell pause (Skip Silence) is still "recording" to the doctor: the button stops, it doesn't resume.
+    if (rec && (rec.state === "recording" || SIL.paused)) return requestStop();
     if (rec && rec.state === "paused") { startCommands(); return resumeRec(); }
     const m = missingSelections();
     if (m.length) { updateReady(); showPopup(`Please choose ${m.map(x => x[1]).join(" and ")} above.`); return; }
@@ -4194,7 +4195,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   }
   function resumeRec(){
     $("stopWarn").classList.add("hidden");
-    if (rec && rec.state === "paused") { try { rec.resume(); } catch (e) { return; } t0 += Date.now() - pausedAt; }
+    if (rec && rec.state === "paused") { try { rec.resume(); } catch (e) { return; } t0 += pausedAt ? Date.now() - pausedAt : 0; }
     livePaused = false; manualPause = false; renderLive(); setStatus("Recording… tap to stop");
     $("timer").classList.remove("paused"); $("recBtn").classList.remove("paused"); $("recBtn").setAttribute("aria-label", "Stop recording");
     $("pauseBtn").textContent = "Pause"; $("pauseBtn").classList.remove("resume"); $("pauseBtn").setAttribute("aria-label", "Pause recording");
@@ -4216,9 +4217,14 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       if (!SIL.buf || SIL.buf.length !== analyser.fftSize) SIL.buf = new Uint8Array(analyser.fftSize);
       analyser.getByteTimeDomainData(SIL.buf);
       let sum = 0; for (let i = 0; i < SIL.buf.length; i++) { const v = (SIL.buf[i] - 128) / 128; sum += v * v; }
-      const loud = Math.sqrt(sum / SIL.buf.length) > SIL_RMS, now = Date.now();
+      // If the level meter goes dead (perfectly flat, or the audio engine suspended, as iPhones can do when voice commands take the mic),
+      // treat it as sound so the recorder never sits paused while someone is talking.
+      let mn = 255, mx = 0; for (let i = 0; i < SIL.buf.length; i++) { const b = SIL.buf[i]; if (b < mn) mn = b; if (b > mx) mx = b; }
+      const ctxOff = !!(actx && actx.state !== "running"); if (ctxOff) { try { actx.resume().catch(() => {}); } catch (e) {} }
+      const dead = mx === mn || ctxOff;
+      const loud = dead || Math.sqrt(sum / SIL.buf.length) > SIL_RMS, now = Date.now();
       if (SIL.paused) {
-        if (loud && rec.state === "paused") { try { rec.resume(); } catch (e) { return; } SIL.skipped += now - SIL.pausedAt; SIL.paused = false; SIL.quietSince = 0; }
+        if (loud && rec.state === "paused") { try { rec.resume(); } catch (e) { return; } SIL.skipped += now - SIL.pausedAt; t0 += now - SIL.pausedAt; SIL.paused = false; SIL.quietSince = 0; }
       } else if (rec.state === "recording" && !manualPause && $("stopWarn").classList.contains("hidden")) {
         if (loud) SIL.quietSince = 0;
         else if (!SIL.quietSince) SIL.quietSince = now;
@@ -4230,7 +4236,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   }
   function silEnd(){ clearInterval(SIL.timer); if (SIL.paused) SIL.skipped += Date.now() - SIL.pausedAt; SIL.paused = false; if (SIL.on && SIL.skipped > 1000) $("silNote").textContent = "\u2702 Skipped " + silFmt(SIL.skipped) + " of quiet time"; else $("silNote").classList.add("hidden"); }
   // A manual pause or Stop during a quiet spell takes over from the silence pause.
-  const silTakeover = () => { if (SIL.paused) { SIL.skipped += Date.now() - SIL.pausedAt; SIL.paused = false; return true; } return false; };
+  const silTakeover = () => { if (SIL.paused) { SIL.skipped += Date.now() - SIL.pausedAt; t0 += Date.now() - SIL.pausedAt; SIL.paused = false; return true; } return false; };
   // ---- Pause / resume ----
   let manualPause = false;
   $("pauseBtn").onclick = e => {

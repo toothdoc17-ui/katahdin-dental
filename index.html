@@ -1079,7 +1079,15 @@ button.listening .recdot,.recdot{display:inline-block;width:9px;height:9px;borde
 @keyframes quill{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(3px) rotate(-8deg)}75%{transform:translateX(-3px) rotate(6deg)}}
 #snModal .sn-grid{display:grid;gap:10px;margin:10px 0 0}
 #snModal .sn-grid label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.9rem}
-#snModal .sn-grid input,#snModal .sn-grid select{font:inherit;font-size:16px;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#snModal .sn-grid input,#snModal .sn-grid select{font:inherit;font-size:16px;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background-color:var(--bg);color:var(--ink)}
+#snModal .sn-grid select{padding-right:38px}
+#snDate{cursor:pointer}
+#snModal .sn-staff{display:flex;flex-wrap:wrap;gap:6px 14px}
+#snModal .sn-staff label{flex-direction:row;align-items:center;gap:6px;font-weight:500}
+#snModal .sn-staff:empty{display:none}
+#snModal .sn-staff-note{font-size:.8rem;color:var(--muted)}
+.rc-row{display:grid;grid-template-columns:1fr 1.4fr auto;gap:6px;margin:0 0 6px}
+.rc-row input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0}
 #snModal .sn-grid small{font-weight:400;color:var(--muted)}
 #snModal .sn-to{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:10px}
 #snModal .sn-to h4,.ldg h4{margin:0;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -1138,7 +1146,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
 #micMsg:not(.err){display:none}
 .srow.subrow{margin-left:26px;padding-left:12px;border-left:3px solid #3b82f6;border-top:0;background:color-mix(in srgb,#3b82f6 5%,transparent);border-radius:0 8px 8px 0}
 .srow.subrow .slabel b{font-size:.92rem;font-weight:600}
-#snFreqRow.subrow{border-left-color:var(--g2d);background:color-mix(in srgb,var(--g2) 7%,transparent)}
+#rcRow.subrow,#snFreqRow.subrow{border-left-color:var(--g2d);background:color-mix(in srgb,var(--g2) 7%,transparent)}
 #snFreqRow .sctl select{width:auto;min-width:150px}
 /* Appointment Type picker: one section open at a time */
 .tpick{font:inherit;width:100%;text-align:left;padding:8px 42px 8px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--surface);color:var(--ink);cursor:pointer;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1202,7 +1210,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   </svg>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer. Then it is one click away for every patient. In Chrome, press Ctrl+D (Cmd+D on a Mac).">&#128278;</span>
-  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.40</small></h1>
+  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.41</small></h1>
 </header>
 <main class="stack">
   <section class="pitch" aria-label="What this app does">
@@ -1268,6 +1276,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       <span class="sctl"><input type="checkbox" class="switch" id="snOn" checked aria-label="Digital Sticky Note"></span>
     </div>
     <div class="srow subrow" id="snFreqRow"><label class="slabel" for="snFreq"><b>Email me summary of open loops</b><span class="info" tabindex="0" data-tip="How often you get the reminder email. Each email says only &quot;You have new items waiting for your review&quot; and a sign-in link. Test mode: no emails are sent yet.">i</span></label><span class="sctl"><select id="snFreq" style="width:auto" aria-label="Sticky Note email frequency"><option value="each">Every update</option><option value="daily" selected>Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></span></div>
+    <div class="srow subrow" id="rcRow"><span class="slabel"><b>Reminder Contacts</b><span class="info" tabindex="0" data-tip="The doctor's email and a list of assistants and staff, saved for each Provider. In the loose-ends pop-up their names show as checkboxes, so you just tick who else gets the reminder.">i</span></span><span class="sctl"><button class="btn" id="rcOpen" type="button">Edit Contacts</button></span></div>
     <div class="srow" id="cmdRow">
       <span class="slabel"><b>Hands-Free Voice Commands</b><span class="tag">Always on</span><span class="info" tabindex="0" data-tip="Run the recorder without touching the computer, even with gloves on. While recording, say: Katahdin pause, Katahdin resume, or Katahdin stop and save.">i</span></span>
       <span class="sctl"><input type="checkbox" id="cmdOn" checked hidden style="display:none"><details class="cmdmore"><summary>Learn more</summary><div>Start the recording with the record button. After that, say the wake word <b>Katahdin</b> before each command:<ul><li><b>"Katahdin pause"</b> pauses the recording.</li><li><b>"Katahdin resume"</b> picks it back up.</li><li><b>"Katahdin stop and save"</b> stops and saves to Drive.</li></ul>The wake word keeps normal talk from triggering a command. Speak clearly toward the microphone. Commands work in Chrome on computers.</div></details></span>
@@ -2159,8 +2168,8 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     <div class="popup-box modal-box">
       <h3 id="pvsTitle">Patient Visit Summary</h3>
       <div class="row" style="justify-content:flex-start;margin:0 0 6px">
-        <label for="pvsLevel" title="How simply the summary is written. Simple suits most patients.">Reading level</label>
-        <select id="pvsLevel"><option value="simple" selected>Simple</option><option value="standard">Standard</option><option value="detailed">Detailed</option></select>
+        <label for="pvsLevel" title="The patient's dental IQ sets how simply the summary is written. Low suits most patients.">Dental IQ</label>
+        <select id="pvsLevel" style="width:auto"><option value="detailed">High</option><option value="standard">Medium</option><option value="simple" selected>Low</option></select>
       </div>
       <textarea class="rb-text" id="pvsText" aria-label="Patient visit summary (you can type to edit)"></textarea>
       <p class="rb-state" id="pvsState">Written from this visit's chart note in plain language. Check it before giving it to the patient.</p>
@@ -2207,30 +2216,44 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   </div>
   <div class="popup hidden result-modal" id="snModal" role="dialog" aria-modal="true" aria-labelledby="snTitle">
     <div class="popup-box modal-box">
-      <h3 id="snTitle">While Your Note Writes Itself <button class="sn-x" type="button" data-close="snModal" aria-label="Close">&#10005;</button><span class="info" tabindex="0" data-tip="Katahdin keeps drafting the chart note in the background while you're here, so nothing waits on you. Say what you want to be reminded about on this patient. It saves to your private Digital Sticky Notes. Anything clinical still belongs in the chart note.">i</span></h3>
+      <h3 id="snTitle">Tie Up Loose Ends: Reminder Setup <button class="sn-x" type="button" data-close="snModal" aria-label="Close">&#10005;</button><span class="info" tabindex="0" data-tip="While your note writes itself: Katahdin keeps drafting the chart note in the background, so nothing waits on you. Tap the mic or type what you want to be reminded about on this patient. It saves to your private Digital Sticky Notes. Anything clinical still belongs in the chart note.">i</span></h3>
       <p class="hint" id="snWho" style="margin:0 0 8px"></p>
       <div class="sn-brew" id="snBrew" role="status"><span class="quill" aria-hidden="true">&#9997;&#65039;</span><span id="snNoteState">Your chart note is being drafted in the background.</span></div>
-      <p style="margin:0 0 8px"><b>Perfect moment to tie up loose ends. Anything on this patient you want a reminder about?</b></p>
+      <p style="margin:0 0 8px"><b>Perfect moment to set a reminder to tie up loose ends. Anything on this patient you want a reminder about?</b></p>
       <div class="perio-head"><label>Patient <input type="text" id="snPt" placeholder="Current patient" autocomplete="off" aria-describedby="snPtHint"></label> <span class="hint" id="snPtHint"></span></div>
       <div class="mic-field">
         <textarea class="rb-text small" id="snText" placeholder="Say or type the reminder. For example: call about the biopsy result in two weeks." aria-label="Sticky note"></textarea>
         <button class="btn micbtn" id="snMic" type="button" aria-pressed="false" aria-label="Dictate the sticky note" title="Dictate">&#127908;</button>
       </div>
       <div class="sn-grid">
-        <label>Remind me on <input type="date" id="snDate" aria-label="Remind me on"><small id="snDueHint"></small></label>
+        <label><span id="snDateLbl">Remind me on</span> <input type="date" id="snDate" aria-label="Remind me on"><small id="snDueHint"></small></label>
         <label>Repeat <select id="snRepeat" aria-label="Repeat"><option value="">Just once</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="yearly">Yearly</option></select></label>
         <div class="sn-to">
-          <h4>Who gets the reminder</h4>
-          <label>Doctor (always gets it) <input type="email" id="snDocEmail" placeholder="doctor@yourpractice.com" autocomplete="off"><small id="snDocWho"></small></label>
-          <label>Additional recipients <input type="text" id="snCc" placeholder="Other providers or assistants, comma separated" autocomplete="off"><small>Optional. They get the same reminder.</small></label>
+          <h4>Who else gets the reminder</h4>
+          <label id="snDocRow" hidden>Your email (reminders go here) <input type="email" id="snDocEmail" placeholder="doctor@yourpractice.com" autocomplete="off"><small id="snDocWho"></small></label>
+          <div class="sn-staff" id="snStaffChecks"></div>
+          <label>Additional recipients <input type="text" id="snCc" placeholder="Other emails, comma separated" autocomplete="off"></label>
+          <small class="sn-staff-note">These contacts can be adjusted in Set Up, under Reminder Contacts.</small>
         </div>
       </div>
-      <p class="emnote">Private to this doctor. Reminder emails never include patient details, only that a Sticky Note is waiting. Fictitious patients only while testing.</p>
+      <p class="emnote">Private to this doctor. Reminder emails never include patient details, only that a Sticky Note is waiting.</p>
       <div class="row">
         <button class="btn primary" id="snSave" type="button" disabled>Save Sticky Note</button>
         <button class="btn" type="button" data-close="snModal">No Thanks</button>
       </div>
       <p class="rb-state" id="snState"></p>
+    </div>
+  </div>
+  <div class="popup hidden result-modal" id="rcModal" role="dialog" aria-modal="true" aria-labelledby="rcTitle">
+    <div class="popup-box modal-box">
+      <h3 id="rcTitle">Reminder Contacts <button class="sn-x" type="button" data-close="rcModal" aria-label="Close">&#10005;</button></h3>
+      <p class="hint" id="rcWho" style="margin:0 0 8px"></p>
+      <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Doctor's email (always gets the reminder) <input type="email" id="rcDoc" placeholder="doctor@yourpractice.com" autocomplete="off" style="font:inherit;font-size:16px;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:10px"></label>
+      <h4 style="margin:14px 0 6px">Assistants and staff</h4>
+      <div id="rcList"></div>
+      <button class="btn" id="rcAdd" type="button">+ Add Person</button>
+      <div class="row"><button class="btn primary" id="rcSave" type="button">Save Contacts</button><button class="btn" type="button" data-close="rcModal">Cancel</button></div>
+      <p class="rb-state" id="rcState"></p>
     </div>
   </div>
   <div class="popup hidden result-modal" id="cueSetModal" role="dialog" aria-modal="true" aria-labelledby="cueSetTitle">
@@ -5103,8 +5126,9 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       $("pvsState").textContent = "Sent to " + to + ".";
       if (pvsRow) { const k = "katahdin.ldgSent." + (dest ? dest.name : ""); let m = {}; try { m = JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) {} m[pvsRow.base] = ymd(new Date()); try { localStorage.setItem(k, JSON.stringify(m)); } catch (e) {} if (typeof window.__ldgRender === "function") window.__ldgRender(); }
     } catch (e) {
-      const url = "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
-      $("pvsState").innerHTML = 'Gmail couldn\'t send from this view. <a href="' + url + '">Open the email in your mail app</a> instead.';
+      const gm = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(to) + "&su=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
+      const why = e && e.code === "not_granted" ? "Sending wasn't allowed here." : e && e.code === "server_not_connected" ? "Gmail isn't connected in this view." : "This view can't send email by itself.";
+      $("pvsState").innerHTML = why + ' <a class="btn primary" href="' + gm + '" target="_blank" rel="noopener">Open in Gmail</a> It opens with the email filled in. Check it and tap Send.';
     } finally { $("pvsSend").disabled = false; }
   };
   // Tapped before the chart note is in (Nick, Dec 15): say why instead of doing nothing.
@@ -5647,7 +5671,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   // Saved in the same doctor-only list as "create action item" (one list, Nick chose Dec 15), with the visit and an optional remind date.
   // Reminder emails (every update, daily, weekly, monthly) carry no patient details. Test mode: not sent yet.
   if (store.get("katahdin.snOn") === "off") $("snOn").checked = false;
-  const snSync = () => { $("snFreqRow").style.display = $("snOn").checked ? "" : "none"; };
+  const snSync = () => { $("snFreqRow").style.display = $("snOn").checked ? "" : "none"; $("rcRow").style.display = $("snOn").checked ? "" : "none"; };
   $("snOn").onchange = () => { store.set("katahdin.snOn", $("snOn").checked ? "on" : "off"); snSync(); };
   const snFreqKey = () => "katahdin.snFreq." + (dest ? dest.name : "");
   function snFreqLoad(){ $("snFreq").value = store.get(snFreqKey()) || "daily"; }
@@ -5711,22 +5735,58 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   }
   ["noteState", "rawState"].forEach(id => new MutationObserver(snPtFromResults).observe($(id), { childList: true, characterData: true, subtree: true }));
   $("snPt").addEventListener("input", () => { snPtTyped = true; $("snPtHint").textContent = ""; });
+  // Reminder Contacts (Nick, Dec 15): each doctor's own email plus a staff list; staff show as checkboxes in the pop-up.
+  const snStaffKey = d => "katahdin.snStaff." + d.name;
+  const snStaffGet = d => { try { const a = JSON.parse(store.get(snStaffKey(d)) || "[]"); return Array.isArray(a) ? a.filter(x => x && x.e) : []; } catch (e) { return []; } };
+  function snStaffRender(d){
+    const box = $("snStaffChecks"); box.innerHTML = "";
+    snStaffGet(d).forEach(p => { const l = document.createElement("label"); const c = document.createElement("input"); c.type = "checkbox"; c.value = p.e; l.appendChild(c); l.appendChild(document.createTextNode(" " + (p.n || p.e))); l.title = p.e; box.appendChild(l); });
+  }
+  function rcRow(n, e){
+    const r = document.createElement("div"); r.className = "rc-row";
+    r.innerHTML = '<input type="text" placeholder="Name" aria-label="Name"><input type="email" placeholder="email@yourpractice.com" aria-label="Email"><button class="btn" type="button" aria-label="Remove">&#10005;</button>';
+    r.children[0].value = n || ""; r.children[1].value = e || ""; r.children[2].onclick = () => r.remove();
+    $("rcList").appendChild(r);
+  }
+  $("rcOpen").onclick = () => {
+    if (!dest) { showPopup("Choose a Provider first. Reminder Contacts are saved for each doctor."); return; }
+    $("rcWho").textContent = "For " + dest.name + ". Saved on this device.";
+    $("rcDoc").value = store.get(snToKey(dest)) || "";
+    $("rcList").innerHTML = ""; const list = snStaffGet(dest); list.forEach(p => rcRow(p.n, p.e)); if (!list.length) rcRow();
+    $("rcState").textContent = ""; openModal("rcModal");
+  };
+  $("rcAdd").onclick = () => rcRow();
+  $("rcSave").onclick = () => {
+    const ok = x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x);
+    const doc = $("rcDoc").value.trim();
+    if (doc && !ok(doc)) { $("rcState").textContent = "Check the doctor's email."; return; }
+    const list = [...$("rcList").children].map(r => ({ n: r.children[0].value.trim(), e: r.children[1].value.trim() })).filter(p => p.n || p.e);
+    const bad = list.find(p => !ok(p.e)); if (bad) { $("rcState").textContent = "Check the email for " + (bad.n || "each person") + "."; return; }
+    store.set(snToKey(dest), doc); store.set(snStaffKey(dest), JSON.stringify(list));
+    $("rcModal").classList.add("hidden");
+  };
+  $("rcModal").querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => $("rcModal").classList.add("hidden")));
   function stickyAsk(v){
     if (!v || !v.d) return;
     snVisitNow = v; snDuePicked = false;
     $("snWho").textContent = v.d.name + " · " + v.tp + " · " + actDate(v.dos);
     $("snPt").value = v.pt || ""; snPtTyped = false; $("snPtHint").textContent = v.pt ? "Heard while recording" : ""; $("snText").value = ""; $("snDate").value = ""; $("snRepeat").value = ""; $("snDueHint").textContent = ""; snSay("");
     $("snDocEmail").value = store.get(snToKey(v.d)) || ""; $("snCc").value = store.get(snCcKey(v.d)) || "";
-    $("snDocWho").textContent = "Reminders for " + v.d.name + " go here.";
+    $("snDocRow").hidden = !!$("snDocEmail").value.trim();
+    $("snDocWho").textContent = "Saved for " + v.d.name + ". You can change it in Set Up, under Reminder Contacts.";
+    $("snDateLbl").textContent = "Remind " + v.d.name + " on";
+    snStaffRender(v.d);
     $("snSave").textContent = "Save Sticky Note"; snBrew(); setTimeout(snPtFromResults, 0);
     snCanSave();
     openModal("snModal");
     $("snText").focus();
-    if (toolDict) setTimeout(() => { if (!$("snModal").classList.contains("hidden") && toolMode !== "sticky") $("snMic").click(); }, 300);
+    // The mic waits for a tap (Nick, Dec 15): it no longer starts listening on its own.
   }
   window.__stickyAsk = stickyAsk;
   $("snText").oninput = () => { snCanSave(); snDueFromText(); };
   $("snDate").onchange = () => { snDuePicked = true; $("snDueHint").textContent = ""; };
+  // Clicking anywhere in the date box opens the calendar, not just the small icon (Nick, Dec 15).
+  $("snDate").addEventListener("click", () => { try { $("snDate").showPicker(); } catch (e) {} });
   $("snRepeat").onchange = () => { snDuePicked = true; };
   $("snMic").onclick = () => {
     let base = $("snText").value ? $("snText").value.replace(/\s*$/, " ") : "";
@@ -5745,14 +5805,16 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   const snClose = () => { if (toolDict && toolMode === "sticky") toolDict.stop().catch(() => {}); $("snModal").classList.add("hidden"); };
   $("snModal").querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", snClose));
   // Tap outside the box or press Escape to close. The recording is already saved and keeps processing.
-  $("snModal").addEventListener("click", e => { if (e.target === $("snModal")) snClose(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("snModal").classList.contains("hidden")) snClose(); });
+  // A click outside the box no longer closes it: on a laptop a drag or a stray click there made the pop-up vanish (Nick, Dec 15).
+  // Escape still closes it, but only while nothing has been typed or said.
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("snModal").classList.contains("hidden") && !$("snText").value.trim()) snClose(); });
   $("snSave").onclick = async () => {
     const v = snVisitNow, task = $("snText").value.trim().replace(/\s+/g, " ");
     if (!v || !task) return;
     if (toolDict && toolMode === "sticky") toolDict.stop().catch(() => {});
     const due = snDueDate(), rpt = $("snRepeat").value;
-    const docTo = snEmails($("snDocEmail").value), ccTo = snEmails($("snCc").value).filter(x => !docTo.includes(x));
+    const staffTo = [...document.querySelectorAll("#snStaffChecks input:checked")].map(i => i.value);
+    const docTo = snEmails($("snDocEmail").value), ccTo = [...new Set(staffTo.concat(snEmails($("snCc").value)))].filter(x => !docTo.includes(x));
     store.set(snToKey(v.d), $("snDocEmail").value.trim()); store.set(snCcKey(v.d), $("snCc").value.trim());
     const pt = ($("snPt").value.trim() || "Unnamed Patient").replace(/\s+-\s+/g, " ");
     const short = task.replace(/\s+-\s+/g, " ").slice(0, 80) + (due ? " (remind " + actDate(due) + ")" : "");
@@ -7349,8 +7411,8 @@ DOCTOR NOTES: ${cur.intake.docNotes || "none"}`, { modelTier: "default", cache: 
       c.emailed = { to, at: Date.now() }; if (cur === c) touch();
       state(`Emailed to ${to} with the PDF attached (${new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}).`);
     } catch (e) {
-      const url = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
-      $("dsLink").innerHTML = `Gmail couldn't send from this view. <a href="${esc(url)}" target="_blank" rel="noopener">Open the email in your mail app</a> and attach the PDF.`;
+      const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+      $("dsLink").innerHTML = `This view can't send email by itself. <a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener">Open in Gmail</a> The email opens filled in; attach the PDF, check it and tap Send.`;
       state("The email didn't send. Check that Gmail and Google Drive are connected, or use the link below.");
     } finally { mailing = false; $("dsEmail").textContent = "Email to patient"; }
   };

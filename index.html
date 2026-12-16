@@ -100,7 +100,13 @@ a.btn.up-link[aria-disabled]{opacity:.55;cursor:not-allowed}
 #wave{position:absolute;inset:0;width:100%;height:100%}
 #status{min-height:1.4em;text-align:center;color:var(--muted)}
 #status.ok{color:var(--ok)}#status.warn{color:var(--warn)}
-#pauseBtn{min-width:150px;font-weight:600}
+#pauseBtn{min-width:130px;font-weight:600}
+.recctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:2px 0 4px}
+.recctl #resetPtBtn{margin:0;font-size:.85rem}
+.resetask{align-self:stretch;margin:6px 0;padding:10px 12px;border:1px solid #f0b4b4;border-radius:10px;background:#fff4f4;text-align:center}
+.resetask .btn.danger{background:#c0392b;border-color:#c0392b;color:#fff}
+.rec-other-h + .alt{border-top:0;padding-top:4px}
+.rec-other-h{align-self:stretch;margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center}
 #pauseBtn.resume{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 #timer.paused{color:var(--warn);animation:tpulse 1.2s ease-in-out infinite}
 #recBtn.on.paused .dot{border-radius:0;clip-path:polygon(22% 8%,92% 50%,22% 92%)}
@@ -124,6 +130,8 @@ a.btn{display:inline-block;text-decoration:none;line-height:1.3}
 label.srow{cursor:pointer}
 .slabel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .slabel b{font-size:.98rem}
+.slabel .tag.soon{background:#fde68a;color:#854d0e}
+#skipOn:disabled{opacity:.45;cursor:not-allowed}
 .slabel .tag{font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}
 .slabel .tag.req{background:color-mix(in srgb,var(--pink-ink) 16%,transparent);color:var(--pink-ink)}
 span.info{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--muted);color:var(--muted);font-size:.72rem;font-weight:700;line-height:1;cursor:help}
@@ -1194,7 +1202,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   </svg>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer. Then it is one click away for every patient. In Chrome, press Ctrl+D (Cmd+D on a Mac).">&#128278;</span>
-  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.39</small></h1>
+  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.40</small></h1>
 </header>
 <main class="stack">
   <section class="pitch" aria-label="What this app does">
@@ -1252,8 +1260,8 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       <span class="sctl"><input type="checkbox" class="switch" id="cueOn" checked></span>
     </label>
     <label class="srow" for="skipOn">
-      <span class="slabel"><b>Skip Silence</b><span class="tag">Default: off</span><span class="info" tabindex="0" data-tip="Smaller files and faster uploads. When the room is quiet for 3 seconds, recording pauses itself and picks up again the moment someone speaks, so long silences never reach the file. Suction and handpiece noise count as sound. The first fraction of a second after a long quiet spell can be clipped.">i</span></span>
-      <span class="sctl"><input type="checkbox" class="switch" id="skipOn"></span>
+      <span class="slabel"><b>Skip Silence</b><span class="tag soon">Coming soon</span><span class="info" tabindex="0" data-tip="Smaller files and faster uploads. When the room is quiet for 3 seconds, recording pauses itself and picks up again the moment someone speaks, so long silences never reach the file. Suction and handpiece noise count as sound. The first fraction of a second after a long quiet spell can be clipped.">i</span></span>
+      <span class="sctl"><input type="checkbox" class="switch" id="skipOn" disabled aria-label="Skip Silence (coming soon)"></span>
     </label>
     <div class="srow" id="snRow">
       <label class="slabel" for="snOn"><b>Digital Sticky Note</b><span class="tag">Default: on</span><span class="info" tabindex="0" data-tip="Never lose a loose end. After you tap Stop, Katahdin asks if you want a reminder about this patient. Say it, and it goes to your private Digital Sticky Notes. The email only says you have new items waiting, with no patient details.">i</span></label>
@@ -1275,12 +1283,17 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     <button id="recBtn" aria-label="Start recording"><span class="dot"></span></button>
     <div class="wavebox"><canvas id="wave" aria-label="Microphone activity"></canvas></div>
     <div id="timer">0:00</div>
-    <button class="btn hidden" id="pauseBtn" type="button" aria-label="Pause recording">Pause</button>
+    <div class="recctl">
+      <button class="btn hidden" id="pauseBtn" type="button" aria-label="Pause recording">Pause</button>
+      <button class="btn" id="resetPtBtn" type="button" data-tip="Bad start? Start over. During a recording it asks before discarding the audio.">Reset Patient</button>
+    </div>
+    <div class="resetask hidden" id="resetAsk" role="alertdialog" aria-labelledby="resetAskT">
+      <b id="resetAskT">Discard this recording and start over?</b>
+      <p class="hint" style="margin:4px 0 8px">The audio recorded so far is deleted and not sent to Drive. Recordings already saved are not affected.</p>
+      <div class="row" style="margin:0"><button class="btn danger" id="resetYes" type="button">Discard and Start Over</button><button class="btn" id="resetNo" type="button">Keep Recording</button></div>
+    </div>
     <div id="status">Tap to record</div>
     <p class="hint hidden" id="silNote" style="margin:0;text-align:center"></p>
-    <p class="hint awake-note hidden" id="awakeNote">&#128161; Screen stays on while recording and saving. Keep this page open until it says Saved.</p>
-    <p class="hint phone-tip" id="phoneTip">&#128241; On a phone: keep this page open and the screen unlocked until it says Saved. Locking the phone or switching apps can stop a recording.</p>
-    <button class="btn" id="resetPtBtn" type="button" data-tip="Clears this screen for the next patient. Anything already recorded keeps processing.">Reset Patient</button>
     <p class="hint hidden" id="cmdHint" style="margin:0;text-align:center"></p>
     <div class="saved-banner hidden" id="savedBanner" role="status"><div class="tick" aria-hidden="true">&#10003;</div><div><b id="savedTitle">Saved to Drive</b><span id="savedDetail"></span></div></div>
     <div class="stopwarn hidden" id="stopWarn" role="alert">
@@ -1302,8 +1315,11 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       <button class="btn primary" id="retryBtn">Try Drive Again</button>
       <button class="btn" id="saveBtn">Save a Copy</button>
     </div>
+    <p class="hint awake-note hidden" id="awakeNote">&#128161; Screen stays on while recording and saving. Keep this page open until it says Saved.</p>
+    <p class="hint phone-tip" id="phoneTip">&#128241; On a phone: keep this page open and the screen unlocked until it says Saved. Locking the phone or switching apps can stop a recording.</p>
+    <div class="rec-other-h">Other Ways to Record</div>
     <div class="alt" id="fallback">
-      <div class="alt-title">Or Upload a File Instead</div>
+      <div class="alt-title">Upload a File Instead</div>
       <div class="row">
         <a class="btn alt-btn up-link" id="upRec" target="_blank" rel="noopener" aria-disabled="true" data-tip="Opens this doctor's Recordings folder in Google Drive. Drag in or upload an audio file there, and the transcript and chart note follow automatically.">Upload a Recording</a>
         <a class="btn alt-btn up-link" id="upTx" target="_blank" rel="noopener" aria-disabled="true" data-tip="Opens this doctor's Recordings folder in Google Drive. Drag in or upload a transcript there (text, Word or PDF), and a chart note is written from it automatically.">Upload a Transcript</a>
@@ -1313,7 +1329,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       <p class="hint" id="upHint" style="margin:8px 0 0">Choose a Provider above first. The button opens that doctor's Recordings folder in Google Drive, where you drop the file in. The transcript and chart note appear in the Transcripts and Chart Notes folders in a few minutes, and in Results (Section 3).</p>
     </div>
     <div class="alt" id="iphoneAlt">
-      <div class="alt-title">Or Record with an iPhone Shortcut</div>
+      <div class="alt-title">Record with an iPhone Shortcut</div>
       <div class="row">
         <button class="btn alt-btn" id="scOpen" type="button" data-tip="Build a one-tap recorder on your own iPhone. It saves to your Recordings folder in Google Drive, and the transcript and chart note follow automatically.">iPhone Shortcut Setup</button>
       </div>
@@ -1530,29 +1546,38 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   // GET, so an older uploader (which treats unknown POSTs as uploads) is never sent a junk file.
   const status = () => statusP || (statusP = fetch(API + "?action=status&token=" + encodeURIComponent(TOKEN))
     .then(r => r.json()).then(j => { const st = { drive: !!(j && j.drive), claude: !!(j && j.claude), chunked: !!(j && j.chunked) }; if (st.chunked) window.KATAHDIN_MAX_UPLOAD = 1024 * 1048576; return st; })
-    .catch(() => ({ claude: false, drive: false })));
+    .catch(() => { statusP = null; return { claude: false, drive: false }; }));  // a failed check is retried next time, not remembered
 
   // Google Drive (same call shape as Claude's Drive connector).
   // Recordings and transcript files use the original upload, which every uploader version accepts.
+  const UPS = {};  // open Drive upload sessions, by recording
   const mcp = { callTool: async (server, tool, args) => {
     args = args || {};
     // Uploader v6+: send in 9 MB pieces into a Drive resumable upload (no size limit, each piece retried).
     if (tool === "create_file" && args.base64Content && args.base64Content.length > 1048576 && (await status()).chunked) {
-      const b64 = args.base64Content, CH = 9437184, CS = CH / 3 * 4;
+      const b64 = args.base64Content, CH = 2359296, CS = CH / 3 * 4;  // 2.25 MB pieces (multiple of 256 KB and of 3): short requests suit phone uploads
       const total = b64.length / 4 * 3 - (b64.endsWith("==") ? 2 : b64.endsWith("=") ? 1 : 0);
-      const st = await call("upload_start", { folder: args.parentId, name: args.title, mimeType: args.contentMimeType, size: total });
-      let start = 0;
-      for (let guard = 0; guard < 2000; guard++) {
+      // Keep the Drive upload session across retries of the same recording, so a retry resumes where it stopped
+      // and never makes a second copy (Drive accepts a piece sent twice and answers with the same file when complete).
+      const key = args.parentId + "|" + args.title + "|" + total;
+      let ses = UPS[key];
+      if (!ses) { const st = await call("upload_start", { folder: args.parentId, name: args.title, mimeType: args.contentMimeType, size: total }); ses = UPS[key] = { session: st.session, start: 0 }; }
+      let start = ses.start;
+      for (let guard = 0; guard < 4000; guard++) {
         const piece = b64.slice(start / 3 * 4, start / 3 * 4 + CS);
         let r = null;
         for (let t = 0; ; t++) {
-          try { r = await call("upload_chunk", { session: st.session, start, total, data: piece, mimeType: args.contentMimeType }); break; }
-          catch (e) { if (t >= 4) throw e; await new Promise(res => setTimeout(res, 2000 * (t + 1))); }
+          try { r = await call("upload_chunk", { session: ses.session, start, total, data: piece, mimeType: args.contentMimeType }); break; }
+          catch (e) {
+            if (e && /bad session|chunk-4(04|10)/.test(e.message || "")) { delete UPS[key]; throw e; }  // session expired: the next try starts fresh
+            if (t >= 7) throw e;
+            await new Promise(res => setTimeout(res, Math.min(15000, 2000 * (t + 1))));
+          }
         }
-        if (r.done) return { payload: { id: r.id || "", title: r.name || args.title, viewUrl: r.url || "" } };
-        const next = r.next || (start + CH);
-        if (next % 3) throw { code: "tool_error", message: "Upload resumed at an odd byte." };
-        start = next;
+        if (r.done) { delete UPS[key]; return { payload: { id: r.id || "", title: r.name || args.title, viewUrl: r.url || "" } }; }
+        let next = typeof r.next === "number" ? r.next : start + CH;
+        next -= next % 3;  // pieces are cut on 3-byte boundaries; re-sending a few bytes Drive already has is harmless
+        start = ses.start = next;
         try { window.dispatchEvent(new CustomEvent("katahdin-upload-progress", { detail: { sent: start, total } })); } catch (e) {}
       }
       throw { code: "tool_error", message: "Upload didn't finish." };
@@ -2360,9 +2385,17 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   // Reset Patient (Nick, Dec 15): same clean slate as Start New Patient, from the Recording box.
   $("resetPtBtn").onclick = () => {
     const s = $("status");
-    if ($("recBtn").classList.contains("on")) { if (s) { s.textContent = "Stop or save the recording first, then reset."; s.className = "warn"; } return; }
+    if ($("recBtn").classList.contains("on")) { $("resetAsk").classList.remove("hidden"); $("resetNo").focus(); return; }
+    $("resetAsk").classList.add("hidden");
     $("mkNewPatient").onclick();
     if (s) { s.textContent = "Fresh start for the next patient. Resetting only clears this screen: anything already recorded is still saved and keeps turning into its transcript and chart note in Results."; s.className = "ok"; }
+  };
+  $("resetNo").onclick = () => $("resetAsk").classList.add("hidden");
+  $("resetYes").onclick = () => {
+    $("resetAsk").classList.add("hidden");
+    if (window.__discardRecording) window.__discardRecording();
+    $("mkNewPatient").onclick();
+    const s = $("status"); if (s) { s.textContent = "Recording discarded. Fresh start: tap the red button when you're ready."; s.className = "ok"; }
   };
   $("mkViewRaw").onclick = () => rawB.click();
   $("mkViewNote").onclick = () => noteB.click();
@@ -3521,6 +3554,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     rec.onstop = () => {
       stopWave();
       stream.getTracks().forEach(t => t.stop());
+      if (discardRec) { discardRec = false; chunks = []; if (window.__keepAwake) window.__keepAwake(false); return; }
       const mt = rec.mimeType || mtPref || "audio/webm";
       lastBlob = new Blob(chunks, {type: mt});
       lastName = makeName(mt);
@@ -3544,6 +3578,9 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     $("destSelect").disabled = true; $("typeSelect").disabled = true; $("dosInput").disabled = true; $("micSelect").disabled = true;
     setStatus("Recording… click to stop");
   }
+  // Reset Patient during a recording (Nick, Dec 15): stop and throw the audio away, never upload it.
+  let discardRec = false;
+  window.__discardRecording = () => { if (!rec || rec.state === "inactive") return false; discardRec = true; stop(); return true; };
   function stop(){
     $("stopWarn").classList.add("hidden");
     $("pauseBtn").classList.add("hidden"); $("timer").classList.remove("paused"); $("recBtn").classList.remove("paused"); manualPause = false; stopCommands();
@@ -4205,24 +4242,28 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   let pausedAt = 0;
   // ---- Skip Silence (Nick, Dec 15 2026): pause the recorder during quiet spells so dead air never reaches the file ----
   const SIL = { on: false, paused: false, quietSince: 0, pausedAt: 0, skipped: 0, timer: 0, buf: null };
-  const SIL_RMS = 0.018, SIL_WAIT = 3000;
-  (() => { const v = store.get("katahdin.skipSilence"); $("skipOn").checked = v === "1"; $("skipOn").onchange = () => store.set("katahdin.skipSilence", $("skipOn").checked ? "1" : "0"); })();
+  const SIL_RMS = 0.018, SIL_WAIT = 5000;
+  // Skip Silence is marked Coming soon (Nick, Dec 15): forced off until it is ready.
+  (() => { $("skipOn").checked = false; $("skipOn").disabled = true; })();
   const silFmt = ms => { const t = Math.round(ms / 1000); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
   function silShow(){ const n = $("silNote"); if (!SIL.on) { n.classList.add("hidden"); return; } n.classList.remove("hidden"); n.textContent = (SIL.paused ? "\u23F8 Quiet, skipping. " : "\u2702 ") + "Skipped " + silFmt(SIL.skipped + (SIL.paused ? Date.now() - SIL.pausedAt : 0)) + " of quiet time"; }
   function silBegin(){
-    SIL.on = $("skipOn").checked && typeof MediaRecorder !== "undefined" && MediaRecorder.prototype.pause; SIL.paused = false; SIL.quietSince = 0; SIL.skipped = 0;
+    SIL.on = $("skipOn").checked && typeof MediaRecorder !== "undefined" && MediaRecorder.prototype.pause; SIL.paused = false; SIL.quietSince = 0; SIL.skipped = 0; SIL.floor = 0;
     clearInterval(SIL.timer); if (!SIL.on) { silShow(); return; }
     SIL.timer = setInterval(() => {
       if (!rec || !analyser) return;
-      if (!SIL.buf || SIL.buf.length !== analyser.fftSize) SIL.buf = new Uint8Array(analyser.fftSize);
-      analyser.getByteTimeDomainData(SIL.buf);
-      let sum = 0; for (let i = 0; i < SIL.buf.length; i++) { const v = (SIL.buf[i] - 128) / 128; sum += v * v; }
+      if (!SIL.buf || SIL.buf.length !== analyser.fftSize) SIL.buf = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(SIL.buf);  // full precision, so soft voices aren't rounded down to silence
+      let sum = 0; for (let i = 0; i < SIL.buf.length; i++) { const v = SIL.buf[i]; sum += v * v; }
       // If the level meter goes dead (perfectly flat, or the audio engine suspended, as iPhones can do when voice commands take the mic),
       // treat it as sound so the recorder never sits paused while someone is talking.
-      let mn = 255, mx = 0; for (let i = 0; i < SIL.buf.length; i++) { const b = SIL.buf[i]; if (b < mn) mn = b; if (b > mx) mx = b; }
+      let mn = 1, mx = -1; for (let i = 0; i < SIL.buf.length; i++) { const b = SIL.buf[i]; if (b < mn) mn = b; if (b > mx) mx = b; }
       const ctxOff = !!(actx && actx.state !== "running"); if (ctxOff) { try { actx.resume().catch(() => {}); } catch (e) {} }
       const dead = mx === mn || ctxOff;
-      const loud = dead || Math.sqrt(sum / SIL.buf.length) > SIL_RMS, now = Date.now();
+      const rms = Math.sqrt(sum / SIL.buf.length), now = Date.now();
+      // Measure against this room's own background level (drops at once, rises slowly), so a soft or distant voice still counts as sound.
+      SIL.floor = SIL.floor ? (rms < SIL.floor ? rms : SIL.floor + (rms - SIL.floor) * 0.002) : rms;
+      const loud = dead || rms > Math.max(0.004, Math.min(SIL_RMS, SIL.floor * 3));
       if (SIL.paused) {
         if (loud && rec.state === "paused") { try { rec.resume(); } catch (e) { return; } SIL.skipped += now - SIL.pausedAt; t0 += now - SIL.pausedAt; SIL.paused = false; SIL.quietSince = 0; }
       } else if (rec.state === "recording" && !manualPause && $("stopWarn").classList.contains("hidden")) {
@@ -5808,8 +5849,11 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && awakeWanted && !wakeLock) keepAwake(true); });
   window.__keepAwake = keepAwake;
   window.addEventListener("katahdin-upload-progress", e => { const d = e.detail || {}; if (d.total) setStatus("Saving to Drive… " + Math.min(99, Math.round(d.sent / d.total * 100)) + "%"); });
+  // A failed upload retries itself twice (5 s, then 10 s) before asking the doctor; the recording stays on the device throughout.
+  let upAuto = 0, upFailed = false;
   async function upload(){
     if (!lastBlob) return;
+    upFailed = false;
     keepAwake(true);
     pendPut({ name: lastName, folder: lastFolder || (dest && dest.folder) || "", tx: lastTx || "", at: Date.now(), blob: lastBlob });
     $("recBtn").disabled = true;
@@ -5843,7 +5887,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       // Only a file id from Drive counts as saved. Without one, keep the copy and say so.
       const confirmedId = (p && typeof p.id === "string" && p.id) || (p && typeof p.viewUrl === "string" && (p.viewUrl.match(/\/d\/([\w-]+)/) || [])[1]) || "";
       if (!confirmedId) throw { code: "not_confirmed" };
-      pendDel(lastName);
+      pendDel(lastName); upAuto = 0;
       $("after").classList.add("hidden");
       const savedAt = new Date().toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
       $("savedTitle").textContent = `Saved to ${dest.name}'s Drive at ${savedAt}`;
@@ -5862,12 +5906,19 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       }
     } catch(e){
       const code = e && e.code;
+      if (!["too_large", "not_granted", "server_not_connected"].includes(code) && upAuto < 2) {
+        upAuto++;
+        setStatus("Upload interrupted. Trying again automatically (" + upAuto + " of 2)… Keep this page open.", "warn");
+        setTimeout(upload, 5000 * upAuto);
+        return;
+      }
+      upAuto = 0; upFailed = true;
       const why = code === "not_granted" ? "Drive access wasn't allowed." :
                   code === "server_not_connected" ? "Google Drive isn't connected." :
                   code === "unavailable" ? "The Katahdin uploader can't reach Drive right now." :
                   code === "too_large" ? "This recording (" + mb(lastBlob.size) + ") is too long to send from the browser." :
                   code === "not_confirmed" ? "Drive didn't confirm the upload." :
-                  "Drive upload didn't go through.";
+                  "Drive upload didn't go through" + (e && e.message ? " (" + String(e.message).slice(0, 120) + ")." : ".");
       $("savedBanner").classList.add("hidden");
       setStatus(why + (code === "too_large" ? " It's kept safely on this device. Tap Save a Copy, then upload it to the doctor's Recordings folder with the Google Drive app." : " Your recording is kept safely on this device. Try again or save a copy."), "warn");
       pendRender();
@@ -5878,6 +5929,8 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     }
   }
   $("retryBtn").onclick = upload;
+  // If the upload gave up while the phone was locked or the app was in the background, try again as soon as the page is back.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && upFailed && lastBlob) { upFailed = false; upload(); } });
   $("saveBtn").onclick = async () => {
     if (!lastBlob) return;
     try {

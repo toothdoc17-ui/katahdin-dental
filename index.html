@@ -1210,7 +1210,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
   </svg>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer. Then it is one click away for every patient. In Chrome, press Ctrl+D (Cmd+D on a Mac).">&#128278;</span>
-  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.41</small></h1>
+  <h1>Katahdin Dental Transcription<span>Operatory Recorder and Chart Note Creator</span><small class="ver">Version 3.42</small></h1>
 </header>
 <main class="stack">
   <section class="pitch" aria-label="What this app does">
@@ -5598,6 +5598,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       if (e && (e.code === "not_granted" || e.code === "unavailable" || e.code === "server_not_connected")) throw e;
       // Website uploader (Apps Script): the folder and its newest date folders.
       const ids = await ldgFolders(rootId);
+      if (ids.length < 2) ldg.sub = false;  // the uploader can't see the dated subfolders (needs uploader v6.2)
       const r = await mcp.callTool("Google Drive", "search_files", Object.assign({ query: "(" + ids.map(i => `'${i}' in parents`).join(" or ") + ") and mimeType != 'application/vnd.google-apps.folder'" + (extra || "") }, opts));
       return (r && r.payload && r.payload.files) || [];
     }
@@ -5609,7 +5610,10 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
     try {
       if (!mcp) mcp = await claude.use("mcp");
       if (!mcp) throw { code: "unavailable" };
-      const [aud, txs, notes] = await Promise.all([ldgFiles(d.folder), ldgFiles(d.transcripts, " and title contains 'Transcript'"), ldgFiles(d.notes, " and title contains 'Chart Note'")]);
+      // Only recent files (Dec 16): keeps the website's Drive search small and fast now that files sit in dated subfolders.
+      const since = " and modifiedTime > '" + new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 19) + "Z'";
+      ldg.sub = true;
+      const [aud, txs, notes] = await Promise.all([ldgFiles(d.folder, since), ldgFiles(d.transcripts, " and title contains 'Transcript'" + since), ldgFiles(d.notes, " and title contains 'Chart Note'" + since)]);
       if (run !== ldg.run) return;
       const map = new Map();
       // "<Patient> - <Type> - <DOS>"; with no name said, "HH:MM Unnamed Patient - <Type> - <DOS>" (older visits: the website name "<Dr> - <Type> - DOS <date> - <time>").
@@ -5630,7 +5634,7 @@ table.ldg .sent{color:var(--ok);font-size:.8rem;font-weight:600;display:block;ma
       ldg.rows = [...map.values()].filter(r => r.note || r.tx).sort((a, b) => (b.dos + b.at).localeCompare(a.dos + a.at)).slice(0, 40);
       try { localStorage.setItem(ldgKey(d), JSON.stringify({ at: Date.now(), rows: ldg.rows })); } catch (e) {}
       ldgRender();
-      if (!quiet) ldgSay(ldg.rows.length ? "" : "No recent visits found in this doctor's folders yet.");
+      if (!quiet) ldgSay(ldg.rows.length ? "" : ldg.sub ? "No recent visits found in this doctor's folders yet." : "The list can't see inside this doctor's dated folders yet. The Katahdin uploader needs its v6.2 update.", ldg.sub ? "" : "warn");
     } catch (e) {
       if (run !== ldg.run || quiet) return;
       const c = e && e.code;

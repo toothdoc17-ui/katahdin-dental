@@ -11258,7 +11258,7 @@ Patient: ${cur.name || "the patient"}. Chief complaint: ${cur.intake.cc || ""}. 
     keeps.forEach(k => { for (let n = k; n && n !== document.body; n = n.parentElement) path.add(n); });
     path.forEach(n => {
       for (const c of n.parentElement.children) {
-        if (path.has(c) || /^(SCRIPT|STYLE|LINK|META)$/.test(c.tagName) || c.hasAttribute("inert")) continue;
+        if (path.has(c) || /^(SCRIPT|STYLE|LINK|META)$/.test(c.tagName) || c.hasAttribute("inert") || c.id === "fbTab" || c.id === "fbPop") continue;
         c.setAttribute("inert", ""); frozen.push(c);
       }
     });
@@ -11462,3 +11462,61 @@ Patient: ${cur.name || "the patient"}. Chief complaint: ${cur.intake.cc || ""}. 
 })();
 </script>
 <style>.km-alt{display:inline-block;margin-left:6px;font-size:.85rem}.km-alt .linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer}</style>
+<button type="button" class="fb-tab" id="fbTab" aria-haspopup="dialog">Submit Feedback</button>
+<div class="fb-pop" id="fbPop" hidden role="dialog" aria-modal="true" aria-labelledby="fbT">
+  <div class="fb-box">
+    <div class="fb-h"><h3 id="fbT">Submit Feedback</h3><button type="button" class="fb-x" id="fbX" aria-label="Close">&#10005;</button></div>
+    <p class="fb-sub">Goes to Nick at Katahdin. Tell us what worked, what didn't, or what you'd like next. Please leave out patient names.</p>
+    <p class="fb-where" id="fbWhere"></p>
+    <textarea id="fbText" rows="6" placeholder="Your feedback…" aria-label="Your feedback"></textarea>
+    <div class="fb-btns">
+      <a class="btn primary" id="fbGmail" target="_blank" rel="noopener">Send with Gmail</a>
+      <a class="btn" id="fbOutlook" target="_blank" rel="noopener">Outlook on the Web</a>
+      <button type="button" class="btn" id="fbCopy">Copy Email</button>
+    </div>
+    <p class="fb-n">Gmail opens filled in, addressed to nick@katahdindental.com. Check it, then click Send.</p>
+  </div>
+</div>
+<style>
+/* Submit Feedback tab (Nick, Dec 20): on every screen, sends to nick@katahdindental.com */
+.fb-tab{position:fixed;right:0;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;z-index:120;border:0;border-radius:0 12px 12px 0;padding:14px 8px;font:inherit;font-weight:700;font-size:.85rem;letter-spacing:.02em;color:#fff;cursor:pointer;background:linear-gradient(180deg,#22476e,#142c47);background-origin:border-box;border-right:3px solid #f28c28;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.fb-tab:hover{padding-right:11px}
+.fb-pop{position:fixed;inset:0;z-index:130;background:rgba(15,42,32,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.fb-pop[hidden]{display:none}
+.fb-box{width:min(100%,520px);background:var(--surface,#fff);color:var(--ink,#1f2a24);border-radius:16px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.25);border:2px solid transparent;background:linear-gradient(var(--surface,#fff),var(--surface,#fff)) padding-box,linear-gradient(90deg,#2fc484,#f28c28) border-box}
+.fb-h{display:flex;align-items:center;gap:8px}.fb-h h3{margin:0;flex:1}
+.fb-x{border:0;width:32px;height:32px;border-radius:50%;background:#7c4dcc;color:#fff;cursor:pointer;font-size:1rem}
+.fb-sub,.fb-n,.fb-where{font-size:.85rem;color:var(--muted,#5f6d66);margin:6px 0}
+.fb-where b{color:inherit}
+#fbText{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line,#cfdcd5);border-radius:12px;resize:vertical;line-height:1.5}
+.fb-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.fb-btns .btn{flex:1 1 140px;text-align:center}
+@media print{.fb-tab,.fb-pop{display:none!important}}
+</style>
+<script>
+(function(){
+  var TO = "nick@katahdindental.com", $ = function(id){ return document.getElementById(id); };
+  function where(){
+    // The screen in front: the top open pop-up's title, else the main screen.
+    var open = [].filter.call(document.querySelectorAll(".popup:not(.hidden), .kx-sheet:not(.hidden), .ds-pop:not([hidden]), #dsApp:not([hidden])"), function(e){ return e.offsetParent !== null || getComputedStyle(e).position === "fixed"; });
+    var top = open[open.length - 1], h = top && top.querySelector("h1,h2,h3");
+    return h ? h.textContent.replace(/\s+/g, " ").trim().slice(0, 60) : "Main screen";
+  }
+  function ver(){ var v = (document.querySelector(".brand h1 .ver, h1 .ver") || {}).textContent || ""; return v.replace(/^\s*Version\s*/i, "").trim(); }
+  function doc(){ var d = $("destSelect"); return d && d.value ? d.selectedOptions[0].textContent.trim() : ""; }
+  var ctx = "";
+  function parts(){
+    var su = "Katahdin Echo feedback" + (ver() ? " · v" + ver() : "") + " · " + ctx;
+    var body = ($("fbText").value.trim() || "(write your feedback here)") + "\n\n---\nScreen: " + ctx + (doc() ? "\nDoctor: " + doc() : "") + "\nVersion: " + (ver() || "?") + "\nBrowser: " + navigator.userAgent.slice(0, 120);
+    return [TO, su, body];
+  }
+  function sync(){ var p = parts(), M = window.__katMail; if (!M) return; $("fbGmail").href = M.gmail(p[0], p[1], p[2]); $("fbOutlook").href = M.outlook(p[0], p[1], p[2]); }
+  $("fbTab").addEventListener("click", function(){ ctx = where(); $("fbWhere").innerHTML = "About: <b></b>"; $("fbWhere").querySelector("b").textContent = ctx; $("fbPop").hidden = false; sync(); $("fbText").focus(); });
+  $("fbText").addEventListener("input", sync);
+  $("fbCopy").addEventListener("click", function(){ var p = parts(); if (window.__katMail) window.__katMail.copy(p[0], p[1], p[2], $("fbCopy")); });
+  function close(){ $("fbPop").hidden = true; }
+  $("fbX").addEventListener("click", close);
+  $("fbPop").addEventListener("click", function(e){ if (e.target === $("fbPop")) close(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !$("fbPop").hidden) { e.stopPropagation(); close(); } }, true);
+  [$("fbGmail"), $("fbOutlook")].forEach(function(a){ a.addEventListener("click", function(){ setTimeout(function(){ $("fbText").value = ""; close(); }, 300); }); });
+})();
+</script>

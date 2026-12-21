@@ -597,6 +597,15 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 .cxoverall > b{font-size:.92rem}
 .cxoverall small{color:var(--muted);font-size:.76rem;margin-left:auto}
 .cxstr.big .cxbar{width:160px;height:10px}.cxstr.big .cxpct{font-size:.9rem}
+/* Compact cue card (Nick, Dec 21): less vertical scrolling */
+.merged .litems{gap:3px!important}
+.merged .litem{padding:5px 8px!important;line-height:1.25}
+.merged .lsay{font-size:.74rem!important;line-height:1.28;margin-top:0!important}
+.merged .lnote{margin-top:1px}
+.merged .litem.done .lsay{display:none}
+.merged .cxsec{margin:8px 0 1px!important}
+.merged .cxmiss{margin-top:2px;padding:3px 7px}
+.cxoverall{padding:6px 10px!important;margin-bottom:6px!important}
 .cxpq{font-size:.74rem;opacity:.75;align-self:center;margin-right:2px}
 .cxopt.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .litem.part .box{border-color:var(--accent);color:var(--accent)}
@@ -1350,6 +1359,14 @@ table.ldg a.lk{display:inline-block;padding:3px 9px;border-radius:999px;border:1
 table.ldg a.lk:hover{border-color:var(--accent)}
 table.ldg .none{color:var(--muted)}
 .emconsent{margin:6px 0 0;font-size:.85em;color:var(--muted)}
+.iqrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
+.iqlab{font-weight:600;font-size:.9em}
+.iqseg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.iqseg button{font:inherit;font-size:.9em;min-width:34px;padding:6px 0;border:0;border-right:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.iqseg button:last-child{border-right:0}
+.iqseg button.on{background:linear-gradient(90deg,#2fc484,#f28c28);color:#fff;font-weight:700}
+.iqdesc{font-size:.85em;color:var(--muted)}
+.iqseg.pseg button{min-width:0;padding:6px 10px}
 #emailFields .row{justify-content:flex-start;margin:8px 0 0}
 /* 3.31 (Nick, Dec 15): Add to an Earlier Note scrolls; Drive buttons */
 #addModal .modal-box{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -1473,7 +1490,7 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
   <a class="kx-home" id="kxHome" href="https://toothdoc17-ui.github.io/" aria-label="Back to the Katahdin main menu"><span aria-hidden="true">&#8962;</span> Main Menu</a>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer so it's always one click away.&#10;&#10;In Chrome, press Ctrl+D (Cmd+D on a Mac)."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" fill="currentColor"/></svg>Bookmark</span>
-  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.58</small></h1>
+  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.59</small></h1>
 </header>
 <main class="stack">
   <section class="docpick" id="docPick" aria-labelledby="docPickL">
@@ -2004,6 +2021,8 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
       <label class="emrow" for="emailOn"><span class="emtitle">Email Summary to Patient</span><input type="checkbox" class="switch" id="emailOn"></label>
       <div class="emfields" id="emailFields" style="display:none">
         <input type="email" id="patientEmail" placeholder="patient@example.com" autocomplete="off">
+        <div class="iqrow"><span class="iqlab">Dental IQ <span class="info" tabindex="0" data-tip="How the summary is written for this patient.&#10;&#10;1 Simple: everyday words, short sentences.&#10;2 Plain: plain language, dental words explained.&#10;3 Moderate: common dental terms with a short explanation.&#10;4 Informed: dental terms and tooth numbers.&#10;5 Advanced: clinician-level detail.">i</span></span><div class="iqseg" id="emIq" role="group" aria-label="Patient dental IQ, 1 simple to 5 advanced"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><span class="iqdesc" id="emIqDesc"></span></div>
+        <div class="iqrow"><span class="iqlab">Personality <span class="info" tabindex="0" data-tip="Sets how long and how detailed the letter is, to suit how this patient likes information.&#10;&#10;Driver: bottom line first, brief, just the key points and next step.&#10;Analytical: thorough, the why behind each step, numbers and specifics.&#10;Amiable: warm and reassuring, comfort and support, gentle pace.&#10;Expressive: upbeat, big picture, how it helps them, short and lively.">i</span></span><div class="iqseg pseg" id="emPers" role="group" aria-label="Patient personality type"><button type="button" data-v="driver">Driver</button><button type="button" data-v="analytical">Analytical</button><button type="button" data-v="amiable">Amiable</button><button type="button" data-v="expressive">Expressive</button></div></div>
         <div class="row"><button class="btn sum-create" id="sumCreateBtn" type="button">Create Summary</button><button class="btn sum-view" id="sumViewBtn" type="button">View Summary</button><button class="btn sum-email" id="emailSumBtn" type="button">Email Summary</button></div>
         <p class="emconsent">Sent from your Gmail. Ready once the chart note is in.</p>
       </div>
@@ -3911,7 +3930,7 @@ body.ck-hide-fab .ck-fab{display:none}
                 <div class="tg-d">Extent</div>
                 <div class="seg" data-k="extent"><button type="button" data-v="localized">Localized</button><button type="button" data-v="generalized">Generalized</button><button type="button" data-v="molar-incisor">Molar-incisor</button></div>
               </div>
-              <p class="tg-d">2017 AAP/EFP classification. Peri-implantitis commentary scales with stage and grade.</p>
+              <p class="tg-d">2017 AAP classification. Peri-implantitis commentary scales with stage and grade.</p>
               <div class="pcu"><div class="tg-d"><b>Perio chart (optional, for tooth-by-tooth recommendations)</b> <span class="info" tabindex="0" data-tip="Upload a JPEG or photo of the perio chart. Sherpa reads pocket depths, bleeding, recession, mobility and furcation for each tooth, so strategies can treat a deep, mobile tooth with a furcation differently from a stable one. You still set the Perio Diagnosis above. Check what it reads.">i</span></div>
               <input type="file" id="dsPerioChart" accept="image/jpeg,image/png,image/*" aria-label="Perio chart image">
               <div class="acts" style="justify-content:flex-start;margin-top:4px"><button class="btn" id="dsPerioRead" type="button" disabled>Read the perio chart</button><button class="btn soft" id="dsPerioClear" type="button" hidden>Remove</button></div>
@@ -4356,8 +4375,10 @@ body.ck-hide-fab .ck-fab{display:none}
     <div class="popup-box modal-box">
       <h3 id="pvsTitle">Patient Visit Summary</h3>
       <div class="row" style="justify-content:flex-start;margin:0 0 6px">
-        <label for="pvsLevel" title="The patient's dental IQ sets how simply the summary is written. Low suits most patients.">Dental IQ</label>
-        <select id="pvsLevel" style="width:auto"><option value="detailed">High</option><option value="standard">Medium</option><option value="simple" selected>Low</option></select>
+        <label for="pvsLevel" title="The patient's dental IQ sets how the summary is written: 1 is simple, 5 is advanced. 1 or 2 suits most patients.">Dental IQ</label>
+        <label for="pvsPers" style="margin-left:10px" title="How long and detailed the letter is, to suit the patient's personality.">Personality</label>
+        <select id="pvsPers" style="width:auto"><option value="driver">Driver</option><option value="analytical">Analytical</option><option value="amiable" selected>Amiable</option><option value="expressive">Expressive</option></select>
+        <select id="pvsLevel" style="width:auto"><option value="1" selected>1 · Simple</option><option value="2">2 · Plain</option><option value="3">3 · Moderate</option><option value="4">4 · Informed</option><option value="5">5 · Advanced</option></select>
       </div>
       <textarea class="rb-text" id="pvsText" aria-label="Patient visit summary (you can type to edit)"></textarea>
       <p class="rb-state" id="pvsState">Written from this visit's chart note in plain language. Check it before giving it to the patient.</p>
@@ -5347,7 +5368,7 @@ body.ck-hide-fab .ck-fab{display:none}
   };
   // Select DX (Nick, Dec 15 2026): standard diagnoses for each area, shown on the cue card in an orange menu.
   // Sources: AAE Consensus Conference diagnostic terminology (pulpal and periapical) and the AAE/ESE 2025 classification
-  // (still being finalized); AAE cracked teeth; 2017 AAP/EFP World Workshop (periodontal and peri-implant);
+  // (still being finalized); AAE cracked teeth; 2017 AAP World Workshop (periodontal and peri-implant);
   // ADA Caries Classification System; DC/TMD (Schiffman 2014); ICSD-3 and AASM sleep apnea severity; ASA physical status.
   const DX_SETS = {
     pulp: ["Endodontic Diagnosis: Pulpal (AAE)", ["Normal pulp", "Reversible pulpitis", "Symptomatic irreversible pulpitis", "Asymptomatic irreversible pulpitis", "Pulp necrosis", "Previously treated", "Previously initiated therapy"]],
@@ -5356,8 +5377,8 @@ body.ck-hide-fab .ck-fab{display:none}
     cracks: ["Cracks and fractures (AAE)", ["Craze lines", "Fractured cusp", "Cracked tooth", "Split tooth", "Vertical root fracture", "Crown fracture, enamel and dentin", "Crown fracture with pulp exposure", "Crown-root fracture"]],
     caries: ["Caries (ADA Caries Classification)", ["Sound surface", "Initial caries (non-cavitated)", "Moderate caries", "Advanced caries", "Arrested caries", "Recurrent caries (next to a restoration)", "Root caries", "Caries risk: low", "Caries risk: moderate", "Caries risk: high"]],
     tooth: ["Teeth and restorations", ["Defective restoration (open margin, fracture or wear)", "Fractured restoration", "Insufficient tooth structure to retain a restoration", "Endodontically treated tooth needing cuspal coverage", "Non-restorable tooth", "Attrition", "Abrasion", "Erosion", "Abfraction", "Dentin hypersensitivity", "Missing tooth"]],
-    perio: ["Periodontal (2017 AAP/EFP)", ["Periodontal health", "Gingivitis, localized (dental biofilm-induced)", "Gingivitis, generalized (dental biofilm-induced)", "Gingivitis on a reduced periodontium", "Non-plaque-induced gingival disease", "Periodontitis Stage I", "Periodontitis Stage II", "Periodontitis Stage III", "Periodontitis Stage IV", "Grade A (slow progression)", "Grade B (moderate progression)", "Grade C (rapid progression)", "Localized (under 30% of teeth)", "Generalized (30% of teeth or more)", "Molar-incisor pattern", "Periodontitis, stable", "Periodontitis, in remission", "Periodontitis, unstable (active sites)", "Periodontal abscess", "Necrotizing periodontal disease", "Endo-periodontal lesion", "Gingival recession (RT1, RT2 or RT3)", "Lack of keratinized gingiva", "Occlusal trauma"]],
-    implant: ["Peri-implant (2017 AAP/EFP)", ["Peri-implant health", "Peri-implant mucositis", "Peri-implantitis", "Peri-implant soft tissue deficiency", "Peri-implant hard tissue deficiency"]],
+    perio: ["Periodontal (2017 AAP)", ["Periodontal health", "Gingivitis, localized (dental biofilm-induced)", "Gingivitis, generalized (dental biofilm-induced)", "Gingivitis on a reduced periodontium", "Non-plaque-induced gingival disease", "Periodontitis Stage I", "Periodontitis Stage II", "Periodontitis Stage III", "Periodontitis Stage IV", "Grade A (slow progression)", "Grade B (moderate progression)", "Grade C (rapid progression)", "Localized (under 30% of teeth)", "Generalized (30% of teeth or more)", "Molar-incisor pattern", "Periodontitis, stable", "Periodontitis, in remission", "Periodontitis, unstable (active sites)", "Periodontal abscess", "Necrotizing periodontal disease", "Endo-periodontal lesion", "Gingival recession (RT1, RT2 or RT3)", "Lack of keratinized gingiva", "Occlusal trauma"]],
+    implant: ["Peri-implant (2017 AAP)", ["Peri-implant health", "Peri-implant mucositis", "Peri-implantitis", "Peri-implant soft tissue deficiency", "Peri-implant hard tissue deficiency"]],
     surgery: ["Extraction and oral surgery", ["Non-restorable tooth (caries)", "Non-restorable tooth (fracture)", "Periodontally hopeless tooth", "Impacted tooth, soft tissue", "Impacted tooth, partial bony", "Impacted tooth, full bony", "Pericoronitis", "Retained root tip", "Extraction for orthodontics", "Odontogenic infection or cellulitis"]],
     ridge: ["Missing teeth and ridge", ["Missing tooth (edentulous space)", "Edentulous arch", "Terminal dentition", "Ridge deficiency, horizontal (width)", "Ridge deficiency, vertical (height)", "Ridge deficiency, combined", "Insufficient bone height under the sinus (pneumatized sinus)", "Extraction site needing ridge preservation"]],
     lengthen: ["Crown lengthening", ["Inadequate clinical crown length", "Caries or fracture below the gumline", "Supracrestal tissue attachment (biologic width) violation", "Altered passive eruption (gummy smile)", "Uneven gingival margins"]],
@@ -5375,7 +5396,7 @@ body.ck-hide-fab .ck-fab{display:none}
     sedation: ["Sedation", ["Dental anxiety", "Dental phobia", "ASA I (healthy)", "ASA II (mild systemic disease)", "ASA III (severe systemic disease)", "Not a candidate for in-office sedation (refer)"]]
   };
   // Clinical order (Nick, Dec 20): caries, teeth, endodontic, periodontal, implants, biomechanical, soft tissue, TMD.
-  const DX_EXAM = ["caries", "tooth", "pulp", "apical", "perio", "implant", "bite", "soft", "tmd"], DX_HYG = ["perio", "implant", "caries"];
+  const DX_EXAM = ["caries", "tooth", "pulp", "apical", "perio", "implant", "bite", "soft", "tmd"], DX_HYG = ["perio", "implant"];
   const DX_FOR = {
     "general-soap": DX_EXAM, "general": ["caries", "tooth", "pulp", "apical", "perio", "surgery", "soft", "bite"],
     "periodic-exam": DX_EXAM, "new-patient-exam": [...DX_EXAM, "sleep"],
@@ -6030,7 +6051,7 @@ body.ck-hide-fab .ck-fab{display:none}
     const KEY = "katahdin.uiMode", PREV = "katahdin.uiPrev", SW = ["liveOn", "cueOn", "snOn"];
     const setSw = (id, on) => { const el = $(id); if (el && el.checked !== on) { el.checked = on; el.dispatchEvent(new Event("change")); } };
     function apply(mode, user){
-      const old = localStorage.getItem(KEY) || "advanced";
+      const old = localStorage.getItem(KEY) || "medium";
       if (user && old === "advanced" && mode !== "advanced") { try { localStorage.setItem(PREV, JSON.stringify(Object.fromEntries(SW.map(id => [id, $(id) ? $(id).checked : true])))); } catch (e) {} }
       if (mode === "simple") { setSw("liveOn", false); setSw("cueOn", false); setSw("snOn", false); }
       else if (mode === "medium") { setSw("liveOn", true); setSw("cueOn", true); setSw("snOn", false); }
@@ -6040,7 +6061,14 @@ body.ck-hide-fab .ck-fab{display:none}
       try { localStorage.setItem(KEY, mode); } catch (e) {}
     }
     document.querySelectorAll(".uimode-opts [data-ui]").forEach(b => b.onclick = () => { if (!$("recBtn").classList.contains("on")) apply(b.dataset.ui, true); });
-    setTimeout(() => apply(localStorage.getItem(KEY) || "advanced", false), 0);  // after every switch has loaded its saved value
+    // Nick, Dec 21: Cue Card Mode is the default for all users. One-time move: every browser goes to Cue Card Mode once
+    // (Lawyer Mode switches are kept for a return); after that, a doctor's own pick sticks.
+    const MIG = "katahdin.uiDefault";
+    setTimeout(() => {
+      let mig = null; try { mig = localStorage.getItem(MIG); } catch (e) {}
+      if (mig !== "cue-2026-12-21") { apply("medium", true); try { localStorage.setItem(MIG, "cue-2026-12-21"); } catch (e) {} }
+      else apply(localStorage.getItem(KEY) || "medium", false);
+    }, 0);  // after every switch has loaded its saved value
   })();
   // Tap or click an (i) to open its explanation; tap anywhere else to close it.
   document.addEventListener("click", e => {
@@ -6219,8 +6247,11 @@ body.ck-hide-fab .ck-fab{display:none}
     const text = liveFinal + " " + livePartial;
     if (REFUSAL_RE.test(text)) liveRefusal = true;
     let changed = false;
-    liveItems.forEach(it => { if (it.st === "open" && (!it.refusal || liveRefusal) && it.re.test(text)) { it.st = "done"; it.auto = true; changed = true; } });
-    cueRows.forEach(r => { if (!r.items.length && r.st === "open" && r.hear && r.hear.test(text)) { r.st = "done"; changed = true; } });
+    liveItems.forEach(it => { if (it.st === "open" && (!it.refusal || liveRefusal) && it.re.test(text) && cxItemOk(it)) { it.st = "done"; it.auto = true; changed = true; } });
+    cueRows.forEach(r => { if (!r.items.length && r.st === "open" && r.hear && r.hear.test(text) && cxRawPct(r) >= 100) { r.st = "done"; changed = true; } });
+    // A cue whose wording is fully heard ticks itself, even if its trigger words weren't said.
+    cueRows.forEach(r => { if (!cxKind(r) || r.items.length > 1 || rowState(r) !== "open" || cxRawPct(r) < 100 || !cxModel(r, text).live) return;
+      if (r.items.length) { r.items[0].st = "done"; r.items[0].auto = true; } else r.st = "done"; changed = true; });
     if (cxScan()) changed = true;
     const recent = (liveFinal.slice(-240) + " " + livePartial);
     Object.keys(PANEL_HEAR).forEach(k => { if (!panelAuto[k] && PANEL_HEAR[k].test(recent)) { panelAuto[k] = true; panelOpen[k] = true; changed = true; } });
@@ -6625,17 +6656,24 @@ body.ck-hide-fab .ck-fab{display:none}
   // Kinds: matched on the cue's own text. subs = the drop-down's sub-items: n (name), say (what to say, with an example),
   // ex (how the note writes it), live (what was heard, as the note will write it). open = extra words that open it.
   var CX_KINDS = [
-    { re:/^Ask the patient's OK to record/i, open:/\brecord|\bAI\b|artificial intelligence/i,
+    { re:/^Ask the patient's OK to record/i, open:/\brecord|\bAI\b|artificial intelligence/i, sayLine:"Ask \"OK to record today?\", then say \"patient consents to recording\"",
       why:"Why: the patient agrees out loud before the AI listens, and that yes goes in the note as their consent. Tip: ask before anything clinical is said. If they say no, stop recording and chart by hand.", subs:[
       { n:"Ask", say:"\"Is it all right if we record today's visit to help write your notes?\"", ex:"(not written; the answer below is)" },
       { n:"Confirm out loud", say:"\"patient consents to recording\"", ex:"Recording consent: Patient verbally consented to voice recording and transcription for this note.",
         live:t => /\bconsents? to (the )?record/i.test(t) ? "Recording consent: Patient verbally consented to voice recording and transcription for this note." : "" },
       { n:"If they say no", say:"\"patient declined recording\" (then stop recording)", ex:"Recording consent: Patient declined recording.",
         live:t => /\bdeclin\w* (the )?record/i.test(t) ? "Recording consent: Patient declined recording." : "" }] },
-    { re:/^Say "patient name"/i, open:/\bpatient name/i, sayLine:"Say the patient's name and spell out difficult names",
-      why:"Why: the name ties this recording to the right patient's chart. Tip: spell any first or last name that could be written more than one way.", subs:[
-      { n:"Patient name", say:"\"patient name Jane Smith\" (spell hard names: \"S-M-Y-T-H-E\")", ex:"Patient Name: Jane Smith",
-        live:t => cxFind(t, /\bpatient name (?:is )?([A-Za-z][A-Za-z.'’-]*(?:\s+(?!and\b|assistant\b|hygienist\b)[A-Za-z][A-Za-z'’-]+){0,2})/i, m => "Patient Name: " + m[1].split(/\s+/).map(cxCap).join(" ")) }] },
+    { re:/^(?:Any concerns since|Concerns since)/i, open:/\bconcerns?\b|since (?:the |your )?last visit/i,
+      sayLine:"Ask \"Were there any concerns since your last visit?\" Use the patient's own words",
+      why:"Why: the patient's own words document why they came in and what changed. Tip: repeat what they said, or say \"no concerns since the last visit\".", subs:[
+      { n:"Concerns, in the patient's words", say:"\"patient says the upper left has been sensitive to cold\" or \"no concerns\"", ex:"Concerns since last visit: \"the upper left has been sensitive to cold\"",
+        live:t => { if (/\bno (?:new )?(?:concerns|complaints|problems)\b/i.test(t)) return "No concerns since the last visit";
+          const w = cxWin(t, /\b(?:patient (?:says|said|reports|states)(?: that)?|concerns? since (?:the |your )?last visit(?: (?:is|are|were))?:?)/i, 90); return w ? "Concerns since last visit: \"" + w + "\"" : ""; } }] },
+    { re:/^Say "patient name"/i, open:/\bpatient name/i, sayLine:"Say the patient's first and last name; spell hard names",
+      why:"Why: the full name ties this recording to the right patient's chart. Tip: spell any first or last name that could be written more than one way.",
+      line:t => (w => w.length ? "Patient Name: " + w.join(" ") : "")(cxPName(t)), subs:[
+      { n:"First name", say:"\"patient name Bill Smith\"", ex:"Patient Name: Bill", live:t => (w => w[0] ? "First name: " + w[0] : "")(cxPName(t)) },
+      { n:"Last name", say:"\"... Smith\" (spell it if it's unusual: \"S-M-Y-T-H-E\")", ex:"Patient Name: Bill Smith", live:t => (w => w.length > 1 ? "Last name: " + w[w.length - 1] : "")(cxPName(t)) }] },
     { re:/^Say "assistant name"/i, open:/\bassistant name/i, subs:[
       { n:"Assistant name", say:"\"assistant name Sarah\"", ex:"Assistant: Sarah",
         live:t => cxFind(t, /\bassistant(?:'s)? name (?:is )?([A-Za-z'’-]{2,})/i, m => "Assistant: " + cxCap(m[1])) }] },
@@ -6824,6 +6862,26 @@ body.ck-hide-fab .ck-fab{display:none}
   // ---- Strength of Data (Nick, Dec 20): how fully the transcript so far covers each cue, and what would finish it ----
   var CX_OPT_SUB = /if measured|if used|if a flap|if there is one|if they say no|\(optional|only written if said|^no anesthetic|\bor none\b|declined/i;
   var CX_ANY_KIND = /Post-op medications|Next visit|Access method/;
+  // Nick, Dec 21: a keyword alone no longer ticks a box. The box ticks only when what was said satisfies the cue (100%);
+  // until then it shows partly covered, with the percentage and what's missing.
+  function cxRawPct(r){
+    const k = cxKind(r); if (!k) return 100;
+    const m = cxModel(r, liveFinal + " " + livePartial), cnt = m.subs.filter(s => !s.opt);
+    if (!cnt.length) return 100;
+    const h = cnt.filter(s => s.live).length;
+    return CX_ANY_KIND.test(k.re.source) ? (h || m.live ? 100 : 0) : Math.round(100 * h / cnt.length);
+  }
+  // Patient name words after "patient name", skipping filler and the next cue's words.
+  var CX_NAME_FILL = /^(?:is|uh|um|so|okay|ok|the|it's|its)$/i, CX_NAME_STOP = /^(?:and|a|an|today|here|now|please|assistant|hygienist|doctor|dr|date|birth|dob|number|tooth|age|he|she|they|we|i|was|for|with|who|patient|name|sorry)$/i;
+  function cxPName(t){
+    let best = [];
+    for (const m of String(t).matchAll(/\bpatient(?:'s)? name\b[:,]?\s*([^.?!]{0,60})/gi)) {
+      const out = []; for (const w0 of m[1].split(/[\s,]+/).filter(Boolean)) { const w = w0.replace(/[.,;:!?]+$/, "") || w0; if (CX_NAME_FILL.test(w) && !out.length) continue; if (CX_NAME_STOP.test(w)) break; if (w.replace(/[^A-Za-z]/g, "").length < 2) { if (/^[A-Za-z]$/.test(w) && !out.length) { out.push(w.toUpperCase() + "."); continue; } break; } out.push(cxCap(w.toLowerCase())); if (out.length === 3 || /[.!?]$/.test(w0)) break; }
+      if (out.length >= best.length) best = out;
+    }
+    return best;
+  }
+  function cxItemOk(it){ const r = cueRows.find(x => x.items.length === 1 && x.items[0] === it); return !r || cxRawPct(r) >= 100; }
   function cxStrength(r, m){
     const st = rowState(r); if (st === "na") return { pct:null, miss:[] };
     m = m || cxModel(r, liveFinal);
@@ -6922,7 +6980,7 @@ body.ck-hide-fab .ck-fab{display:none}
       rows.forEach(r => {
         const s2 = cxSection(r, sec);
         if (s2 !== sec) { sec = s2; const h = document.createElement("li"); h.className = "cxsec"; h.setAttribute("role", "presentation"); h.textContent = sec; h._t = 0; h._n = 0; ul.appendChild(h); secH = h; }
-        cxPrune(r); const st = rowState(r), req = !!r.req;
+        cxPrune(r); const st0 = rowState(r), rp = st0 === "open" ? cxRawPct(r) : 0, st = rp > 0 && rp < 100 ? "part" : st0, req = !!r.req;
         const sub = r.items.length > 1 ? r.items.map(i => (i.st === "done" ? "✓ " : i.st === "na" ? "– " : "") + i.label).join(" · ") : "";
         const li = makeRow(cueTitle(r.text).title, req, st, showMiss && (r.items.some(i => miss.has(i.id)) || miss.has("row:" + rowKey(r))), sub, () => {
           const n = nextSt(st === "part" ? "open" : st);
@@ -7454,6 +7512,10 @@ body.ck-hide-fab .ck-fab{display:none}
   // then the chart note written for the same doctor right after it.
   let resultsTimer = null, resultsRun = 0;
   const RESULTS_EVERY_MS = 20000, RESULTS_MAX_TRIES = 45; // about 15 minutes
+  // Speed (Dec 21): look every 5 s while the transcript and note are normally made (first 6 min), then every 20 s, for 15 min in all.
+  const RESULTS_FAST_MS = 5000, RESULTS_FAST_FOR_MS = 6 * 60000, RESULTS_GIVE_UP_MS = 15 * 60000;
+  let resultsStartedAt = 0;
+  const resultsDelay = () => (Date.now() - resultsStartedAt < RESULTS_FAST_FOR_MS ? RESULTS_FAST_MS : RESULTS_EVERY_MS);
   const qs = v => String(v).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
   function setBox(which, state, cls, text, url){
     const st = $(which + "State"); st.textContent = state; st.className = "rb-state" + (cls ? " " + cls : "");
@@ -8197,7 +8259,35 @@ body.ck-hide-fab .ck-fab{display:none}
   };
 
   // ---- Patient Visit Summary (Base Camp Entry 4, item 1, Dec 15 2026): plain-language summary for the patient ----
-  const PVS_LEVEL = { simple: "about a 6th-grade reading level, short sentences, no dental jargon (explain any dental word in a few plain words)", standard: "an 8th-grade reading level, plain language, dental terms explained briefly", detailed: "a well-informed adult reader; dental terms allowed with a short explanation" };
+  // Dental IQ 1 (simple) to 5 (advanced) (Nick, Dec 21 2026).
+  const PVS_LEVEL = {
+    1: "Dental IQ 1 of 5 (simple): about a 6th-grade reading level, short sentences, no dental jargon (explain any dental word in a few plain words), describe locations (upper left back tooth) instead of tooth numbers",
+    2: "Dental IQ 2 of 5 (plain): an 8th-grade reading level, plain language, dental terms explained briefly, locations described in words",
+    3: "Dental IQ 3 of 5 (moderate): a well-informed adult reader; common dental terms allowed with a short explanation; tooth numbers (like #14) with the location in words",
+    4: "Dental IQ 4 of 5 (informed): a patient comfortable with dental terms; use correct dental terms and tooth numbers, brief explanations only where needed",
+    5: "Dental IQ 5 of 5 (advanced): clinician-level language, as for a dental professional; precise terms, tooth numbers and surfaces, no lay explanations"
+  };
+  // Letter complexity by personality type (Nick, Dec 21 2026).
+  const PVS_PERS = {
+    driver: "Patient personality: Driver. Bottom line first. Keep it brief: only the key facts and the next step, short bullet-like lines, no small talk.",
+    analytical: "Patient personality: Analytical. Be thorough and specific: explain the reason behind each step, include the details and numbers in the chart note, logical order.",
+    amiable: "Patient personality: Amiable. Warm, gentle and reassuring: acknowledge how they may feel, stress comfort and support, moderate length.",
+    expressive: "Patient personality: Expressive. Upbeat and personal, big picture first: how today helps them and what they can look forward to; short and lively, light on technical detail."
+  };
+  const pvsPersSet = (v, redraft) => {
+    if (!PVS_PERS[v]) v = "amiable";
+    $("pvsPers").value = v; try { localStorage.setItem("katahdin.pvsPers", v); } catch (e) {}
+    document.querySelectorAll("#emPers button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+    if (redraft && $("pvsText").value.trim()) draftPvs();
+  };
+  const PVS_IQ_SHORT = { 1: "Simple", 2: "Plain", 3: "Moderate", 4: "Informed", 5: "Advanced" };
+  const pvsIqSet = (v, redraft) => {
+    v = String(Math.min(5, Math.max(1, +v || 1)));
+    $("pvsLevel").value = v; try { localStorage.setItem("katahdin.pvsIq", v); } catch (e) {}
+    document.querySelectorAll("#emIq button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+    $("emIqDesc").textContent = v + " · " + PVS_IQ_SHORT[v];
+    if (redraft && $("pvsText").value.trim()) draftPvs();
+  };
   // A summary can also be written later from an earlier visit in the Echo Document List (Nick, Dec 15).
   let pvsNoteOverride = null, pvsRow = null;
   function pvsFromLedger(note, r){
@@ -8213,8 +8303,8 @@ body.ck-hide-fab .ck-fab{display:none}
     if (!sampler) { $("pvsState").textContent = "Patient summaries need the AI, which isn't turned on in this view yet."; return; }
     $("pvsText").value = ""; $("pvsState").textContent = "Writing the summary…"; $("pvsRedo").disabled = true;
     const doctor = (dest && dest.name) || "your dentist";
-    const level = PVS_LEVEL[$("pvsLevel").value] || PVS_LEVEL.simple;
-    const prompt = "Write a short visit summary for a dental patient to take home, using ONLY facts in the chart note below. Plain text, no markdown, warm and reassuring, written to the patient as 'you'. Reading level: " + level + ". Structure, each with a short capitalized heading on its own line and a blank line between sections: VISIT SUMMARY (one line: date '" + dateOfService() + "', provider '" + doctor + "', and the type of visit); WHAT WE DID TODAY (2 to 5 short bullet lines starting with '- ', tooth numbers explained, for example 'your lower left back tooth (#19)'); WHAT TO EXPECT (only what the note says the patient was told, such as soreness or numbness); CARE AT HOME (only instructions the note says were given; if none are in the note, write 'Follow the written instructions we gave you.'); PRESCRIPTIONS (only if the note lists any, exactly as written); NEXT STEPS (next visit and what it is for, if the note says); QUESTIONS (one line: 'Call our office if you have questions or anything feels wrong.'). Never add a finding, risk, drug, dose or instruction that is not in the note. Leave out billing codes, internal staff notes, steri-pack and lot numbers, anesthetic doses, the recording consent line and 'Doctor follow-up' lines. Leave out a section with nothing to say, except QUESTIONS. Use the patient's name only if the note gives it.\n\nChart note:\n" + note.slice(0, 9000);
+    const level = (PVS_LEVEL[$("pvsLevel").value] || PVS_LEVEL[1]) + ". " + (PVS_PERS[$("pvsPers").value] || PVS_PERS.amiable);
+    const prompt = "Write a short visit summary for a dental patient to take home, using ONLY facts in the chart note below. Plain text, no markdown, warm and reassuring, written to the patient as 'you'. Reading level and style: " + level + ". Structure, each with a short capitalized heading on its own line and a blank line between sections: VISIT SUMMARY (one line: date '" + dateOfService() + "', provider '" + doctor + "', and the type of visit); WHAT WE DID TODAY (2 to 5 short bullet lines starting with '- ', tooth numbers explained, for example 'your lower left back tooth (#19)'); WHAT TO EXPECT (only what the note says the patient was told, such as soreness or numbness); CARE AT HOME (only instructions the note says were given; if none are in the note, write 'Follow the written instructions we gave you.'); PRESCRIPTIONS (only if the note lists any, exactly as written); NEXT STEPS (next visit and what it is for, if the note says); QUESTIONS (one line: 'Call our office if you have questions or anything feels wrong.'). Never add a finding, risk, drug, dose or instruction that is not in the note. Leave out billing codes, internal staff notes, steri-pack and lot numbers, anesthetic doses, the recording consent line and 'Doctor follow-up' lines. Leave out a section with nothing to say, except QUESTIONS. Use the patient's name only if the note gives it.\n\nChart note:\n" + note.slice(0, 9000);
     try {
       const r = await sampler(prompt, { modelTier: "default", cache: false, onText: ({ text }) => { $("pvsText").value = text; } });
       $("pvsText").value = String((r && r.text) || "").trim();
@@ -8310,7 +8400,12 @@ body.ck-hide-fab .ck-fab{display:none}
   };
   new MutationObserver(() => { $("emailSumBtn").classList.toggle("waiting", !/^Ready/.test($("noteState").textContent || "")); }).observe($("noteState"), { childList: true, characterData: true, subtree: true });
   $("pvsRedo").onclick = draftPvs;
-  $("pvsLevel").onchange = draftPvs;
+  $("pvsLevel").onchange = () => pvsIqSet($("pvsLevel").value, true);
+  document.querySelectorAll("#emIq button").forEach(b => b.onclick = () => pvsIqSet(b.dataset.v, true));
+  $("pvsPers").onchange = () => pvsPersSet($("pvsPers").value, true);
+  document.querySelectorAll("#emPers button").forEach(b => b.onclick = () => pvsPersSet(b.dataset.v, true));
+  pvsPersSet((() => { try { return localStorage.getItem("katahdin.pvsPers"); } catch (e) { return null; } })() || "amiable", false);
+  pvsIqSet((() => { try { return localStorage.getItem("katahdin.pvsIq"); } catch (e) { return null; } })() || "1", false);
   $("pvsModal").addEventListener("click", e => { if (e.target.id === "pvsModal") $("pvsModal").classList.add("hidden"); });
   $("pvsCopy").onclick = async () => { try { await navigator.clipboard.writeText($("pvsText").value); $("pvsState").textContent = "Summary copied."; } catch (e) { $("pvsState").textContent = "Couldn't copy here. Select the text and copy it instead."; } };
   $("pvsPrint").onclick = () => {
@@ -8560,10 +8655,11 @@ body.ck-hide-fab .ck-fab{display:none}
           return;
         }
       }
-      if (tries >= RESULTS_MAX_TRIES) { stopProgress(); setBox(transcript ? "note" : "raw", "Still not ready after 15 minutes. Check the folders above.", "warn"); return; }
-      resultsTimer = setTimeout(step, RESULTS_EVERY_MS);
+      if (Date.now() - resultsStartedAt >= RESULTS_GIVE_UP_MS) { stopProgress(); setBox(transcript ? "note" : "raw", "Still not ready after 15 minutes. Check the folders above.", "warn"); return; }
+      resultsTimer = setTimeout(step, resultsDelay());
     };
-    resultsTimer = setTimeout(step, RESULTS_EVERY_MS);
+    resultsStartedAt = Date.now();
+    resultsTimer = setTimeout(step, RESULTS_FAST_MS);
   }
 
   // ---- Open Action Items ----
@@ -10233,7 +10329,7 @@ HARD RULES (never break):
 ${L ? "9. Peri-implantitis: every strategy that uses implants must carry, in its cons, this level of peri-implantitis commentary (adapt wording to the Dental IQ): " + PERIO_TXT[L] : ""}
 
 DIAGNOSTIC DIRECTIVES (shape the plan):
-- Perio Diagnosis: ${perioLabel(d.perio)} (2017 AAP/EFP). ${d.perio.dx === "perio" ? "Disease Removal must include periodontal therapy and re-evaluation before definitive work; " + (L >= 2 ? "3-month periodontal maintenance; delay implants until stable." : "periodontal maintenance.") : d.perio.dx === "gingivitis" ? "Include a cleaning/hygiene step early." : ""}
+- Perio Diagnosis: ${perioLabel(d.perio)} (2017 AAP). ${d.perio.dx === "perio" ? "Disease Removal must include periodontal therapy and re-evaluation before definitive work; " + (L >= 2 ? "3-month periodontal maintenance; delay implants until stable." : "periodontal maintenance.") : d.perio.dx === "gingivitis" ? "Include a cleaning/hygiene step early." : ""}
 - Biomechanical Stress: ${d.bio}. ${{ None: "No special protection needed beyond normal design.", Mild: "Recommend a night guard after treatment.", Moderate: "Night guard required; favor stronger materials; avoid long-span bridges and cantilevers; consider an orthotic/deprogrammer to assess the bite before restoring.", Severe: "Stabilize first (orthotic or deprogrammer) before committing to definitive work; strong materials, protective guard mandatory; flag long-span bridges and cantilevers as risky." }[d.bio]}
 - Caries Risk: ${d.caries}. ${{ None: "", Low: "Routine prevention.", Medium: "Add a caries-control step (fluoride varnish, prescription toothpaste) and 3-4 month recalls.", High: "Caries control comes first (fluoride, xylitol, diet and dry-mouth management), definitive restorations only once decay is controlled; favor full-coverage or bonded restorations over large fillings; 3-month recalls." }[d.caries]}
 

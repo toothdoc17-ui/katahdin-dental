@@ -1490,7 +1490,7 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
   <a class="kx-home" id="kxHome" href="https://toothdoc17-ui.github.io/" aria-label="Back to the Katahdin main menu"><span aria-hidden="true">&#8962;</span> Main Menu</a>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer so it's always one click away.&#10;&#10;In Chrome, press Ctrl+D (Cmd+D on a Mac)."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" fill="currentColor"/></svg>Bookmark</span>
-  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.59</small></h1>
+  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.60</small></h1>
 </header>
 <main class="stack">
   <section class="docpick" id="docPick" aria-labelledby="docPickL">
@@ -1528,8 +1528,18 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
     // Google caps one request at about 50 MB. Don't send a request that can't land.
     if (action === "upload" && payload && payload.data && payload.data.length > 48e6) throw { code: "too_large", message: "Recording too large to send from the browser." };
     const body = JSON.stringify(Object.assign({ token: TOKEN, action }, payload || {}));
-    try { r = await fetch(API, { method: "POST", body }); }
+    // Every request has a time limit (Dec 21 2026: a recording landed in Drive but its reply never came back,
+    // and the page sat on "Saving to Drive"). A request that runs out of time counts as failed, so it is retried
+    // or checked against Drive, never waited on forever.
+    const limit = { upload_chunk: 120000, upload_start: 60000, upload: 600000, claude: 240000 }[action] || 90000;
+    const ac = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ac ? setTimeout(() => ac.abort(), limit) : 0;
+    const timedOut = () => ({ code: "timeout", message: "The Katahdin uploader took too long to answer." });
+    try { r = await fetch(API, ac ? { method: "POST", body, signal: ac.signal } : { method: "POST", body }); }
     catch (e) {
+      clearTimeout(timer);
+      // Out of time: the request may still have landed, so never re-send an upload blind (the page checks Drive instead).
+      if (ac && ac.signal.aborted) throw timedOut();
       // Uploads: send once more without reading the reply, then CHECK Drive for the file.
       // Never assume it landed (Dec 15 2026: two long iPhone recordings were lost that way).
       if (action === "upload") {
@@ -1548,7 +1558,8 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
       throw { code: "unavailable", message: "Can't reach the Katahdin uploader." };
     }
     let j = null;
-    try { j = await r.json(); } catch (e) { throw { code: "tool_error", message: "Bad reply from the Katahdin uploader." }; }
+    try { j = await r.json(); } catch (e) { clearTimeout(timer); throw (ac && ac.signal.aborted) ? timedOut() : { code: "tool_error", message: "Bad reply from the Katahdin uploader." }; }
+    clearTimeout(timer);
     if (!j || !j.ok) throw { code: (j && j.code) || "tool_error", message: (j && j.error) || "failed" };
     return j;
   }
@@ -1608,6 +1619,7 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
       return { payload: { id: j.id || "", title: j.name || args.title, viewUrl: j.url || "" } };
     }
     if (!(await status()).drive) throw { code: "unavailable", message: "Update the Katahdin uploader to version 5." };
+    if (tool === "search_files" && typeof args.query === "string") args = Object.assign({}, args, { query: args.query.replace(/\bparentId\s*=\s*'([\w-]+)'/g, "'$1' in parents") });
     return { payload: (await call("drive", { tool, args })).result };
   } };
 
@@ -9319,43 +9331,61 @@ body.ck-hide-fab .ck-fab{display:none}
     uppShow();
   });
   // A failed upload retries itself twice (5 s, then 10 s) before asking the doctor; the recording stays on the device throughout.
-  let upAuto = 0, upFailed = false;
+  let upAuto = 0, upFailed = false, upRun = 0, upLastProg = 0, upSaveT0 = 0;
+  // "Still saving" fix (Dec 21 2026): a recording reached Drive and got its transcript and note, but the page never
+  // heard back from the upload and sat on "Saving to Drive" (the reply was lost). Now the page never waits on that reply
+  // alone: while saving it checks Drive itself, and the file being there is what counts as saved.
+  const upClaimed = new Set();
+  // Only real progress counts (a piece Drive accepted); retries of a stuck piece don't.
+  window.addEventListener("katahdin-upload-progress", e => { const d = (e && e.detail) || {}; if (d.phase === "sent") upLastProg = Date.now(); });
+  // Find this recording in the doctor's Recordings folder: new since the upload began, same kind of file, and named
+  // either as sent or as the automation renames it ("<patient> - <type> - <date>").
+  async function upFind(folder, name, typeLabel, startIso){
+    if (!folder) return null;
+    const files = await driveSearch(`parentId = '${qs(folder)}' and createdTime >= '${qs(startIso)}'`);
+    const ext = (name.match(/\.[^.]+$/) || [""])[0].toLowerCase();
+    const hit = files.find(f => f && f.id && !upClaimed.has(f.id) &&
+      (f.title === name || ((!ext || String(f.title || "").toLowerCase().endsWith(ext)) && (!typeLabel || String(f.title || "").includes(" - " + typeLabel + " - ")) && (!f.mimeType || /^(audio|video)\//.test(f.mimeType)))));
+    return hit ? { id: hit.id, title: hit.title || name, viewUrl: hit.viewUrl || "" } : null;
+  }
+  // Runs beside the upload. After 40 s with no word from the upload it looks in Drive every 15 s;
+  // after 6 minutes with no word and nothing in Drive it gives up, so the page offers Try Again instead of waiting forever.
+  function upWatch(run, folder, name, typeLabel, startIso){
+    return new Promise((resolve, reject) => {
+      const t0 = upSaveT0 || Date.now();  // one clock for the whole save, automatic retries included
+      const tick = async () => {
+        if (run !== upRun) return;
+        const idle = Date.now() - upLastProg;
+        if (idle >= 40000) {
+          try { const f = await upFind(folder, name, typeLabel, startIso); if (run !== upRun) return; if (f) return resolve({ payload: f, viaDrive: true }); } catch (e) {}
+          if (run !== upRun) return;
+        }
+        // Nick (Dec 21): if saving takes over 2 minutes, Echo looks into it on its own and says what's happening.
+        if (Date.now() - t0 >= 120000) {
+          const at = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+          const left = Math.max(1, Math.ceil((360000 - idle) / 60000));
+          const why = idle < 40000
+            ? `Taking longer than usual: the connection is slow, but pieces are still going through. Echo checked Google Drive at ${at} and it hasn't arrived yet.`
+            : `Taking longer than usual: the uploader hasn't answered for ${Math.max(1, Math.round(idle / 60000))} min. Echo checked Google Drive at ${at} and the recording isn't there yet. It checks again every 15 seconds and tries again on its own in about ${left} min.`;
+          const msg = why + " Your recording is safe on this device. Keep this page open.";
+          if (UPP.total && UPP.timer) UPP.note = msg; else setStatus("Saving to Drive… " + msg, "warn");
+        }
+        if (Date.now() - upLastProg >= 360000) return reject({ code: "stalled", message: "No answer from Drive for 6 minutes." });
+        setTimeout(tick, 15000);
+      };
+      setTimeout(tick, 15000);
+    });
+  }
+  const withTimeout = (pr, ms) => Promise.race([pr, new Promise((_, no) => setTimeout(() => no({ code: "timeout" }), ms))]);
   async function upload(){
     if (!lastBlob) return;
     upFailed = false;
-    keepAwake(true);
-    pendPut({ name: lastName, folder: lastFolder || (dest && dest.folder) || "", tx: lastTx || "", at: Date.now(), blob: lastBlob });
-    $("recBtn").disabled = true;
-    const uploadStartIso = new Date(Date.now() - 60000).toISOString();
-    setStatus("Saving to Drive…");
-    try {
-      if (!mcp) mcp = await claude.use("mcp");
-      if (!mcp) throw {code:"unavailable"};
-      // Additions typed or dictated at Stop are saved first, in the doctor's Transcripts folder, so the chart note can include them.
-      const dxAdd = [...dxPicks.map(x => "Diagnosis selected on the cue card: " + x), ...Object.keys(panelPicks).filter(k => panelPicks[k] && /^consent\|/.test(k)).map(k => "Consent item marked by the doctor on the cue card during the visit: " + k.split("|").slice(1).filter(Boolean).join(": "))].join("\n"), sdAdd = [window.__sdAddendum ? window.__sdAddendum() : "", ...(window.__cxPicks ? window.__cxPicks() : [])].filter(Boolean).join("\n"), dpAdd = window.__dpAddendum ? window.__dpAddendum(partsOf(type).map(p => p.id)) : "";
-      if ((pendingAddendum || dxAdd || sdAdd || dpAdd) && lastTx) {
-        await mcp.callTool("Google Drive", "create_file", {
-          title: `${lastName.replace(/\.[^.]+$/, "")} - Recording Addendum.txt`,
-          parentId: lastTx,
-          textContent: "Added by the clinician after recording, before processing:\n" + [pendingAddendum, dxAdd, sdAdd, dpAdd].filter(Boolean).join("\n") + "\n",
-          contentMimeType: "text/plain",
-          disableConversionToGoogleType: true
-        });
-        pendingAddendum = ""; dxPicks = []; dxOpen = false; dxTooth = ""; dxFind = "";
-      }
-      if (lastBlob.size > maxUp()) throw { code: "too_large" };
-      const b64 = await toBase64(lastBlob);
-      const res = await mcp.callTool("Google Drive", "create_file", {
-        title: lastName,
-        parentId: lastFolder || dest.folder,
-        base64Content: b64,
-        contentMimeType: (lastBlob.type || "audio/webm").split(";")[0],
-        disableConversionToGoogleType: true
-      });
-      const p = res && res.payload;
-      // Only a file id from Drive counts as saved. Without one, keep the copy and say so.
-      const confirmedId = (p && typeof p.id === "string" && p.id) || (p && typeof p.viewUrl === "string" && (p.viewUrl.match(/\/d\/([\w-]+)/) || [])[1]) || "";
-      if (!confirmedId) throw { code: "not_confirmed" };
+    if (!upAuto) { upSaveT0 = upLastProg = Date.now(); }  // a new save (not an automatic retry) starts the clock
+    UPP.note = "";
+    const run = ++upRun, upFolder = lastFolder || (dest && dest.folder) || "", upName = lastName, upType = type ? fileLabel(type) : "";
+    let savedOk = false;
+    const upSaved = (p, confirmedId) => {
+      savedOk = true; upClaimed.add(confirmedId); upRun++;  // stops the Drive check
       pendDel(lastName); upAuto = 0;
       $("after").classList.add("hidden");
       const savedAt = new Date().toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit", hour12: true });
@@ -9373,9 +9403,57 @@ body.ck-hide-fab .ck-fab{display:none}
         const a = document.createElement("a"); a.href = p.viewUrl; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Open";
         $("savedDetail").appendChild(a);
       }
+    };
+    const upSavedFromDrive = f => upSaved({ id: f.id, title: f.title, viewUrl: f.viewUrl }, f.id);
+
+    keepAwake(true);
+    pendPut({ name: lastName, folder: lastFolder || (dest && dest.folder) || "", tx: lastTx || "", at: Date.now(), blob: lastBlob });
+    $("recBtn").disabled = true;
+    const uploadStartIso = new Date(Date.now() - 60000).toISOString();
+    setStatus("Saving to Drive…");
+    try {
+      if (!mcp) mcp = await claude.use("mcp");
+      if (!mcp) throw {code:"unavailable"};
+      // Additions typed or dictated at Stop are saved first, in the doctor's Transcripts folder, so the chart note can include them.
+      const dxAdd = [...dxPicks.map(x => "Diagnosis selected on the cue card: " + x), ...Object.keys(panelPicks).filter(k => panelPicks[k] && /^consent\|/.test(k)).map(k => "Consent item marked by the doctor on the cue card during the visit: " + k.split("|").slice(1).filter(Boolean).join(": "))].join("\n"), sdAdd = [window.__sdAddendum ? window.__sdAddendum() : "", ...(window.__cxPicks ? window.__cxPicks() : [])].filter(Boolean).join("\n"), dpAdd = window.__dpAddendum ? window.__dpAddendum(partsOf(type).map(p => p.id)) : "";
+      if ((pendingAddendum || dxAdd || sdAdd || dpAdd) && lastTx) {
+        await withTimeout(mcp.callTool("Google Drive", "create_file", {
+          title: `${lastName.replace(/\.[^.]+$/, "")} - Recording Addendum.txt`,
+          parentId: lastTx,
+          textContent: "Added by the clinician after recording, before processing:\n" + [pendingAddendum, dxAdd, sdAdd, dpAdd].filter(Boolean).join("\n") + "\n",
+          contentMimeType: "text/plain",
+          disableConversionToGoogleType: true
+        }), 60000).catch(e => { if (!e || e.code !== "timeout") throw e; });  // a slow addendum save never blocks the recording
+        pendingAddendum = ""; dxPicks = []; dxOpen = false; dxTooth = ""; dxFind = "";
+      }
+      if (lastBlob.size > maxUp()) throw { code: "too_large" };
+      const b64 = await toBase64(lastBlob);
+      const sendP = mcp.callTool("Google Drive", "create_file", {
+        title: lastName,
+        parentId: lastFolder || dest.folder,
+        base64Content: b64,
+        contentMimeType: (lastBlob.type || "audio/webm").split(";")[0],
+        disableConversionToGoogleType: true
+      });
+      sendP.catch(() => {});  // if the Drive check wins, a late answer (or error) from the upload is ignored
+      const res = await Promise.race([sendP, upWatch(run, upFolder, upName, upType, uploadStartIso)]);
+      if (run !== upRun) return;
+      const p = res && res.payload;
+      // Only a file id from Drive counts as saved. Without one, keep the copy and say so.
+      const confirmedId = (p && typeof p.id === "string" && p.id) || (p && typeof p.viewUrl === "string" && (p.viewUrl.match(/\/d\/([\w-]+)/) || [])[1]) || "";
+      if (!confirmedId) throw { code: "not_confirmed" };
+      upSaved(p, confirmedId);
     } catch(e){
+      if (savedOk) { try { console.warn("Katahdin: after-save step failed", e); } catch (e2) {} setStatus("Saved to Drive. The transcript and chart note follow in a few minutes.", "ok"); return; }
+      if (run !== upRun) return;
       const code = e && e.code;
-      if (!["too_large", "not_granted", "server_not_connected"].includes(code) && upAuto < 2) {
+      if (!["too_large", "not_granted", "server_not_connected"].includes(code)) {
+        try {
+          const f = await upFind(upFolder, upName, upType, uploadStartIso);
+          if (f && run === upRun) { lastName = upName; upAuto = 0; return upSavedFromDrive(f); }
+        } catch (e3) {}
+      }
+      if (!["too_large", "not_granted", "server_not_connected", "stalled"].includes(code) && upAuto < 2) {
         upAuto++;
         setStatus("Upload interrupted. Trying again automatically (" + upAuto + " of 2)… Keep this page open.", "warn");
         setTimeout(upload, 5000 * upAuto);
@@ -9387,6 +9465,7 @@ body.ck-hide-fab .ck-fab{display:none}
                   code === "unavailable" ? "The Katahdin uploader can't reach Drive right now." :
                   code === "too_large" ? "This recording (" + mb(lastBlob.size) + ") is too long to send from the browser." :
                   code === "not_confirmed" ? "Drive didn't confirm the upload." :
+                  code === "stalled" ? "Drive hasn't confirmed the recording after 6 minutes, and Echo can't find it in the doctor's folder yet." :
                   "Drive upload didn't go through" + (e && e.message ? " (" + String(e.message).slice(0, 120) + ")." : ".");
       $("savedBanner").classList.add("hidden");
       setStatus(why + (code === "too_large" ? " It's kept safely on this device. Tap Save a Copy, then upload it to the doctor's Recordings folder with the Google Drive app." : " Your recording is kept safely on this device. Try again or save a copy."), "warn");
@@ -12407,9 +12486,11 @@ ${tfCaseText()}`, { images: imgs, modelTier: "default", cache: false });
     var ok = !!ns && ns.classList.contains("ok"), warn = !!ns && ns.classList.contains("warn");
     if (saving || rawW || noteW) {
       active = true; clearTimeout(doneT); pill.classList.remove("ready"); pill.hidden = false;
-      txt.textContent = saving ? "Saving the recording…" : (rawW && !noteW) ? "Making the transcript…" : "Creating your chart note…";
+      txt.textContent = saving ? (/Taking longer than usual/.test(st) ? "Saving is slow: Echo is checking on it…" : "Saving the recording…") : (rawW && !noteW) ? "Making the transcript…" : "Creating your chart note…";
       return;
     }
+    // The recording didn't save (Try Again is showing): take the "saving" sign down so it never looks stuck.
+    if (active && !ok && !warn && /kept safely on this device/.test(st)) { active = false; clearTimeout(doneT); pill.hidden = true; pill.classList.remove("ready"); return; }
     if (active && (ok || warn)) {
       active = false; pill.classList.add("ready"); pill.hidden = false;
       txt.textContent = ok ? "\u2713 Chart note ready in Results" : "Check Results: the chart note needs a look";

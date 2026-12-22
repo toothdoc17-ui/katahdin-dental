@@ -1573,7 +1573,7 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
   <a class="kx-home" id="kxHome" href="https://toothdoc17-ui.github.io/" aria-label="Back to the Katahdin main menu"><span aria-hidden="true">&#8962;</span> Main Menu</a>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer so it's always one click away.&#10;&#10;In Chrome, press Ctrl+D (Cmd+D on a Mac)."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" fill="currentColor"/></svg>Bookmark</span>
-  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.66</small></h1>
+  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.67</small></h1>
 </header>
 <main class="stack">
   <section class="docpick" id="docPick" aria-labelledby="docPickL">
@@ -3027,7 +3027,8 @@ body.ck-hide-fab .ck-fab{display:none}
   const SECS = { SOAP: [["S", "S - Subjective"], ["O", "O - Objective"], ["A", "A - Assessment"], ["P", "P - Plan"]],
                  ATEN: [["A", "A - Assessment"], ["T", "T - Treatment"], ["E", "E - Evaluation"], ["N", "N - Next Appointment"]] };
   // The standard layouts the note writer (Zapier WF1/WF2) uses today, Dec 17 2026. [sub-heading, lines]
-  const DEF_HEAD = ["Patient Name", "Date of Service", "Provider", "Hygienist", "Assistant", "Appointment Type", "Voice recording and AI utilization consent", "Steri-pack (autoclave lot number: MM.DD.YY, #-#)"];
+  const DEF_HEAD = ["Patient Name", "Date of Service", "Provider", "Hygienist", "Assistant", "Appointment Type", "Voice recording and AI utilization consent"];
+  const STERI = "Steri-pack (autoclave lot number: MM.DD.YY, #-#)";  // ATEN: opens Treatment; SOAP: header (Nick, Dec 22 2026)
   const IC_TPL = ["Informed consent form for the procedure signed by the patient and on file", "Opportunity to ask questions regarding the contents of the consent form before signing"];
   const DEF = {
     ATEN: { A: [["SUBJECTIVE", ["Medical history changes", "Medications", "Allergies"]],
@@ -3035,17 +3036,18 @@ body.ck-hide-fab .ck-fab{display:none}
                 ["", ["Diagnosis and rationale for treatment"]],
                 ["INFORMED CONSENT", ["Risks, benefits and alternatives discussed, including no treatment", "What could happen if treatment is delayed or declined", "Questions, understanding and patient's decision", "Consent: verbal, written, or both", ...IC_TPL]],
                 ["INFORMED REFUSAL (only if treatment was declined)", ["What was recommended, risks of declining, patient's reason and understanding"]]],
-            T: [["", ["Site verification (tooth or site confirmed before starting)", "LA"]], ["PROCEDURE", ["One line per step, in the order done, with the materials used"]]],
+            T: [["", ["Site verification (tooth or site confirmed before starting)", "LA"]], ["PROCEDURE", ["One line per stage, tooth number and surfaces first: steps that go together share a line", "Materials and shades on their own line"]]],
             E: [["", ["Patient's experience and tolerance", "Complications, limitations or unexpected findings", "Prognosis", "Expected post-op course and instructions given (verbal, written, or both)", "Prescriptions"]]],
             N: [["", ["Treatment recommended but not done today", "Referrals", "Next visit"]]] },
     SOAP: { S: [["", ["Chief complaint (patient's words)", "History of present complaint (onset, duration, severity, triggers)", "Medical history changes", "Medications and allergies"]]],
             O: [["", ["Vitals (BP, HR)", "Area of concern (tooth number(s) / area)", "Clinical findings, including normal findings that matter", "Radiographs (type, area, findings)"]]],
             A: [["", ["Diagnosis, with anything still uncertain", "Prognosis"]]],
-            P: [["OPTIONS DISCUSSED", ["Option 1: No treatment (risks, benefits, what could happen with delay)", "Option 2, and more (risks, benefits)", "Recommended option and why"]],
+            P: [["OPTIONS DISCUSSED", ["1) No treatment. Risks, benefits, and what could happen with delay", "2) Next option, and more. Short description if needed, with risks and benefits", "Recommended option and why"]],
                 ["", ["Patient's decision, questions and understanding", "Referrals", "Prescriptions", "Instructions given", "Next visit"]],
                 ["INFORMED REFUSAL (only if treatment was declined)", ["What was recommended, risks of declining, patient's reason and understanding"]]] } };
   // What each appointment type adds to the framework (Nick, Dec 22 2026). The note writer prompt is built from the same list.
   const TYPE_DOC = {"periodic-exam": {"name": "Periodic Exam", "o": ["Extraoral, intraoral and oral cancer screening findings", "Changes since the last visit", "Caries and existing restorations, by tooth number", "Periodontal status: probing, bleeding, recession, mobility"], "a": ["Caries risk and periodontal diagnosis"], "p": ["Outstanding treatment from earlier visits", "Recall interval"]}, "new-patient-exam": {"name": "New Patient Exam", "s": ["Dental history and home care"], "o": ["Extraoral, intraoral and oral cancer screening findings", "TMJ and muscles", "Occlusion and wear", "Existing restorations, caries and missing teeth, by tooth number", "Periodontal assessment: probing, bleeding, recession, mobility, furcations"], "a": ["Caries risk", "Periodontal diagnosis (stage and grade if periodontitis)"], "p": ["Treatment plan in order of priority"]}, "limited-exam": {"name": "Limited Exam", "o": ["Swelling, fever, sinus tract: present or absent", "Diagnostic tests: percussion, palpation, cold, bite test, probing and mobility, by tooth, with a control tooth"], "a": ["Pulpal and apical diagnosis, if a tooth is involved"], "p": ["Treatment done today, if any", "When to call or seek urgent care"]}, "endo-eval": {"name": "Endodontic Evaluation", "o": ["Diagnostic tests: percussion, palpation, cold, bite test, probing and mobility, by tooth, with a control tooth", "Swelling, sinus tract: present or absent", "Cracks, restorability and remaining tooth structure", "Periapical findings and canal anatomy (PA, CBCT)"], "a": ["Pulpal diagnosis", "Apical diagnosis"], "p": ["Endodontist referral and reason"]}, "postop-eval": {"name": "Postoperative Evaluation", "s": ["Procedure being checked and its date", "Symptoms since the procedure: pain, swelling, bleeding, numbness, fever", "Medications taken and home care"], "o": ["Healing: soft tissue, sutures, socket or site", "Infection, dry socket, nerve changes: present or absent"], "a": ["Healing as expected, or complication"], "p": ["Treatment done today, if any (sutures removed, irrigation, dressing, adjustment)", "When to call or seek urgent care"]}, "prophy": {"name": "Adult Prophy", "lite": 1, "s": ["Concerns since the last visit"], "o": ["Periodontal charting: probing, bleeding, recession", "Plaque and calculus: amount and location"], "dx": "gingival health or gingivitis", "t": ["Scaling and polish, instruments used", "Fluoride: type, or declined"], "e": ["Oral hygiene instructions"], "n": ["Recall interval"]}, "child-prophy": {"name": "Child Prophy", "lite": 1, "s": ["Parent or guardian present", "Concerns since the last visit", "Diet and home care"], "o": ["Plaque and calculus: amount and location", "Sealants and erupting teeth"], "dx": "gum health and caries risk", "t": ["Prophy and polish, instruments used", "Fluoride varnish: applied, or declined by the parent"], "e": ["Behavior and cooperation", "Oral hygiene instructions, given to patient and parent"], "n": ["Recall interval"]}, "fmd": {"name": "Full Mouth Debridement (FMD)", "s": ["Concerns since the last visit"], "o": ["Deposits that prevent a full exam and charting: amount and location"], "dx": "why a comprehensive evaluation can't be done today", "t": ["Full mouth gross debridement, instruments used"], "e": ["Oral hygiene instructions"], "n": ["Comprehensive evaluation and periodontal charting: when"]}, "sipi": {"name": "Scaling in the Presence of Inflammation", "s": ["Concerns since the last visit"], "o": ["Periodontal charting: probing, bleeding, no attachment or bone loss", "Gingival inflammation: extent and severity"], "dx": "gingival diagnosis, extent and severity", "t": ["Full mouth scaling, instruments used", "Fluoride or antimicrobial rinse: type, or declined"], "e": ["Oral hygiene instructions"], "n": ["Re-evaluation: when"]}, "srp": {"name": "S/RP", "s": ["Concerns since the last visit", "Tobacco, diabetes and other risk factors"], "o": ["Periodontal charting: probing, bleeding, recession, mobility, furcations", "Radiographic bone loss and calculus"], "dx": "periodontitis stage, grade and extent", "t": ["Quadrants treated, with number of teeth with pockets of 4 mm or more in each", "Scaling and root planing, instruments used", "Local antimicrobial: drug, tooth and site"], "e": ["Oral hygiene instructions"], "n": ["Periodontal re-evaluation in 4 to 6 weeks, then maintenance interval"]}, "perio-maintenance": {"name": "Perio Maintenance", "lite": 1, "s": ["Concerns since the last visit", "Earlier periodontal treatment and when"], "o": ["Periodontal charting compared with the last visit: probing, bleeding, recession, mobility", "Plaque and calculus: amount and location"], "dx": "periodontal status: stable or active, and where", "t": ["Periodontal maintenance, instruments used; sites root planed", "Local antimicrobial: drug, tooth and site"], "e": ["Oral hygiene instructions"], "n": ["Maintenance interval", "Periodontist referral, if needed"]}, "restorations": {"name": "Restorations", "dx": "caries, fracture or failing restoration, by tooth and surface", "t": ["Isolation", "Tooth and surfaces", "Caries removal and depth; pulp exposure or none", "Liner or base", "Etch and bonding system", "Material and shade", "Finished and polished: margins smooth and sealed with no overhangs, contacts confirmed with floss", "Occlusion checked in MIP and in lateral and protrusive excursions, and adjusted accordingly"]}, "crowns": {"name": "Crown and Bridge Preparations", "o": ["Restorability: remaining tooth structure, cracks, ferrule", "Pulp status and risk to the pulp"], "dx": "why a crown or bridge is needed", "t": ["Isolation", "Old restoration and caries removed", "Build-up: material, post or pins", "Preparation: margin type and location", "Gum retraction", "Final scan or impression, opposing and bite", "Provisional: material and temporary cement", "Finished and polished: provisional margins and contacts", "Occlusion checked in MIP and in lateral and protrusive excursions, and adjusted accordingly", "Shade, material and lab"]}, "crown-delivery": {"name": "Crown and Bridge Delivery", "o": ["Recementation only: why it came off, and condition of the crown and tooth"], "dx": "reason for delivery or recementation", "t": ["Provisional removed and preparation cleaned", "Seating and marginal integrity, checked how", "Interproximal contacts, confirmed with floss", "Patient approved shade and shape", "Cementation: crown and tooth treatment, cement, excess removed", "Finished and polished", "Occlusion checked in MIP and in lateral and protrusive excursions, and adjusted accordingly", "Radiograph of the margins"]}, "build-ups": {"name": "Build-Ups", "o": ["Restorability: remaining tooth structure, cracks, ferrule"], "dx": "why a build-up is needed to retain the crown", "t": ["Isolation", "Old restoration and caries removed; pulp exposure or none", "Post or pins: type and size", "Bonding system and build-up material", "Finished and polished", "Occlusion checked in MIP and in lateral and protrusive excursions, and adjusted accordingly"]}, "implant-crown-impression": {"name": "Implant Crown Impression", "o": ["Implant and tissue health: stability, bleeding, pain"], "dx": "implant ready to restore", "t": ["Implant system and platform", "Healing abutment removed", "Scan body or impression coping: type; seating confirmed on radiograph", "Scan or impression technique, opposing and bite", "Healing abutment replaced", "Shade, abutment and crown material, lab"]}, "implant-crown-delivery": {"name": "Implant Crown Delivery", "o": ["Implant and tissue health: stability, bleeding, pain"], "dx": "implant ready for the final crown", "t": ["Implant system and platform", "Abutment and screw: manufacturer, REF, lot", "Seating confirmed on radiograph", "Abutment screw torque (Ncm)", "Screw access sealed, or cement used and excess removed", "Contacts confirmed with floss", "Finished and polished", "Occlusion checked in MIP and in lateral and protrusive excursions, and adjusted accordingly"], "e": ["Implant home care and screw loosening explained"]}, "removable": {"name": "Removable Prosthetics", "s": ["Patient's experience with the current denture or partial, and expectations"], "o": ["Ridges, soft tissue and abutment teeth"], "dx": "missing teeth and reason for the prosthesis", "t": ["Prosthesis type and arch", "Stage: impression, bite records, try-in, delivery, adjustment, reline or repair", "Fit, retention and stability", "Esthetics: tooth shade, shape and set-up, approved by patient", "Occlusion, vertical dimension and speech", "Adjustments: where and why"], "e": ["Limitations and expectations explained", "Wear, cleaning and removal instructions"]}, "occlusal-guard": {"name": "Occlusal Guard", "s": ["Jaw pain, headaches, clicking or locking", "Clenching, grinding and other habits"], "o": ["Wear, fractures and occlusion", "TMJ, muscles and maximum opening (mm)"], "dx": "bruxism, wear or TMD", "t": ["Guard type, arch, material and lab", "Stage: scan or impression, delivery or adjustment", "Fit and retention", "Occlusion on the guard, adjusted and polished"], "e": ["Wear schedule, cleaning and storage instructions"]}, "extractions": {"name": "Simple Extractions", "dx": "reason for each extraction", "o": ["Mobility, swelling, root shape, nearness to nerve or sinus"], "t": ["Elevators and forceps", "Tooth and roots removed whole, or root tip left and why", "Socket curetted and irrigated", "Sinus communication (upper teeth): checked and result", "Sutures: type and number", "Hemostasis: how achieved"]}, "surgical-extractions": {"name": "Surgical Extractions", "dx": "reason for each extraction, and why surgical", "o": ["Impaction, root shape, nearness to nerve or sinus"], "t": ["Incision and flap", "Bone removal and sectioning", "Tooth and roots removed whole, or root tip left and why", "Socket curetted, irrigated and bone smoothed", "Nerve and sinus: findings", "Sutures: type and number", "Hemostasis: how achieved"]}, "implants": {"name": "Implants", "o": ["CBCT: bone height and width, distance to nerve or sinus"], "dx": "missing or failing tooth and reason for the implant", "t": ["Access: flap or tissue punch; guided or freehand", "Osteotomy: drilling and irrigation", "Implant: site, diameter, length and depth", "Insertion torque (Ncm) and stability", "Cover screw or healing abutment: size", "Graft and membrane", "Sutures: type and number; hemostasis", "Post-op radiograph"], "ids": 1}, "ridge-preservation": {"name": "Ridge (Socket) Preservation", "dx": "reason for the graft", "o": ["Socket walls and defect"], "t": ["Socket debrided and irrigated", "Graft placed", "Membrane or plug placed", "Sutures: type and number; hemostasis"], "n": ["Healing time before the implant"], "ids": 1}, "sinus-lift": {"name": "Sinus Lift", "o": ["CBCT: residual bone height, sinus health"], "dx": "bone height too low for an implant", "t": ["Approach: crestal or lateral window", "Sinus membrane: intact, or perforation and repair", "Graft and membrane placed", "Implant placed now or later", "Sutures: type and number; hemostasis"], "e": ["Sinus precautions"], "n": ["Healing time before the implant"], "ids": 1}, "ridge-augmentation": {"name": "Ridge Augmentation", "o": ["CBCT and defect size: width and height (mm)"], "dx": "bone too narrow or short for an implant", "t": ["Incision and flap", "Site preparation (decortication)", "Graft, membrane, tacks or screws", "Tension-free closure; sutures: type and number", "Hemostasis"], "n": ["Healing time before the implant"], "ids": 1}, "crown-lengthening": {"name": "Crown Lengthening", "o": ["Decay or fracture depth, gum and bone levels (mm)"], "dx": "why the tooth needs more exposed structure", "t": ["Incision and flap", "Bone and gum tissue removed (mm)", "Sutures: type and number; dressing", "Hemostasis"], "n": ["Healing time before the final crown"]}, "biopsy": {"name": "Biopsy", "s": ["How long the lesion has been there; changes; tobacco and alcohol"], "o": ["Lesion: site, size (mm), color, texture, borders", "Lymph nodes"], "dx": "clinical impression and other possible diagnoses", "t": ["Biopsy type: incisional or excisional", "Specimen: labeled, in formalin, lab", "Sutures: type and number", "Hemostasis: how achieved"], "n": ["How and when results will be given"]}, "other-surgery": {"name": "Other Surgery", "dx": "reason for the surgery", "o": ["Site findings"], "t": ["Incision or access", "Surgical steps and materials", "Sutures: type and number", "Hemostasis: how achieved"]}, "pulpectomy": {"name": "Pulpectomy", "o": ["Diagnostic tests: percussion, palpation, cold, probing", "Restorability"], "dx": "pulpal and apical diagnosis", "t": ["Isolation: rubber dam", "Access and canals found", "Pulp removed: files and length", "Irrigation", "Medicament", "Temporary filling"], "e": ["Occlusion relieved"], "n": ["Root canal completion or endodontist referral, and risk of not finishing"]}, "full-treatment": {"name": "Completed Endodontic Treatment", "o": ["Diagnostic tests: percussion, palpation, cold, probing", "Restorability"], "dx": "pulpal and apical diagnosis", "t": ["Isolation: rubber dam", "Access and canals found", "Working length, by canal", "Instrumentation: system and final size, by canal", "Irrigation", "Obturation: technique, gutta-percha and sealer", "Access sealed: material", "Final radiograph: fill quality"], "n": ["Final restoration, and risk of delay"]}, "tmd": {"name": "TMD Consult", "s": ["Referred by and other providers", "Jaw pain, headaches, clicking, locking, ear symptoms", "Clenching, grinding and other habits", "Effect on eating, sleep and work", "Snoring and daytime sleepiness", "Treatments already tried"], "o": ["Muscle and joint palpation, right and left", "Joint sounds, right and left", "Range of motion (mm): maximum and painless opening, lateral, protrusive, deviation", "Load test", "Occlusion and CR/CO discrepancy", "CBCT: right and left condyle", "Mallampati, tongue and STOP-BANG score"], "a": ["TMJ and muscle diagnosis (Piper)", "Airway risk", "Medical necessity"], "p": ["Appliance or therapy", "Sleep study: recommended or not, and why"]}, "airway": {"name": "Airway Consult", "s": ["Referred by and other providers", "Snoring, witnessed pauses, waking, daytime sleepiness", "Mouth breathing and nasal congestion", "Jaw pain and headaches", "Treatments already tried"], "o": ["STOP-BANG score", "Mallampati, tonsils, tongue and lips at rest", "Nasal valve and Cottle maneuver", "CBCT: airway, tongue position, palate width, turbinates, septum"], "a": ["Airway risk", "TMJ and muscle diagnosis", "Medical necessity"], "p": ["Appliance, nasal breathing or other therapy", "Sleep study: recommended or not, and why"]}, "orthotic-delivery": {"name": "Delivery of Orthotic", "s": ["Jaw pain, headaches, clicking or locking now (0 to 10)"], "dx": "TMJ, muscle or bite diagnosis being treated", "t": ["Orthotic type and lab", "Fit and retention", "Contacts checked and adjusted; polished"], "e": ["Comfort and bite after delivery", "Wear schedule, cleaning and storage instructions"]}, "mad-delivery": {"name": "Delivery of Mandibular Advancement Device", "s": ["Snoring, sleep quality and daytime sleepiness", "Jaw pain now (0 to 10)"], "o": ["Sleep study result and physician"], "dx": "sleep diagnosis being treated, and who made it", "t": ["Device type and lab", "Fit and retention; adjustments", "Starting advancement (mm)"], "e": ["Titration instructions", "Morning repositioner and bite changes explained", "Wear, cleaning and storage instructions"], "n": ["Follow-up sleep study or physician"]}, "orthotic-adjustment": {"name": "Orthotic Adjustment", "s": ["Comfort, fit and hours worn", "Jaw pain, headaches, clicking or locking now (0 to 10), compared with the last visit"], "o": ["Palpation and maximum opening (mm)"], "dx": "response to treatment", "t": ["Orthotic type", "Fit, retention and contacts", "Adjusted: where and why; polished"], "e": ["Comfort and bite after adjustment", "Wear and cleaning instructions"]}, "implant-consult": {"name": "Implant Consult", "s": ["Goals; smoking, diabetes, bone medications"], "o": ["Site(s), ridge, gums and occlusion", "CBCT: bone height and width, nerve or sinus"], "p": ["Graft needed or not", "Phases, timeline and fees"]}, "fmr-consult": {"name": "Full Mouth Reconstruction Consult", "s": ["Goals"], "o": ["Wear, occlusion, vertical dimension and TMJ", "Teeth, restorations and periodontal status", "Records: photos, scan, mounted models"], "p": ["Phases, timeline and fees"]}, "all-on-x-consult": {"name": "All-on-X Consult", "s": ["Goals; smoking, diabetes, bone medications"], "o": ["Arch(es) and remaining teeth", "CBCT: bone, nerve and sinus", "Smile line, lip support and occlusion"], "p": ["Fixed or removable", "Phases, timeline and fees"]}, "esthetic-consult": {"name": "Esthetic Upgrade Consult", "s": ["Goals and expectations"], "o": ["Shade, smile line, tooth shape and gum line", "Occlusion, wear and habits", "Records: photos, scan"], "p": ["Esthetic limits explained", "Phases, timeline and fees"]}, "invisalign-consult": {"name": "Invisalign Consult", "s": ["Goals; earlier orthodontics"], "o": ["Crowding, spacing and bite", "Periodontal status and TMJ", "Records: photos, scan, radiographs"], "p": ["Attachments, IPR, treatment length and retainers", "Phases, timeline and fees"]}, "sedation-consult": {"name": "Sedation Consult", "s": ["Anxiety level and earlier sedation", "Sleep apnea or breathing problems"], "o": ["Airway (Mallampati), height and weight", "SpO2"], "a": ["ASA class and sedation candidacy"], "p": ["Sedation type", "NPO, medication and driver instructions"]}, "other-consult": {"name": "Other Consult", "s": ["Goals"], "o": ["Records reviewed"], "p": ["Phases, timeline and fees"]}, "airway-tmd": {"name": "Airway + TMD Consult", "s": ["Referred by and other providers", "Jaw pain, headaches, clicking, locking, ear symptoms", "Clenching, grinding and other habits", "Snoring, witnessed pauses, waking, daytime sleepiness", "Mouth breathing and nasal congestion", "Effect on eating, sleep and work", "Treatments already tried"], "o": ["Muscle and joint palpation, right and left", "Joint sounds, right and left", "Range of motion (mm): maximum and painless opening, lateral, protrusive, deviation", "Load test", "Occlusion and CR/CO discrepancy", "STOP-BANG score", "Mallampati, tonsils, tongue and lips at rest", "Nasal valve and Cottle maneuver", "CBCT: right and left condyle, airway, tongue position, palate width, turbinates, septum"], "a": ["TMJ and muscle diagnosis (Piper)", "Airway risk", "Medical necessity"], "p": ["Appliance, nasal breathing or other therapy", "Sleep study: recommended or not, and why"]}};
+  Object.entries({"restorations": ["Tooth number and surfaces first: isolation", "Caries removal and depth, pulp exposure or none, liner or base", "Etch, bond, flowable, packable composite, light-cured, per manufacturer's instructions", "Materials; shade", "Finished and polished: margins smooth and sealed with no overhangs, contacts confirmed with floss; occlusion checked in MIP and in lateral and protrusive excursions, and adjusted accordingly"], "build-ups": ["Tooth number first: isolation", "Old restoration and caries removed; pulp exposure or none", "Post or pins: type and size", "Etch, bond and build-up, light-cured, per manufacturer's instructions", "Materials", "Finished and polished: margins smooth and sealed with no overhangs, contacts confirmed with floss; occlusion checked in MIP and in lateral and protrusive excursions, and adjusted accordingly"], "crowns": ["Tooth number first: isolation", "Old restoration and caries removed, build-up, post or pins", "Preparation: margin type and location; gum retraction", "Final scan or impression, opposing and bite", "Provisional made and cemented, margins and contacts finished; occlusion checked in MIP and in lateral and protrusive excursions, and adjusted accordingly", "Materials; shade; lab"], "crown-delivery": ["Tooth number first: provisional removed and preparation cleaned", "Try-in: seating and margins, checked how; contacts confirmed with floss; patient approved shade and shape", "Crown and tooth treated, cemented, excess cement removed", "Materials", "Finished and polished: occlusion checked in MIP and in lateral and protrusive excursions, and adjusted accordingly", "Radiograph of the margins"], "implant-crown-impression": ["Implant site first: system and platform", "Healing abutment removed; scan body or impression coping placed, type, seating confirmed on radiograph", "Scan or impression, opposing and bite; healing abutment replaced", "Materials: abutment and crown; shade; lab"], "implant-crown-delivery": ["Implant site first: system and platform", "Abutment and screw: manufacturer, REF, lot", "Crown seated, seating confirmed on radiograph; abutment screw torque (Ncm)", "Screw access sealed, or cemented and excess removed", "Contacts confirmed with floss; finished and polished: occlusion checked in MIP and in lateral and protrusive excursions, and adjusted accordingly"], "extractions": ["Tooth number first: elevators and forceps; tooth and roots removed whole, or root tip left and why", "Socket curetted and irrigated", "Sinus communication (upper teeth): checked and result", "Sutures: type and number", "Hemostasis: how achieved"], "surgical-extractions": ["Tooth number first: incision and flap", "Bone removal and sectioning; tooth and roots removed whole, or root tip left and why", "Socket curetted and irrigated, bone smoothed", "Nerve and sinus: findings", "Sutures: type and number", "Hemostasis: how achieved"], "pulpectomy": ["Tooth number first: rubber dam isolation, access, canals found", "Pulp removed, files and length; irrigation", "Medicament and temporary filling"], "full-treatment": ["Tooth number first: rubber dam isolation, access", "Canals found, with working length for each", "Instrumentation: system and final size, by canal; irrigation", "Obturation: technique, gutta-percha and sealer", "Access sealed: material", "Final radiograph: fill quality"]}).forEach(([k, t]) => { TYPE_DOC[k].t = t; });
   // The framework with one type's additions merged into the right sections; nothing is repeated.
   const defFor = (fw, id) => {
     const D = JSON.parse(JSON.stringify(DEF[fw])), x = TYPE_DOC[id]; if (!x) return D;
@@ -3068,13 +3070,17 @@ body.ck-hide-fab .ck-fab{display:none}
       D.P[1][1].splice(1, 0, ...(x.p || []));
       if (!["limited-exam", "endo-eval", "postop-eval"].includes(id)) D.O[0][1] = D.O[0][1].filter(l => !/^Area of concern/.test(l));
     }
+    if (fw === "ATEN") {
+      D.T[0][1].unshift(STERI);
+      D.E.push(["DESCRIPTION OF DEVIATION OF PLAN", ["Only if treatment differed from the plan: what it was, why, and what was done"]]);
+    }
     Object.keys(D).forEach(k => D[k] = D[k].filter(([, ls]) => ls.length));
     return D;
   };
   const defHtml = (fw, k) => (DEF[fw][k] || []).map(([sub, ls]) => (sub ? "<p><b>" + sub + "</b></p>" : "") + "<ul>" + ls.map(x => "<li>" + escH(x) + "</li>").join("") + "</ul>").join("");
   // Nick: a blank line after every heading, and Next visit on its own line, set apart.
   const secText = (label, subs) => label.toUpperCase() + "\n\n" + (subs || []).map(([sub, ls]) => (sub ? sub + "\n\n" : "") + ls.map((x, i) => (i && (x === "Next visit" || ls[i - 1] === "Next visit") ? "\n" : "") + "\u2022 " + x).join("\n")).join("\n\n");
-  const defText = fw => "[Procedures done today, such as Adult Prophy; FMX]\n\n" + DEF_HEAD.map(x => x + ":").join("\n") + "\n\n" + SECS[fw].map(([k, label]) => secText(label, DEF[fw][k])).join("\n\n");
+  const defText = fw => "[Procedures done today, such as Adult Prophy; FMX]\n\n" + [...DEF_HEAD, ...(fw === "SOAP" ? [STERI] : [])].map(x => x + ":").join("\n") + "\n\n" + SECS[fw].map(([k, label]) => secText(label, DEF[fw][k])).join("\n\n");
   // Note Templates (Nick, Dec 20): categories and each type's own Katahdin default template (framework + that type's cue items).
   window.__tplGroups = () => groups().map(g => ({ g: g.g, types: g.types })).filter(g => g.g && g.types.length);
   // First line = every CDT-coded procedure done that day, like the live chart notes (Nick, Dec 21). Our own short wording, never ADA text.
@@ -3088,7 +3094,7 @@ body.ck-hide-fab .ck-fab{display:none}
       const parts = [["Osteotomy drilling", sd.drill], ["Implant insertion", sd.insert], ["Pre-op antibiotic", sd.pre], ["Post-op antibiotic", sd.post], ["Post-op rinse", sd.rinse]].filter(([, v]) => v).map(([l, v]) => l + ": " + v);
       (D.T.find(x => x[0] === "PROCEDURE") || D.T[0])[1].push(parts.length ? "Surgical Defaults: " + parts.join("; ") : "Surgical Defaults (from Set Up > Surgical Defaults) when \"standard protocol\" is said");
     }
-    return procLine(id, nm, g) + "\n\n" + DEF_HEAD.map(x => x + ":").join("\n") + "\n\n" + SECS[fw].map(([k, label]) => secText(label, D[k])).join("\n\n");
+    return procLine(id, nm, g) + "\n\n" + [...DEF_HEAD, ...(fw === "SOAP" ? [STERI] : [])].map(x => x + ":").join("\n") + "\n\n" + SECS[fw].map(([k, label]) => secText(label, D[k])).join("\n\n");
   };
   const SKIP = /ok to record|consents? to recording|patient name|assistant name|steri-pack|wash your hands/i;
   function seed(lines, fw){
@@ -4605,7 +4611,7 @@ body.ck-hide-fab .ck-fab{display:none}
     <div class="popup-box modal-box">
       <h3 id="noteTitle">Final Chart Note</h3>
       <textarea class="rb-text" id="noteText" aria-label="Final chart note (you can type to edit)"></textarea>
-      <div class="note-checks hidden" id="noteChecks" role="region" aria-labelledby="noteChecksT"><b id="noteChecksT">Check Before Signing</b><p>Not part of the note and never copied. Add anything that was done or discussed.</p><ul id="noteChecksL"></ul></div>
+      <div class="note-checks hidden" id="noteChecks" role="region" aria-labelledby="noteChecksT"><b id="noteChecksT" style="text-decoration:underline">Medical Legal Considerations of Missing Information</b><p>For your review only. Not part of the chart note. Turn off in Doctor Preferences.</p><ul id="noteChecksL"></ul></div>
       <label class="note-ok" for="noteOk"><input type="checkbox" id="noteOk"> <span>I reviewed this note and approve it. <small>Turns on Copy Note for PMS.</small></span></label>
       <div class="voice-edit" id="voiceEdit">
         <div class="row" style="justify-content:flex-start;margin:0">
@@ -6574,6 +6580,22 @@ body.ck-hide-fab .ck-fab{display:none}
   // ---- Live compliance checklist ----
   // Streams audio to AssemblyAI (token from the Katahdin uploader) and ticks items as key words are heard.
   const LIVE_URL = "https://script.google.com/macros/s/AKfycbzTBjYvJ9Nu6vHzhOjq6pP6naWnf649UWnvR4kGEnm2g-CIzV5pQNm5Dc6GQOfh9M7E/exec?action=livetoken&token=nbMeq3mhSieXcLKpYIWZLijd";
+  const SYN = [
+    ["medical history", "health history|med(?:ical)? hx|health changes"], ["medication", "\\bmeds\\b|\\bpills\\b|prescriptions? (?:you|she|he|they) take"], ["allerg", "nkda|\\bnka\\b"],
+    ["diagnos", "\\bdx\\b|assessment is|findings are consistent"], ["radiograph", "x-?rays?|\\bpas?\\b|periapicals?|bitewings?|\\bbws?\\b|\\bfmx\\b|full mouth series|\\bpan(?:o|orex)?\\b|panoramic|cbct|cone beam|3-?d scan"],
+    ["anesthetic", "numb(?:ed|ing) (?:up|you|him|her|the)|\\bfreezing\\b|\\blocal\\b|\\bLA\\b|prilocaine|citanest|carpules?|cartridges?|infiltration|\\bIAN?B?\\b|nerve block"],
+    ["composite", "\\bresin\\b|\\bfilling\\b|bonded filling|flowable|packable"], ["amalgam", "silver filling"], ["isolat", "\\bdam\\b|isolite|isovac|dryshield|cotton rolls?|dri-?angles?"],
+    ["occlusion", "\\bbite\\b|articulating|high spots?|\\bMIP\\b|excursi"], ["calculus", "tartar|\\bcalc\\b|deposits?|build-?up on"], ["plaque", "biofilm|\\bsoft deposits"], ["scal", "cavitron|ultrasonic|piezo|hand instruments?|curettes?|debrid"],
+    ["root plan", "\\bsrp\\b|deep clean"], ["polish", "prophy paste|prophy cup|air ?flow|air polish"], ["fluoride", "varnish"], ["sutur", "stitch(?:es|ed)?|chromic|vicryl|\\bgut\\b|\\bptfe suture"], ["hemostasis", "bleeding (?:is |was )?(?:controlled|stopped)|gauze|gelfoam|surgicel"],
+    ["impression", "\\bscan(?:ned)?\\b|itero|trios|primescan|\\bpvs\\b|digital scan"], ["temporary", "\\btemps?\\b|provisional|interim crown"], ["cement", "\\bbonded (?:the )?crown|\\bluted?\\b|relyx|rmgi"], ["retraction", "\\bcord\\b|expasyl|\\blaser\\b"],
+    ["build-?up", "\\bcore\\b"], ["gutta", "\\bgp\\b|obturat|filled the canals?|bioceramic"], ["irrigat", "\\brins(?:e|ed) (?:with|the canals?)|naocl|bleach|edta|saline"], ["probing", "pocket|perio chart|pocket depths?"],
+    ["percussion", "\\bperc\\b|tap test|tender to tap"], ["membrane", "\\bptfe\\b|cytoplast|collagen barrier|barrier"], ["graft", "allograft|xenograft|autograft|bio-?oss|\\bprf\\b"], ["healing abutment", "healing cap|healing collar"],
+    ["guard", "night ?guard|splint|bite ?guard|appliance|orthotic"], ["tmj", "\\btmd\\b|jaw joint"], ["oral cancer", "\\bocs\\b|soft tissue exam|velscope"], ["toler", "did (?:really )?(?:well|great|fine|good)|comfortable|handled (?:it|that) well"],
+    ["complication", "uneventful|no (?:issues|problems)|without incident|went (?:well|smoothly)"], ["instructions", "aftercare|home ?care|post-?ops?|\\bpoi\\b|\\bohi\\b"], ["blood pressure", "\\bbp\\b|pulse|heart rate|vitals?"], ["steri", "autoclave|sterilization"],
+    ["next visit", "next appointment|come back|see you (?:in|back|next)|follow[- ]?up|recall|re-?care"], ["prescri", "\\brx\\b|\\bscript\\b|e-?scribed?|called in"]
+  ].map(([k, v]) => [k, v]);
+  // Test each first term as said out loud; a pattern that already hears it also gets its other names.
+  const withSyn = re => { if (!re) return re; const add = SYN.filter(([k]) => re.test(k.replace("-?", "-").replace(/^(scal|isolat|sutur|allerg|diagnos|irrigat|prescri|toler)$/, m => m + "ed"))).map(x => x[1]); return add.length ? new RegExp(re.source + "|" + add.join("|"), "i") : re; };
   const PROC_GROUPS = ["Restorative", "Surgery", "Endo"];
   const W = (...a) => new RegExp(a.join("|"), "i");
   const CORE = [
@@ -6654,6 +6676,8 @@ body.ck-hide-fab .ck-fab{display:none}
     Object.keys(R).forEach(k => { const base = INTERACTIVE[k] || INTERACTIVE[({"surgical-extractions":"extractions"})[k]] || {};
       INTERACTIVE[k] = Object.assign({ subjective: [], objective: [], diagnosis: [], next: [] }, base, R[k]); }); })();
 
+  let devSt = "open";  // optional cue: did treatment differ from the plan?
+  const DEV_RE = /\bdeviat(?:e[ds]?|ion|ing) (?:from|of|in) (?:the |our |today's )?(?:treatment )?plan|\b(?:changed?|different) (?:from )?(?:the |our )?(?:treatment )?plan\b|\binstead of (?:the )?planned\b|\bno deviations?\b/i;
   let liveItems = [], liveFinal = "", livePartial = "", liveWs = null, liveCtx = null, liveProc = null, livePaused = false, liveRefusal = false;
   let stopMode = "warn"; // Missing items are asked about when Stop is tapped: Resume or Save anyway.
   if (store.get("katahdin.liveOn") === "off") $("liveOn").checked = false;
@@ -6665,16 +6689,16 @@ body.ck-hide-fab .ck-fab{display:none}
   function liveState(t, cls){ const el = $("liveState"); el.textContent = t; el.className = "pill" + (cls ? " " + cls : ""); }
   function buildLive(){
     const proc = partsOf(type).some(p => PROC_GROUPS.includes(p.group) || p.proc);
-    const mk = (x, req, group) => ({ id:x.id, label:x.label, re:x.re, req, group, st:"open" });
+    const mk = (x, req, group) => ({ id:x.id, label:x.label, re:withSyn(x.re), req, group, st:"open" });
     const hf = !!(window.__hfOn && window.__hfOn());
     const noLA = partsOf(type).length > 0 && partsOf(type).every(p => ["removable", "occlusal-guard"].includes(p.id));
     liveItems = CORE.filter(x => (x.req !== "proc" || proc) && !(x.id === "anes" && noLA) && (x.id !== "cc" || !type || partsOf(type).some(p => p.id === "general-soap" || (["Exams", "Consults", "Acadia"].includes(p.group) && !ACADIA_OWN.includes(p.id))))).map(x => mk(hf && x.id === "name" ? Object.assign({}, x, { label:"HIPAA compliance patient identifier", re:W("patient i\\.?d\\b","appointment time") }) : x, x.req === "proc" ? proc : !!x.req, "Every appointment"));
     if (hf && window.__hfReady && window.__hfReady()) { const n = liveItems.find(i => i.id === "name"); if (n) { n.st = "done"; n.auto = true; } }
     const aten = partsOf(type).some(isAtenType);
     CONSENT.forEach(x => liveItems.push(x.id === "c_wr" && aten ? mk(Object.assign({}, x, { label:"Informed consent form signed by the patient" }), true, "Informed consent") : mk(x, proc, "Informed consent")));
-    partsOf(type).flatMap(p => [...(EXTRA[p.id] || []), ...(p.group === "Surgery" ? [["Antibiotics, pre-op and post-op", W("amoxicillin","augmentin","clindamycin","azithromycin","antibiotic")], ["Pharmacy", W("pharmacy","walgreens","\\bcvs\\b","rite aid","hannaford","walmart")]] : [])]).filter((e, i, a) => a.findIndex(x => x[0] === e[0]) === i).forEach((e, i) => liveItems.push({ id:"x" + i, label:e[0], re:e[1], req:false, group:(type ? fileLabel(type) : "") + " details", st:"open" }));
+    partsOf(type).flatMap(p => [...(EXTRA[p.id] || []), ...(p.group === "Surgery" ? [["Antibiotics, pre-op and post-op", W("amoxicillin","augmentin","clindamycin","azithromycin","antibiotic")], ["Pharmacy", W("pharmacy","walgreens","\\bcvs\\b","rite aid","hannaford","walmart")]] : [])]).filter((e, i, a) => a.findIndex(x => x[0] === e[0]) === i).forEach((e, i) => liveItems.push({ id:"x" + i, label:e[0], re:withSyn(e[1]), req:false, group:(type ? fileLabel(type) : "") + " details", st:"open" }));
     REFUSAL.forEach(x => liveItems.push(Object.assign(mk(x, true, "If treatment is declined"), { refusal:true })));
-    liveFinal = ""; livePartial = ""; liveRefusal = false; $("liveHeard").textContent = ""; panelOpen = {}; panelAuto = {}; panelPicks = {};
+    devSt = "open"; liveFinal = ""; livePartial = ""; liveRefusal = false; $("liveHeard").textContent = ""; panelOpen = {}; panelAuto = {}; panelPicks = {};
     if (typeof CUEX === "object" && CUEX) { CUEX.open = {}; CUEX.shut = {}; CUEX.sig = ""; CUEX.pick = {}; }
     linkRows();
     renderLive();
@@ -6689,6 +6713,7 @@ body.ck-hide-fab .ck-fab{display:none}
     cueRows.forEach(r => { if (!cxKind(r) || r.items.length > 1 || rowState(r) !== "open" || cxRawPct(r) < 100 || !cxModel(r, text).live) return;
       if (r.items.length) { r.items[0].st = "done"; r.items[0].auto = true; } else r.st = "done"; changed = true; });
     if (cxScan()) changed = true;
+    if (devSt === "open" && DEV_RE.test(text)) { devSt = "done"; changed = true; }
     const recent = (liveFinal.slice(-240) + " " + livePartial);
     Object.keys(PANEL_HEAR).forEach(k => { if (!panelAuto[k] && PANEL_HEAR[k].test(recent)) { panelAuto[k] = true; panelOpen[k] = true; changed = true; } });
     sleepFlag();
@@ -6774,7 +6799,7 @@ body.ck-hide-fab .ck-fab{display:none}
   function linkRows(){
     cueRows = [];
     if (!type) return;
-    ROLES.forEach(role => cueLineObjs(role).forEach(o => { const t = o.text, fx = HEAR_FIX.find(([k]) => k.test(o.orig) || k.test(t)); cueRows.push({ role, text:t, orig:o.orig, added:!!o.added, items:[], st:"open", hear:fx ? fx[1] : hearRe(t) }); }));
+    ROLES.forEach(role => cueLineObjs(role).forEach(o => { const t = o.text, fx = HEAR_FIX.find(([k]) => k.test(o.orig) || k.test(t)); cueRows.push({ role, text:t, orig:o.orig, added:!!o.added, items:[], st:"open", hear:fx ? fx[1] : withSyn(hearRe(t)) }); }));
     liveItems.forEach(it => {
       it.row = null; if (it.refusal) return;
       let re = LINK[it.id];
@@ -7163,7 +7188,7 @@ body.ck-hide-fab .ck-fab{display:none}
       why:"Why: saying the doctor directed them for a clinical need documents why each radiograph was taken. Tip: name the type and area, like \"two bitewings and a PA of number 30\".", subs:[
       { n:"Radiographs", say:"\"as directed by the doctor, based upon clinical need, the following radiographs were taken: two bitewings and a PA of number 30\"",
         ex:"As directed by the doctor, based upon clinical need, the following radiographs were taken: two bitewings and a PA of #30",
-        live:t => { const w = cxWin(t, /\b(?:following )?(?:radiographs|x-?rays) (?:were )?taken:?|\bwe took:?/i, 90); return w ? "As directed by the doctor, based upon clinical need, the following radiographs were taken: " + cxTidy(w) : ""; } }] },
+        live:t => { const w = cxWin(t, /\b(?:following )?(?:radiographs|x-?rays|films|images) (?:were )?taken:?|\b(?:we|I) took:?/i, 90); return w ? "As directed by the doctor, based upon clinical need, the following radiographs were taken: " + cxTidy(w) : ""; } }] },
     { re:/^Steri-pack/i, open:/\bsteri|sterilization|autoclave/i, sayLine:"Say the month and date, then run-packet: \"steri-pack December 14th, 2-1\"",
       why:"Best-practice layout: the month and date out loud, then the autoclave run number that day, a dash, and the packet number. \"December 14th, 2-1\" means the 2nd run that day, packet 1. Sterilization tracking is best practice and highly recommended as a form of infection control compliance.", subs:[
       { n:"Sterilization pack", say:"\"steri-pack December 14th, 2-1\" (month and date, then run-packet)", ex:"Steri-pack (autoclave lot number): December 14th, 2-1",
@@ -7204,9 +7229,9 @@ body.ck-hide-fab .ck-fab{display:none}
       { n:"Tooth number(s)", say:"\"tooth number 30\"", ex:"Tooth number(s) and findings: #30", live:t => { const s = cxTeeth(t); return s.length ? "Tooth number(s) and findings: " + s.join(", ") : ""; } }] },
     { re:/^Patient tolerance/i, open:/\btolerat/i, subs:[
       { n:"Tolerance", say:"\"patient tolerated the procedure well\"", ex:"Patient's experience and tolerance: Patient tolerated the procedure well.",
-        live:t => /\btolerated (the )?(procedure|treatment|it)? ?well/i.test(t) ? "Patient's experience and tolerance: Patient tolerated the procedure well." : (w => w ? "Patient's experience and tolerance: " + w : "")(cxWin(t, /\btolerat\w*/i)) }] },
-    { re:/^Complications/i, open:/\bcomplication/i, subs:[
-      { n:"Complications", say:"\"no complications\"", ex:"Complications, limitations or unexpected findings: None", live:t => /\bno complications?\b/i.test(t) ? "Complications, limitations or unexpected findings: None" : (w => w ? "Complications, limitations or unexpected findings: " + w : "")(cxWin(t, /\bcomplications?/i)) }] },
+        live:t => /\btolerated (the )?(procedure|treatment|it)? ?well/i.test(t) ? "Patient's experience and tolerance: Patient tolerated the procedure well." : (w => w ? "Patient's experience and tolerance: " + w : "")(cxWin(t, /\btolerat\w*|\bpatient (?:did|handled (?:it|that|everything)) (?=(?:very |really )?(?:well|great|fine))/i)) }] },
+    { re:/^Complications/i, open:/\bcomplication|uneventful|without incident|went (?:very )?(?:well|smoothly)/i, subs:[
+      { n:"Complications", say:"\"no complications\"", ex:"Complications, limitations or unexpected findings: None", live:t => /\bno complications?\b|\b(?:procedure|treatment|everything|it) (?:was uneventful|went (?:very )?(?:well|smoothly))|\bwithout (?:incident|complications?)/i.test(t) ? "Complications, limitations or unexpected findings: None" : (w => w ? "Complications, limitations or unexpected findings: " + w : "")(cxWin(t, /\bcomplications?/i)) }] },
     { re:/^Expected post-op/i, open:/\bpost-? ?op/i, subs:[
       { n:"What to expect", say:"\"post-op: sore for a few days, soft foods\"", ex:"Expected post-op course and instructions given: soreness for a few days, soft diet",
         live:t => { const w = cxWin(t, /\bpost-? ?op(?:erative)?(?: course| instructions?)?/i); return w ? "Expected post-op course and instructions given: " + w : ""; } },
@@ -7300,7 +7325,7 @@ body.ck-hide-fab .ck-fab{display:none}
           return m ? "Healing abutment placed: " + m[1] + " mm diameter x " + m[2] + " mm height" : (w => "Healing abutment placed" + (w ? ": " + w : ""))(cxWin(t, /\bhealing (?:cap|abutment)(?: placed)?/i, 80)); } },
       { n:"Cover screw", need:{ stage:"two" }, say:"\"cover screw placed\" (two-stage)", ex:"Cover screw placed (two-stage)", live:t => /\bcover screw\b/i.test(t) ? "Cover screw placed (two-stage)" : "" }] },
     { re:/^Procedure:/i, subs:[
-      { n:"Each step", say:"say each step as you do it: \"rubber dam placed\", \"composite A2 placed and cured\"", ex:"PROCEDURE: one line per step, in the order said (no anesthetic details here)" }] }
+      { n:"Each step", say:"say each step as you do it: \"rubber dam placed\", \"composite A2 placed and cured\"", ex:"PROCEDURE: related steps share a line, in the order said (no anesthetic details here)" }] }
   ];
   // ---- Choices that shape the later cues (Nick, Dec 19): implant stage and access method. Set by voice or by tapping.
   // Tissue punch -> no sutures; one-stage -> healing cap; two-stage -> cover screw.
@@ -7481,6 +7506,13 @@ body.ck-hide-fab .ck-fab{display:none}
     if (liveRefusal) {
       const ul = group("If treatment is declined", "also");
       liveItems.filter(it => it.refusal).forEach(it => ul.appendChild(makeRow(it.label, it.req, it.st, showMiss && miss.has(it.id), "", () => { it.st = nextSt(it.st); it.auto = false; renderLive(); refreshStopWarn(); })));
+    }
+    if (partsOf(type).some(isAtenType)) {
+      const ul = group("Optional, End of Visit", "also");
+      const li = makeRow("Treatment differed from the plan?", false, devSt, false, "", () => { devSt = nextSt(devSt); renderLive(); });
+      const say = document.createElement("span"); say.className = "lsay";
+      say.textContent = "If so, say \"deviation from the plan\", then what it was, why, and what was done. If not, skip it.";
+      (li.querySelector(".ltxt") || li).appendChild(say); ul.appendChild(li);
     }
     if (strN) { const ov = document.createElement("div"); ov.className = "cxoverall"; const lab = document.createElement("b"); lab.textContent = "Strength of Data";
       const inf = document.createElement("span"); inf.className = "info"; inf.tabIndex = 0; inf.textContent = "i";
@@ -8089,13 +8121,14 @@ body.ck-hide-fab .ck-fab{display:none}
   // then the chart note written for the same doctor right after it.
   let resultsTimer = null, resultsRun = 0;
   // The note writer lists important things it did not hear under this heading, after the note. They are shown apart and never copied.
-  const CHECK_HEAD = /^[ \t*_#-]*CHECK BEFORE SIGNING\b[^\n]*$/im;
+  const CHECK_HEAD = /^[ \t*_#-]*(?:CHECK BEFORE SIGNING|MEDICAL LEGAL CONSIDERATIONS OF MISSING INFORMATION)\b[^\n]*$/im;
+  const CHECK_NOTE = /^For your review only\b/i;  // the disclaimer under the heading isn't an item
   function splitChecks(t){
     t = String(t || ""); const m = t.match(CHECK_HEAD); if (!m) return { note: t, checks: [] };
-    return { note: t.slice(0, m.index).replace(/[\s_\-–—]+$/, "") + "\n", checks: t.slice(m.index + m[0].length).split("\n").map(x => x.replace(/\\([#*_\-.()\[\]])/g, "$1").replace(/^[\s•●○*_\-–—]+|[\s*_]+$/g, "")).filter(Boolean) };
+    return { note: t.slice(0, m.index).replace(/[\s_\-–—]+$/, "") + "\n", checks: t.slice(m.index + m[0].length).split("\n").map(x => x.replace(/\\([#*_\-.()\[\]])/g, "$1").replace(/^[\s•●○*_\-–—]+|[\s*_]+$/g, "")).filter(x => x && !CHECK_NOTE.test(x)) };
   }
   window.__splitChecks = splitChecks;
-  function showChecks(list){ const u = $("noteChecksL"); u.replaceChildren(...list.map(x => { const li = document.createElement("li"); li.textContent = x; return li; })); $("noteChecks").classList.toggle("hidden", !list.length); }
+  function showChecks(list){ const u = $("noteChecksL"); u.replaceChildren(...list.map(x => { const li = document.createElement("li"); li.textContent = x; return li; })); $("noteChecks").classList.toggle("hidden", !list.length || !!(window.__missingOff && window.__missingOff())); }
   function syncCopy(){ $("copyNoteBtn").disabled = !$("noteText").value || !$("noteOk").checked; }
   const RESULTS_EVERY_MS = 20000, RESULTS_MAX_TRIES = 45; // about 15 minutes
   // Speed (Dec 21): look every 5 s while the transcript and note are normally made (first 6 min), then every 20 s, for 15 min in all.
@@ -9189,8 +9222,8 @@ body.ck-hide-fab .ck-fab{display:none}
   // consent are bullets set apart by a blank line; never "Not stated" or any other placeholder, and a
   // heading with nothing under it is left out.
   function noteParts(t){
-    const SEC = /^[A-Z]\s*[-–—]\s*[A-Z][A-Z \/&]+$/, SUB = /^(SUBJECTIVE|OBJECTIVE|PROCEDURE|SURGICAL MATERIAL IDENTIFIERS|OPTIONS DISCUSSED|INFORMED CONSENT|INFORMED REFUSAL):?$/;
-    const APART = /^(Diagnosis to justify treatment|Diagnosis and rationale for treatment|Consent \(risks|Next visit)/i, OPT = /^Option \d+\b/i, OPTD = /^(Risks|Benefits|Pros|Cons)\b[^:]{0,40}:/i;
+    const SEC = /^[A-Z]\s*[-–—]\s*[A-Z][A-Z \/&]+$/, SUB = /^(SUBJECTIVE|OBJECTIVE|PROCEDURE|SURGICAL MATERIAL IDENTIFIERS|OPTIONS DISCUSSED|INFORMED CONSENT|INFORMED REFUSAL|DESCRIPTION OF DEVIATION OF PLAN):?$/;
+    const APART = /^(Diagnosis to justify treatment|Diagnosis and rationale for treatment|Consent \(risks|Next visit)/i, OPT = /^(?:Option \d+\b|\d+\)\s+\S)/i, OPTD = /^(Risks|Benefits|Pros|Cons)\b[^:]{0,40}:/i;
     const EMPTY = /:\s*\(?\s*(not stated|not mentioned|not discussed|not addressed|not documented|not recorded|not provided|not specified|none stated|none mentioned|n\/a|unknown)\s*\)?\.?\s*$/i;
     const header = [], sections = [];
     for (const raw of String(t || "").replace(/\r/g, "").split("\n")) {
@@ -9201,7 +9234,8 @@ body.ck-hide-fab .ck-fab{display:none}
       if (/^[A-Z][^:]{0,90}:$/.test(s) || EMPTY.test(s)) continue;
       if (!sections.length) { header.push(s); continue; }
       const its = sections[sections.length - 1].items, pv = its[its.length - 1] || {};
-      its.push({ line: s, apart: APART.test(s), opt: OPT.test(s), nest: OPTD.test(s) && !!(pv.opt || pv.nest) });
+      const inOpts = /^OPTIONS DISCUSSED/.test((its.filter(x => x.sub).pop() || {}).sub || "");
+      its.push({ line: s, apart: APART.test(s), opt: inOpts && OPT.test(s), nest: OPTD.test(s) && !!(pv.opt || pv.nest) });
     }
     for (const sec of sections) sec.items = sec.items.filter((it, i) => it.line || (sec.items.slice(i + 1).find(n => n.sub || n.line) || {}).line);
     // The procedure line (first line, no label) stands alone in bold above the patient's name.
@@ -9210,7 +9244,7 @@ body.ck-hide-fab .ck-fab{display:none}
   }
   function noteForPms(t){
     const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const lab = s => { const m = s.match(/^([A-Z][^:]{1,90}:)(\s.*|)$/); return (m ? "<b>" + esc(m[1]) + "</b>" + esc(m[2]) : esc(s)).split("(Recommended)").join('<b><span style="background-color:#fff2a8">(Recommended)</span></b>'); };
+    const lab = (s, opt) => { const m = opt ? s.match(/^(.*?\.)(\s+\S.*)$/) || [s, s, ""] : s.match(/^([A-Z][^:]{1,90}:|#\d[^:]{0,60}:)(\s.*|)$/); return (m ? "<b>" + esc(m[1]) + "</b>" + esc(m[2]) : esc(s)).split("(Recommended)").join('<b><span style="background-color:#fff2a8">(Recommended)</span></b>'); };
     // Same spacing as the Google Doc note (Nick, KAT-05), and the doctor's Note Style: bullets, or paragraphs without bullets.
     const ds = $("destSelect"); let ns = ""; try { ns = localStorage.getItem("katahdin.noteStyle." + (ds && ds.selectedIndex > 0 ? ds.options[ds.selectedIndex].text.trim() : "")) || ""; } catch (e) {}
     const bul = ns !== "np" && ns !== "1p";
@@ -9232,9 +9266,9 @@ body.ck-hide-fab .ck-fab{display:none}
         // Diagnosis and next visit stand apart, and so does whatever follows the options.
         if (it.apart || (was && !it.opt && !it.nest)) { close(); gap(); }
         was = !!(it.opt || it.nest);
-        if (!bul) { h.push('<p style="' + LN + (it.nest ? ";margin-left:18pt" : "") + '">' + lab(it.line) + "</p>"); p.push((it.nest ? "   " : "") + it.line); }
-        else if (it.nest && li) { if (!sub) { h.push('<ul style="list-style-type:circle;margin:0">'); sub = true; } h.push('<li style="' + LN + '">' + lab(it.line) + "</li>"); p.push("   ◦ " + it.line); }
-        else { shut(); if (!open) { h.push('<ul style="list-style-type:disc;margin:0">'); open = true; } h.push('<li style="' + LN + '">' + lab(it.line)); li = true; p.push("• " + it.line); }
+        if (!bul) { h.push('<p style="' + LN + (it.nest ? ";margin-left:18pt" : "") + '">' + lab(it.line, it.opt) + "</p>"); p.push((it.nest ? "   " : "") + it.line); }
+        else if (it.nest && li) { if (!sub) { h.push('<ul style="list-style-type:circle;margin:0">'); sub = true; } h.push('<li style="' + LN + '">' + lab(it.line, it.opt) + "</li>"); p.push("   ◦ " + it.line); }
+        else { shut(); if (!open) { h.push('<ul style="list-style-type:disc;margin:0">'); open = true; } h.push('<li style="' + LN + '">' + lab(it.line, it.opt)); li = true; p.push("• " + it.line); }
         if (it.apart) { close(); gap(); }
       }
       close();
@@ -13692,36 +13726,41 @@ a.btn.up-link[aria-disabled]{opacity:.85!important}
 (function(){
   const $ = id => document.getElementById(id);
   const doc = () => { const d = $("destSelect"); return d && d.selectedIndex > 0 ? d.options[d.selectedIndex].text.trim() : ""; };
-  const K_CDT = n => "katahdin.cdtLine." + n, K_NS = n => "katahdin.noteStyle." + n;
+  const K_CDT = n => "katahdin.cdtLine." + n, K_NS = n => "katahdin.noteStyle." + n, K_MI = n => "katahdin.missingInfo." + n;
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const cdtOn = () => { const n = doc(); return !!n && get(K_CDT(n)) === "1"; };
   const style = () => { const n = doc(); const v = n ? get(K_NS(n)) : null; return v === "np" || v === "1p" ? v : "bullets"; };
+  const miOff = () => { const n = doc(); return !!n && get(K_MI(n)) === "0"; };
+  window.__missingOff = miOff;
   const SAMPLE = { off: "Extraction, erupted tooth #19; Ridge preservation bone graft #19", on: "D7140 Extraction, erupted tooth #19; D7953 Ridge preservation bone graft #19" };
 
   const row1 = document.createElement("div"); row1.className = "srow"; row1.id = "cdtRow";
   row1.innerHTML = '<label class="slabel" for="cdtOn"><b>Show CDT Codes</b><span class="info" tabindex="0" data-tip="Every chart note starts with one line naming the procedures done, worded to match CDT.&#10;&#10;Turn this on to put the CDT code in front of each procedure on that line. Codes Echo is unsure of say [confirm CDT code]. Off by default.">i</span></label><span class="sctl"><input type="checkbox" class="switch" id="cdtOn" aria-label="Show CDT Codes"></span><p class="hint smsg" id="cdtMsg"></p>';
   const row2 = document.createElement("div"); row2.className = "srow"; row2.id = "nsRow";
-  row2.innerHTML = '<label class="slabel" for="nsSel"><b>Note Style</b><span class="info" tabindex="0" data-tip="How the lines under each chart note heading are laid out.&#10;&#10;Bullet Points: one step per bullet (default).&#10;Several Paragraphs: one step per line, no bullets.&#10;One Paragraph: the steps run together as one paragraph.">i</span></label><span class="sctl"><select id="nsSel" style="width:auto" aria-label="Note Style"><option value="bullets">Bullet Points</option><option value="np">Several Paragraphs</option><option value="1p">One Paragraph</option></select></span>';
+  row2.innerHTML = '<label class="slabel" for="nsSel"><b>Note Style</b><span class="info" tabindex="0" data-tip="How the lines under each chart note heading are laid out.&#10;&#10;Bullet Points: one stage per bullet, related steps together (default).&#10;Several Paragraphs: one stage per line, no bullets.&#10;One Paragraph: the steps run together as one paragraph.">i</span></label><span class="sctl"><select id="nsSel" style="width:auto" aria-label="Note Style"><option value="bullets">Bullet Points</option><option value="np">Several Paragraphs</option><option value="1p">One Paragraph</option></select></span>';
+  const row3 = document.createElement("div"); row3.className = "srow"; row3.id = "miRow";
+  row3.innerHTML = '<label class="slabel" for="miOn"><b>Missing Information</b><span class="info" tabindex="0" data-tip="After each chart note, lists medical legal items Echo did not hear, for your review.&#10;&#10;It is not part of the note and is never copied. On by default.">i</span></label><span class="sctl"><input type="checkbox" class="switch" id="miOn" aria-label="Missing Information"></span>';
   const anchor = $("tplRow") || $("awRow");
-  if (anchor) anchor.after(row1, row2); else { const s = document.querySelector('.kx-slot[data-slot="prefs"]'); if (s) s.append(row1, row2); }
+  if (anchor) anchor.after(row1, row2, row3); else { const s = document.querySelector('.kx-slot[data-slot="prefs"]'); if (s) s.append(row1, row2, row3); }
 
   function show(){
     const n = doc(), c = $("cdtOn"), s = $("nsSel"), m = $("cdtMsg");
-    c.disabled = s.disabled = !n;
+    c.disabled = s.disabled = $("miOn").disabled = !n; $("miOn").checked = !miOff();
     c.checked = cdtOn(); s.value = style();
     m.textContent = !n ? "Choose a Provider to see this doctor's setting." : "First line of each note: " + (c.checked ? SAMPLE.on : SAMPLE.off);
   }
   $("cdtOn").addEventListener("change", e => { const n = doc(); if (!n) return; set(K_CDT(n), e.target.checked ? "1" : "0"); show(); });
   $("nsSel").addEventListener("change", e => { const n = doc(); if (!n) return; set(K_NS(n), e.target.value); show(); });
+  $("miOn").addEventListener("change", e => { const n = doc(); if (!n) return; set(K_MI(n), e.target.checked ? "1" : "0"); show(); $("noteChecks").classList.toggle("hidden", miOff() || !$("noteChecksL").children.length); });
   const d = $("destSelect"); if (d) d.addEventListener("change", show);
-  window.addEventListener("storage", e => { if (e.key && /^katahdin\.(cdtLine|noteStyle|doctor)\b/.test(e.key)) show(); });
+  window.addEventListener("storage", e => { if (e.key && /^katahdin\.(cdtLine|noteStyle|missingInfo|doctor)\b/.test(e.key)) show(); });
   document.addEventListener("click", e => { if (e.target.closest && e.target.closest('[data-kx="prefs"],#kxRail .kx-item')) setTimeout(show, 0); }, true);
   show();
 
   // Add the tags to every file name the page makes (recordings and uploaded transcripts).
   let base = window.__hfPrefix;
-  window.__noteTags = () => (cdtOn() ? "[CDT on] " : "") + (style() === "bullets" ? "" : "[NS " + style() + "] ");
+  window.__noteTags = () => (cdtOn() ? "[CDT on] " : "") + (style() === "bullets" ? "" : "[NS " + style() + "] ") + (miOff() ? "[MI off] " : "");
   const wrap = () => { const p = base ? base() : ""; return p ? p + window.__noteTags() : (doc() ? window.__noteTags() : ""); };
   Object.defineProperty(window, "__hfPrefix", { configurable: true, get: () => wrap, set: f => { base = f; } });
 })();

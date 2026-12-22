@@ -587,23 +587,21 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 #lawWarn #lwBack{background:#fff;color:#0b0b0b;border:2px solid #fff}
 #lawWarn #lwGo{background:#d0021b;color:#fff;border:2px solid #ff3b3b}
 #lawWarn #lwGo:hover{background:#a80016}
-/* KAT-31: missing signed consent form. Solid red and larger, so it can't be mistaken for any other warning. */
-#icWarn{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;padding:14px;background:rgba(40,0,4,.86);overflow:auto}
+/* Missing signed consent form: a calm reminder in the page's own colors, light or dark. */
+#icWarn{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;padding:14px;background:rgba(12,26,21,.55);overflow:auto}
 #icWarn[hidden],#icWarn [hidden]{display:none!important}
-#icWarn .ic-wrap{width:100%;max-width:600px;margin:auto}
-#icWarn .ic-box{background:#a50012;color:#fff;border:6px solid #fff;border-radius:18px;padding:26px 24px 22px;box-shadow:0 0 0 8px #a50012,0 24px 70px rgba(0,0,0,.7);text-align:center}
-#icWarn .ic-icon{width:78px;height:78px;margin:0 auto 12px;border-radius:50%;background:#fff;color:#a50012;display:grid;place-items:center;font:900 3.2rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-#icWarn h3{margin:0 0 12px;color:#fff;font-size:clamp(1.45rem,5.4vw,2rem);line-height:1.15;font-weight:900;letter-spacing:.02em;text-transform:uppercase}
-#icWarn p{margin:0 0 10px;color:#fff;font-size:1.06rem;line-height:1.45}
-#icWarn #icMsg{font-size:1.24rem}
-#icWarn .ic-acts{display:flex;flex-direction:column;gap:14px;margin-top:18px}
-#icWarn .ic-acts button{border-radius:999px;padding:14px 18px;font-weight:800;font-size:1.05rem;cursor:pointer}
-#icWarn #icBack{background:#fff;color:#7d000d;border:2px solid #fff}
-#icWarn #icGo{background:transparent;color:#fff;border:2px solid #fff;font-size:.96rem}
-#icWarn #icGo:hover{background:#7d000d}
-#icWarn button:focus-visible{outline:4px solid #ffe27a;outline-offset:3px}
-#icWarn .ic-tip{margin:20px 6px 0;text-align:center;font-size:.9rem;color:#fff}
-.stopwarn .icrow{border-left:5px solid #d0021b!important;padding-left:10px}
+#icWarn .ic-wrap{width:100%;max-width:460px;margin:auto}
+#icWarn .ic-box{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-top:5px solid #f28c28;border-radius:16px;padding:22px 22px 18px;box-shadow:0 16px 44px rgba(0,0,0,.28);text-align:center}
+#icWarn h3{margin:0 0 8px;color:var(--ink);font-size:1.25rem;line-height:1.3;font-weight:700}
+#icWarn p{margin:0 0 8px;color:var(--ink);font-size:1rem;line-height:1.5}
+#icWarn .ic-acts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+#icWarn .ic-acts button{font:inherit;border-radius:999px;padding:12px 18px;font-weight:700;font-size:1rem;cursor:pointer}
+#icWarn #icBack{background:linear-gradient(90deg,var(--go));color:#0f1a15;border:0}
+#icWarn #icGo{background:transparent;color:var(--ink);border:1px solid var(--muted);font-weight:600}
+#icWarn #icGo:hover{background:color-mix(in srgb,var(--ink) 8%,var(--surface))}
+#icWarn button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#icWarn .ic-tip{margin:14px 0 0;font-size:.86rem;color:var(--muted)}
+.stopwarn .icrow{border-left:4px solid #f28c28!important;padding-left:10px}
 .stopwarn .icrow .icnote{display:block;clear:both;margin:10px 0 2px}
 .cs-table th:nth-child(3),.cs-table tr[data-key] td:nth-child(3){display:none}
 .cs-table .cs-lock{display:none}
@@ -1575,7 +1573,7 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
   <a class="kx-home" id="kxHome" href="https://toothdoc17-ui.github.io/" aria-label="Back to the Katahdin main menu"><span aria-hidden="true">&#8962;</span> Main Menu</a>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer so it's always one click away.&#10;&#10;In Chrome, press Ctrl+D (Cmd+D on a Mac)."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" fill="currentColor"/></svg>Bookmark</span>
-  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.64</small></h1>
+  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.65</small></h1>
 </header>
 <main class="stack">
   <section class="docpick" id="docPick" aria-labelledby="docPickL">
@@ -1981,7 +1979,7 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
       <span class="sctl"><input type="checkbox" class="switch" id="cueOn" checked></span>
     </label>
     <div class="srow" id="consentRow">
-      <label class="slabel" for="consentStop"><b>Missing Consent Form</b><span class="tag">Default: Warn</span><span class="info" tabindex="0" data-tip="What happens at Stop when no signed informed consent form was confirmed for the procedure.&#10;&#10;Warn: a red warning shows, and you can still choose to save.&#10;&#10;Block: the recording can't be saved until the consent item is checked.&#10;&#10;Applies to procedure visits, not exams or consults.">i</span></label>
+      <label class="slabel" for="consentStop"><b>Missing Consent Form</b><span class="tag">Default: Warn</span><span class="info" tabindex="0" data-tip="What happens at Stop when no signed informed consent form was confirmed for the procedure.&#10;&#10;Warn: a reminder shows, and you can still choose to save.&#10;&#10;Block: the recording can't be saved until the consent item is checked.&#10;&#10;Applies to procedure visits, not exams or consults.">i</span></label>
       <span class="sctl"><select id="consentStop" aria-label="Missing consent form"><option value="warn" selected>Warn</option><option value="block">Block</option></select></span>
     </div>
     <label class="srow" for="skipOn">
@@ -7917,17 +7915,17 @@ body.ck-hide-fab .ck-fab{display:none}
     w.hidden = false; setTimeout(() => $("lwBack").focus(), 30);
   }
   function stopWarnLeft(){ return missingReq().filter(x => !adResolved(x.id)).length; }
-  // KAT-31 (Nick, Dec 22 2026): a missing signed consent form gets its own, stronger warning. Warn: saving stays possible, on purpose.
+  // KAT-31 (Nick, Dec 22 2026): a missing signed consent form gets its own reminder. Warn: saving stays possible, on purpose.
   // Block: no way past it until the item is checked.
   function icMissing(){ const i = icItem(); if (!i || i.st === "done") return false; return icBlock() || !(i.st === "na" || adResolved("c_wr")); }
   function consentWarn(go){
     let w = $("icWarn");
     if (!w) {
-      w = document.createElement("div"); w.id = "icWarn"; w.setAttribute("role", "alertdialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-labelledby", "icTitle"); w.setAttribute("aria-describedby", "icMsg"); w.hidden = true;
-      w.innerHTML = `<div class="ic-wrap"><div class="ic-box"><div class="ic-icon" aria-hidden="true">!</div><h3 id="icTitle">Informed Consent Not Confirmed</h3>
-        <p id="icMsg"><b>No signed informed consent form has been confirmed for this procedure.</b></p><p id="icPart"></p><p id="icMode"></p>
-        <div class="ic-acts"><button type="button" id="icBack">Go Back and Confirm Consent</button><button type="button" id="icGo">Save without informed consent confirmed</button></div></div>
-        <p class="ic-tip">You can change this setting: Menu &gt; Recorder Settings &gt; Missing Consent Form (Warn or Block).</p></div>`;
+      w = document.createElement("div"); w.id = "icWarn"; w.setAttribute("role", "alertdialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-labelledby", "icTitle"); w.setAttribute("aria-describedby", "icMsg icMode"); w.hidden = true;
+      w.innerHTML = `<div class="ic-wrap"><div class="ic-box"><h3 id="icTitle">Was the Consent Form Signed?</h3>
+        <p id="icMsg"></p><p id="icMode"></p>
+        <div class="ic-acts"><button type="button" id="icBack">Go Back and Confirm</button><button type="button" id="icGo">Save Without Confirming</button></div>
+        <p class="ic-tip">To change this reminder: Menu &gt; Recorder Settings &gt; Missing Consent Form.</p></div></div>`;
       document.body.appendChild(w);
       w.addEventListener("keydown", e => {
         if (e.key === "Escape") { e.preventDefault(); $("icBack").click(); }
@@ -7935,9 +7933,8 @@ body.ck-hide-fab .ck-fab{display:none}
       });
     }
     const blk = icBlock(), heard = liveFinal + " " + livePartial, sg = icSaid(heard), aq = icAsked(heard);
-    $("icPart").textContent = sg && !aq ? "Echo heard that the form was signed, but not that the patient had an opportunity to ask questions before signing." : !sg && aq ? "Echo heard that the patient could ask questions, but not that the form was signed." : "";
-    $("icPart").hidden = !$("icPart").textContent;
-    $("icMode").textContent = blk ? "This recording can't be saved until the consent item is checked. It is paused, and nothing is lost." : "Confirm it now, or choose to save without it.";
+    $("icMsg").textContent = sg && !aq ? "Echo heard that the form was signed, but not that the patient had an opportunity to ask questions before signing." : !sg && aq ? "Echo heard that the patient could ask questions, but not that the form was signed." : "Echo didn't hear that the patient signed the consent form for this procedure.";
+    $("icMode").textContent = blk ? "Please check the consent item to save. The recording is paused, and nothing is lost." : "You can confirm it now or save without it.";
     $("icGo").hidden = blk;
     $("icBack").onclick = () => { w.hidden = true; const r = document.querySelector("#stopWarnList .icrow"); if (r) { r.scrollIntoView({ behavior:"smooth", block:"center" }); const b = r.querySelector(".adadd"); if (b) b.focus({ preventScroll:true }); } };
     $("icGo").onclick = () => { if (icBlock()) return; w.hidden = true; go(); };

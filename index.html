@@ -134,7 +134,7 @@ a.btn{display:inline-block;text-decoration:none;line-height:1.3}
 .uimode-opts button[aria-checked="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface));box-shadow:inset 0 0 0 1px var(--accent)}
 @media (max-width:600px){.uimode-opts{grid-template-columns:1fr}}
 /* What each mode hides (Nick, Dec 16). New features show only in Legal Bulletproof until added to Chart Smart. */
-body.ui-simple label.srow[for="liveOn"],body.ui-simple label.srow[for="cueOn"],body.ui-simple #cmdRow,
+body.ui-simple label.srow[for="liveOn"],body.ui-simple label.srow[for="cueOn"],body.ui-simple #consentRow,body.ui-simple #cmdRow,
 body:not(.ui-advanced) label.srow[for="skipOn"],body:not(.ui-advanced) #snRow,body:not(.ui-advanced) #snFreqRow,body:not(.ui-advanced) #rcRow,body:not(.ui-advanced) #sdRow,
 body:not(.ui-advanced) .dxbtn,body:not(.ui-advanced) .dxrow,body:not(.ui-advanced) #cueSetOpen,body:not(.ui-advanced) #cuePrint{display:none!important}
 .srow[hidden]{display:none!important}
@@ -587,6 +587,24 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 #lawWarn #lwBack{background:#fff;color:#0b0b0b;border:2px solid #fff}
 #lawWarn #lwGo{background:#d0021b;color:#fff;border:2px solid #ff3b3b}
 #lawWarn #lwGo:hover{background:#a80016}
+/* KAT-31: missing signed consent form. Solid red and larger, so it can't be mistaken for any other warning. */
+#icWarn{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;padding:14px;background:rgba(40,0,4,.86);overflow:auto}
+#icWarn[hidden],#icWarn [hidden]{display:none!important}
+#icWarn .ic-wrap{width:100%;max-width:600px;margin:auto}
+#icWarn .ic-box{background:#a50012;color:#fff;border:6px solid #fff;border-radius:18px;padding:26px 24px 22px;box-shadow:0 0 0 8px #a50012,0 24px 70px rgba(0,0,0,.7);text-align:center}
+#icWarn .ic-icon{width:78px;height:78px;margin:0 auto 12px;border-radius:50%;background:#fff;color:#a50012;display:grid;place-items:center;font:900 3.2rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#icWarn h3{margin:0 0 12px;color:#fff;font-size:clamp(1.45rem,5.4vw,2rem);line-height:1.15;font-weight:900;letter-spacing:.02em;text-transform:uppercase}
+#icWarn p{margin:0 0 10px;color:#fff;font-size:1.06rem;line-height:1.45}
+#icWarn #icMsg{font-size:1.24rem}
+#icWarn .ic-acts{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+#icWarn .ic-acts button{border-radius:999px;padding:14px 18px;font-weight:800;font-size:1.05rem;cursor:pointer}
+#icWarn #icBack{background:#fff;color:#7d000d;border:2px solid #fff}
+#icWarn #icGo{background:transparent;color:#fff;border:2px solid #fff;font-size:.96rem}
+#icWarn #icGo:hover{background:#7d000d}
+#icWarn button:focus-visible{outline:4px solid #ffe27a;outline-offset:3px}
+#icWarn .ic-tip{margin:20px 6px 0;text-align:center;font-size:.9rem;color:#fff}
+.stopwarn .icrow{border-left:5px solid #d0021b!important;padding-left:10px}
+.stopwarn .icrow .icnote{display:block;clear:both;margin:10px 0 2px}
 .cs-table th:nth-child(3),.cs-table tr[data-key] td:nth-child(3){display:none}
 .cs-table .cs-lock{display:none}
 .cxadd{display:inline-flex;align-items:center;gap:4px}
@@ -1557,7 +1575,7 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
   <a class="kx-home" id="kxHome" href="https://toothdoc17-ui.github.io/" aria-label="Back to the Katahdin main menu"><span aria-hidden="true">&#8962;</span> Main Menu</a>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer so it's always one click away.&#10;&#10;In Chrome, press Ctrl+D (Cmd+D on a Mac)."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" fill="currentColor"/></svg>Bookmark</span>
-  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.63</small></h1>
+  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.64</small></h1>
 </header>
 <main class="stack">
   <section class="docpick" id="docPick" aria-labelledby="docPickL">
@@ -1962,6 +1980,10 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
       <span class="slabel"><b>Cue Cards</b><span class="tag">Default: on</span><span class="info" tabindex="0" data-tip="A checklist for each visit: what to ask, what to say out loud, and what must be covered.&#10;&#10;Items check off as they're heard. Turn this off to show just the recorder.">i</span></span>
       <span class="sctl"><input type="checkbox" class="switch" id="cueOn" checked></span>
     </label>
+    <div class="srow" id="consentRow">
+      <label class="slabel" for="consentStop"><b>Missing Consent Form</b><span class="tag">Default: Warn</span><span class="info" tabindex="0" data-tip="What happens at Stop when no signed informed consent form was confirmed for the procedure.&#10;&#10;Warn: a red warning shows, and you can still choose to save.&#10;&#10;Block: the recording can't be saved until the consent item is checked.&#10;&#10;Applies to procedure visits, not exams or consults.">i</span></label>
+      <span class="sctl"><select id="consentStop" aria-label="Missing consent form"><option value="warn" selected>Warn</option><option value="block">Block</option></select></span>
+    </div>
     <label class="srow" for="skipOn">
       <span class="slabel"><b>Skip Silence</b><span class="tag soon">Coming soon</span><span class="info" tabindex="0" data-tip="Smaller files and faster uploads.&#10;&#10;Recording pauses after 3 seconds of quiet and picks back up when anyone speaks. Suction and handpiece noise count as sound.">i</span></span>
       <span class="sctl"><input type="checkbox" class="switch" id="skipOn" disabled aria-label="Skip Silence (coming soon)"></span>
@@ -3008,11 +3030,12 @@ body.ck-hide-fab .ck-fab{display:none}
                  ATEN: [["A", "A - Assessment"], ["T", "T - Treatment"], ["E", "E - Evaluation"], ["N", "N - Next Appointment"]] };
   // The standard layouts the note writer (Zapier WF1/WF2) uses today, Dec 17 2026. [sub-heading, lines]
   const DEF_HEAD = ["Patient Name", "Date of Service", "Provider", "Hygienist", "Assistant", "Appointment Type", "Voice recording and AI utilization consent", "Steri-pack (autoclave lot number: MM.DD.YY, #-#)"];
+  const IC_TPL = ["Informed consent form for the procedure signed by the patient and on file", "Opportunity to ask questions regarding the contents of the consent form before signing"];
   const DEF = {
     ATEN: { A: [["SUBJECTIVE", ["Medical history changes", "Medications", "Allergies"]],
                 ["OBJECTIVE", ["Vitals (BP, HR)", "Extraoral and intraoral findings", "Tooth number(s) and findings, including normal findings that matter", "Radiographs taken and findings"]],
                 ["", ["Diagnosis and rationale for treatment"]],
-                ["INFORMED CONSENT", ["Risks, benefits and alternatives discussed, including no treatment", "What could happen if treatment is delayed or declined", "Questions, understanding and patient's decision", "Consent: verbal, written, or both"]],
+                ["INFORMED CONSENT", ["Risks, benefits and alternatives discussed, including no treatment", "What could happen if treatment is delayed or declined", "Questions, understanding and patient's decision", "Consent: verbal, written, or both", ...IC_TPL]],
                 ["INFORMED REFUSAL (only if treatment was declined)", ["What was recommended, risks of declining, patient's reason and understanding"]]],
             T: [["", ["Site verification (tooth or site confirmed before starting)", "LA"]], ["PROCEDURE", ["One line per step, in the order done, with the materials used"]]],
             E: [["", ["Patient's experience and tolerance", "Complications, limitations or unexpected findings", "Prognosis", "Expected post-op course and instructions given (verbal, written, or both)", "Prescriptions"]]],
@@ -3033,7 +3056,7 @@ body.ck-hide-fab .ck-fab{display:none}
       sub[1].unshift(...(x.s || [])); ob[1].push(...(x.o || []));
       if (x.dx) dx[1][0] += " (" + x.dx + ")";
       // Routine hygiene: one consent line, no anesthetic or site check unless it applies.
-      if (x.lite) { con[0] = ""; con[1] = ["Consent (risks, benefits and alternatives discussed)"]; D.T[0][1] = []; D.E[0][1] = D.E[0][1].filter(l => l !== "Prognosis"); }
+      if (x.lite) { con[0] = ""; con[1] = ["Consent (risks, benefits and alternatives discussed)", ...IC_TPL]; D.T[0][1] = []; D.E[0][1] = D.E[0][1].filter(l => l !== "Prognosis"); }
       if (["fmd", "sipi", "srp"].includes(id)) D.T[0][1] = ["LA"];
       if (["orthotic-delivery", "mad-delivery", "orthotic-adjustment", "removable", "occlusal-guard"].includes(id)) D.T[0][1] = [];
       if (x.t) D.T[1][1] = [...x.t];
@@ -3489,7 +3512,7 @@ body.ck-hide-fab .ck-fab{display:none}
   const slot = n => document.querySelector('.kx-slot[data-slot="' + n + '"]');
   const row = id => { const e = $(id); return e ? (e.closest(".srow") || e) : null; };
   const put = (n, els) => els.forEach(e => { if (e) slot(n).appendChild(e); });
-  put("settings", [document.querySelector("#setupCard .uimode"), $("micRow"), row("liveOn"), row("cueOn"), row("skipOn"), $("cmdRow"), row("speakOn")]);
+  put("settings", [document.querySelector("#setupCard .uimode"), $("micRow"), row("liveOn"), row("cueOn"), $("consentRow"), row("skipOn"), $("cmdRow"), row("speakOn")]);
   /* Dec 20 (Nick): Note Templates is back, with Prompts and per-type defaults */
   put("prefs", [$("awRow"), $("vsRow"), $("tplRow"), $("atRow"), $("ccRow"), $("hfRow"), $("snRow"), $("snFreqRow"), $("rcRow"), $("sdRow")]);
   put("upload", [$("fallback"), $("iphoneAlt")]);
@@ -5100,7 +5123,7 @@ body.ck-hide-fab .ck-fab{display:none}
       ],
       doctor: [
         "Diagnosis and rationale for treatment",
-        "Consent: say the risks, benefits and alternatives for this procedure, including no treatment and what could happen if they wait (tap List for this type's risks), answer questions, then say \"verbal consent given\" and \"consent form signed\"",
+        "Consent: say the risks, benefits and alternatives for this procedure, including no treatment and what could happen if they wait (tap List for this type's risks), answer questions, then say \"verbal consent given\"",
         "Wash your hands and glove up, and say it out loud so the patient hears: \"I'm washing my hands and putting on fresh gloves\"",
         "Site check: say \"tooth number __ confirmed with the patient, chart and x-ray\" before starting",
         "Say \"topical applied\" before injecting",
@@ -5239,7 +5262,7 @@ body.ck-hide-fab .ck-fab{display:none}
     ],
     doctor: [
       "Diagnosis and rationale for treatment",
-      "Consent: how the orthotic works, expected adjustment period, risks (bite changes, soreness); patient agrees; say \"verbal consent given\" and \"consent form signed\"",
+      "Consent: how the orthotic works, expected adjustment period, risks (bite changes, soreness); patient agrees; say \"verbal consent given\"",
       "Wash your hands and glove up, and say it out loud so the patient hears: \"I'm washing my hands and putting on fresh gloves\"",
       "O: Seated: fit, retention and contacts checked with articulating paper",
       "Procedure: adjustments made and polished",
@@ -5257,7 +5280,7 @@ body.ck-hide-fab .ck-fab{display:none}
     ],
     doctor: [
       "Diagnosis and rationale for treatment",
-      "Consent: how the device works, side effects (bite changes, jaw soreness, tooth movement); patient agrees; say \"verbal consent given\" and \"consent form signed\"",
+      "Consent: how the device works, side effects (bite changes, jaw soreness, tooth movement); patient agrees; say \"verbal consent given\"",
       "Wash your hands and glove up, and say it out loud so the patient hears: \"I'm washing my hands and putting on fresh gloves\"",
       "O: Seated: fit and retention checked; starting advancement (mm)",
       "Titration instructions given (how and when to advance)",
@@ -5276,7 +5299,7 @@ body.ck-hide-fab .ck-fab{display:none}
     ],
     doctor: [
       "Diagnosis and rationale for treatment",
-      "Consent: adjustment explained; patient agrees; say \"verbal consent given\" and \"consent form signed\"",
+      "Consent: adjustment explained; patient agrees; say \"verbal consent given\"",
       "Wash your hands and glove up, and say it out loud so the patient hears: \"I'm washing my hands and putting on fresh gloves\"",
       "O: Fit, retention and contacts checked with articulating paper",
       "O: Muscle and jaw joint palpation, opening in mm",
@@ -5330,7 +5353,7 @@ body.ck-hide-fab .ck-fab{display:none}
       "LA: local anesthetic type, amount and injection site, or none"
     ], [
       "Diagnosis and rationale for treatment: heavy deposits prevent a comprehensive evaluation",
-      "Consent: say the risks, benefits and alternatives for this procedure, including no treatment and what could happen if they wait (tap List for this type's risks), answer questions, then say \"verbal consent given\" and \"consent form signed\"",
+      "Consent: say the risks, benefits and alternatives for this procedure, including no treatment and what could happen if they wait (tap List for this type's risks), answer questions, then say \"verbal consent given\"",
       "P: Return in 2 to 4 weeks for a comprehensive evaluation and full periodontal charting",
       "P: Next visit #1 and next visit #2"
     ]),
@@ -5341,7 +5364,7 @@ body.ck-hide-fab .ck-fab{display:none}
       "Fluoride or antimicrobial rinse: type, or declined"
     ], [
       "Diagnosis and rationale for treatment: generalized moderate to severe gingival inflammation, no attachment loss",
-      "Consent: say the risks, benefits and alternatives for this procedure, including no treatment and what could happen if they wait (tap List for this type's risks), answer questions, then say \"verbal consent given\" and \"consent form signed\"",
+      "Consent: say the risks, benefits and alternatives for this procedure, including no treatment and what could happen if they wait (tap List for this type's risks), answer questions, then say \"verbal consent given\"",
       "P: Re-evaluation of the gums in 4 to 6 weeks",
       "P: Next visit #1 and next visit #2"
     ]),
@@ -5353,7 +5376,7 @@ body.ck-hide-fab .ck-fab{display:none}
       "Local antimicrobial placed (for example Arestin): tooth and site, or none"
     ], [
       "Diagnosis and rationale for treatment: periodontitis stage and grade, and extent",
-      "Consent: say the risks, benefits and alternatives for this procedure, including no treatment and what could happen if they wait (tap List for this type's risks), answer questions, then say \"verbal consent given\" and \"consent form signed\"",
+      "Consent: say the risks, benefits and alternatives for this procedure, including no treatment and what could happen if they wait (tap List for this type's risks), answer questions, then say \"verbal consent given\"",
       "Complications, limits or unexpected findings (or none)",
       "P: Re-evaluation in 4 to 6 weeks; periodontal maintenance after",
       "P: Next visit #1 and next visit #2"
@@ -5373,8 +5396,8 @@ body.ck-hide-fab .ck-fab{display:none}
   // Added Dec 22 2026 with the documentation framework.
   const ENDO_EVAL_PROMPTS = {"assistant": ["S: Chief complaint, in the patient's words", "S: Onset, duration, severity and triggers (hot, cold, biting)", "S: Medical history changes", "S: Medications and allergies", "O: Vitals: BP and HR", "O: Tooth number(s) and area of concern", "O: Radiographs taken (type and area)", "Steri-pack information (autoclave lot number)"], "doctor": ["O: Visual: swelling, sinus tract, cracks, or none", "O: Percussion: tender or not, by tooth", "O: Palpation: tender or swollen areas", "O: Cold test: response and how long it lingers, compared with a control tooth", "O: Bite test: pain on biting or release, by cusp", "O: Mobility: grade, by tooth", "O: Probing: depths around the tooth, any isolated deep pocket", "O: Radiographic findings", "O: Restorability and remaining tooth structure", "A: Assessment / diagnosis: pulpal and apical, and anything still uncertain", "P: Plan: treatment options discussed, patient's choice, referrals", "P: Prescriptions (or none)", "P: Next visit #1 and next visit #2"]};
   const POSTOP_EVAL_PROMPTS = {"assistant": ["S: Chief complaint, in the patient's words", "S: Procedure being checked and its date", "S: Symptoms since the procedure: pain (0 to 10), swelling, bleeding, numbness, fever, or none", "S: Medications taken since the procedure, and home care", "S: Medical history changes", "S: Medications and allergies", "O: Vitals: BP and HR", "Steri-pack information (autoclave lot number)"], "doctor": ["O: Healing: tissue, sutures, socket or site", "O: Infection, dry socket or nerve changes, or none", "O: Radiographic findings", "A: Assessment / diagnosis: healing as expected, or complication", "P: Treatment done today (sutures removed, irrigation, dressing, adjustment), or none", "P: Instructions given, and when to call", "P: Prescriptions (or none)", "P: Next visit #1 and next visit #2"]};
-  const REMOVABLE_PROMPTS = {"assistant": ["S: How the current denture or partial feels, and what the patient expects", "S: Medical history changes", "S: Medications and allergies", "O: Vitals: BP and HR", "Prosthesis: type, arch, lab, and tooth shade", "Steri-pack information (autoclave lot number)"], "doctor": ["O: Ridges, soft tissue and abutment teeth", "Diagnosis and rationale for treatment", "Consent: say the risks, benefits and alternatives for this procedure, including no treatment and what could happen if they wait (tap List for this type's risks), answer questions, then say \"verbal consent given\" and \"consent form signed\"", "Wash your hands and glove up, and say it out loud so the patient hears: \"I'm washing my hands and putting on fresh gloves\"", "Stage today: impression, bite records, try-in, delivery, adjustment, reline or repair", "Fit, retention and stability", "Esthetics: tooth shade, shape and set-up; patient approved the look", "Occlusion, vertical dimension and speech", "Procedure: adjustments made, where and why", "Patient tolerance", "Complications, limits or unexpected findings (or none)", "Expectations and limits explained; wear, cleaning and removal instructions given", "Next visit #1 and next visit #2"]};
-  const GUARD_PROMPTS = {"assistant": ["S: Jaw pain, headaches, clicking or locking now (0 to 10)", "S: Clenching, grinding and other habits", "S: Medical history changes", "S: Medications and allergies", "O: Vitals: BP and HR", "Guard: type, arch, material and lab", "Steri-pack information (autoclave lot number)"], "doctor": ["O: Occlusion, wear and fractures, by tooth", "O: Muscle and jaw joint palpation, opening in mm", "Diagnosis and rationale for treatment", "Consent: say the risks, benefits and alternatives for this procedure, including no treatment and what could happen if they wait (tap List for this type's risks), answer questions, then say \"verbal consent given\" and \"consent form signed\"", "Wash your hands and glove up, and say it out loud so the patient hears: \"I'm washing my hands and putting on fresh gloves\"", "Stage today: scan or impression, delivery or adjustment", "Fit, retention and contacts checked with articulating paper", "Procedure: adjustments made and polished", "Patient comfort and bite after delivery", "Wear schedule, cleaning and storage instructions given", "Next visit #1 and next visit #2"]};
+  const REMOVABLE_PROMPTS = {"assistant": ["S: How the current denture or partial feels, and what the patient expects", "S: Medical history changes", "S: Medications and allergies", "O: Vitals: BP and HR", "Prosthesis: type, arch, lab, and tooth shade", "Steri-pack information (autoclave lot number)"], "doctor": ["O: Ridges, soft tissue and abutment teeth", "Diagnosis and rationale for treatment", "Consent: say the risks, benefits and alternatives for this procedure, including no treatment and what could happen if they wait (tap List for this type's risks), answer questions, then say \"verbal consent given\"", "Wash your hands and glove up, and say it out loud so the patient hears: \"I'm washing my hands and putting on fresh gloves\"", "Stage today: impression, bite records, try-in, delivery, adjustment, reline or repair", "Fit, retention and stability", "Esthetics: tooth shade, shape and set-up; patient approved the look", "Occlusion, vertical dimension and speech", "Procedure: adjustments made, where and why", "Patient tolerance", "Complications, limits or unexpected findings (or none)", "Expectations and limits explained; wear, cleaning and removal instructions given", "Next visit #1 and next visit #2"]};
+  const GUARD_PROMPTS = {"assistant": ["S: Jaw pain, headaches, clicking or locking now (0 to 10)", "S: Clenching, grinding and other habits", "S: Medical history changes", "S: Medications and allergies", "O: Vitals: BP and HR", "Guard: type, arch, material and lab", "Steri-pack information (autoclave lot number)"], "doctor": ["O: Occlusion, wear and fractures, by tooth", "O: Muscle and jaw joint palpation, opening in mm", "Diagnosis and rationale for treatment", "Consent: say the risks, benefits and alternatives for this procedure, including no treatment and what could happen if they wait (tap List for this type's risks), answer questions, then say \"verbal consent given\"", "Wash your hands and glove up, and say it out loud so the patient hears: \"I'm washing my hands and putting on fresh gloves\"", "Stage today: scan or impression, delivery or adjustment", "Fit, retention and contacts checked with articulating paper", "Procedure: adjustments made and polished", "Patient comfort and bite after delivery", "Wear schedule, cleaning and storage instructions given", "Next visit #1 and next visit #2"]};
   const GROUPS = [
     { group: "Note Frameworks", prompts: PROCEDURE_PROMPTS, types: [
       { id: "general-soap", name: "Basic SOAP Note Framework", prompts: PROMPTS.limitedExam },
@@ -5460,6 +5483,7 @@ body.ck-hide-fab .ck-fab{display:none}
   // Narrow live-hearing words for identifier cues, so "implant" alone does not tick them all.
   const HEAR_FIX = [
     [/^Follow-up for later\?/, /action item/i],
+    [/^Informed consent form for the procedure/, /consent forms?|signed .{0,25}consent/i],
     [/^All relevant consent forms/, /consent forms? .{0,25}signed|signed .{0,25}consent forms?|forms? (?:are |were |have been )?(?:all )?signed/i],
     [/^Wash your hands/, /wash(ing|ed)? (my |our |your )?hands|hand ?wash|hand hygiene|fresh gloves|new gloves|clean gloves/i],
     [/^Implant manufacturer/, /manufactur|nobel|straumann|zimmer|biohorizons|hiossen|neodent|megagen|osstem|dentsply|astra|keystone|bicon|blue sky/i],
@@ -5551,13 +5575,16 @@ body.ck-hide-fab .ck-fab{display:none}
     const d = sdGet(dest.name), f = [["Osteotomy drilling", d.drill], ["Implant insertion", d.insert], ["Pre-op antibiotic", d.pre], ["Post-op antibiotic", d.post], ["Post-op rinse", d.rinse]].filter(x => x[1]);
     return f.length ? "Standard surgical protocol on file for " + dest.name + ": " + f.map(x => x[0] + ": " + x[1]).join("; ") : "";
   };
+  // KAT-31 (Nick, Dec 22 2026): every ATEN visit asks the assistant to confirm the signed consent form for the procedure.
+  const IC_CUE = "Informed consent form for the procedure has been signed by the patient, who was given an opportunity to ask questions regarding the contents of the consent form before signing";
+  const isAtenType = t => t.id !== "general-soap" && (!["Exams", "Consults", "Acadia"].includes(t.group) || ACADIA_OWN.includes(t.id));
   const baseLines = (t, role) => role === "assistant" ? [
     "Ask the patient's OK to record: \"Is it all right if we record today's visit and use AI to help write your notes?\" Then say \"patient consents to recording and AI use\"",
     (window.__hfOn && window.__hfOn()) ? "HIPAA Compliance Patient Identifier: don't say the patient name or initials; the note uses the appointment time or internal patient ID chosen at the top of the cue card"
       : "Say \"patient name\" and the patient's name; spell out difficult names (for example, \"patient name Jane Smith\")",
     t.group === "Hygiene" ? "Say \"hygienist name\" and your first name (for example, \"hygienist name Sarah\")" : "Say \"assistant name\" and your first name (for example, \"assistant name Sarah\")",
     "Wash your hands and glove up, and say it out loud so the patient hears: \"I'm washing my hands and putting on fresh gloves\"",
-    "All relevant consent forms signed by the patient",
+    isAtenType(t) ? IC_CUE : "All relevant consent forms signed by the patient",
     "S: Medications taken before the visit (pre-medication), such as antibiotic prophylaxis",
     ...((TYPE_LINES[t.id] || {}).assistant || []),
     ...t.prompts.assistant,
@@ -5779,7 +5806,7 @@ body.ck-hide-fab .ck-fab{display:none}
     : /^(Patient tolerance|Complications|Expected post-op|Oral hygiene instructions)/.test(s) ? 4.5
     : /^Steri-pack/.test(s) ? 5 : /^(P:|Next visit|Prescriptions)/.test(s) ? 6 : 4;
   // Pairs [covered, coveredBy]: when both are on the card, the first is dropped.
-  const CUE_COVERED = [[/^A: (Assessment \/ diagnosis|Diagnoses|Periodontal status)/, /^Diagnosis and rationale for treatment/], [/^Say "assistant name"/, /^Say "hygienist name"/], [/^P: Recall interval and any treatment needed/, /^P: Treatment (needed|plan)/], [/^A: Periodontal status/, /^A: Caries risk .*periodontal/]];
+  const CUE_COVERED = [[/^All relevant consent forms/, /^Informed consent form for the procedure/], [/^A: (Assessment \/ diagnosis|Diagnoses|Periodontal status)/, /^Diagnosis and rationale for treatment/], [/^Say "assistant name"/, /^Say "hygienist name"/], [/^P: Recall interval and any treatment needed/, /^P: Treatment (needed|plan)/], [/^A: Periodontal status/, /^A: Caries risk .*periodontal/]];
   function mergeCueLines(lists){
     const all = [];
     lists.forEach(l => l.forEach(x => { if (!all.includes(x)) all.push(x); }));
@@ -6362,7 +6389,9 @@ body.ck-hide-fab .ck-fab{display:none}
   // Reset Patient during a recording (Nick, Dec 15): stop and throw the audio away, never upload it.
   let discardRec = false;
   window.__discardRecording = () => { if (!rec || rec.state === "inactive") return false; discardRec = true; stop(); return true; };
+  let icLine = "";
   function stop(){
+    const icI = icItem(); icLine = !discardRec && icI && icI.st === "done" && !icI.auto ? "Consent item confirmed on the cue card during the visit: Informed consent form for the procedure has been signed by the patient. Patient was given an opportunity to ask questions regarding the contents of the consent form before signing." : "";
     $("stopWarn").classList.add("hidden");
     $("pauseBtn").classList.add("hidden"); $("timer").classList.remove("paused"); $("recBtn").classList.remove("paused"); manualPause = false; stopCommands(); if (cmdDict && cmdDict.useTrack) cmdDict.useTrack(null);
     liveEnd(); silEnd();
@@ -6629,6 +6658,8 @@ body.ck-hide-fab .ck-fab{display:none}
   let liveItems = [], liveFinal = "", livePartial = "", liveWs = null, liveCtx = null, liveProc = null, livePaused = false, liveRefusal = false;
   let stopMode = "warn"; // Missing items are asked about when Stop is tapped: Resume or Save anyway.
   if (store.get("katahdin.liveOn") === "off") $("liveOn").checked = false;
+  if (store.get("katahdin.consentStop") === "block") $("consentStop").value = "block";
+  $("consentStop").onchange = () => { store.set("katahdin.consentStop", $("consentStop").value); renderLive(); refreshStopWarn(); };
   function setMode(m){ stopMode = "warn"; m = "warn"; $("modeWarn").setAttribute("aria-pressed", String(m === "warn")); $("modeBlock").setAttribute("aria-pressed", String(m === "block")); }
   $("modeWarn").onclick = () => setMode("warn"); $("modeBlock").onclick = () => setMode("block"); setMode(stopMode);
   $("liveOn").onchange = () => { store.set("katahdin.liveOn", $("liveOn").checked ? "on" : "off"); renderLive(); };
@@ -6640,7 +6671,8 @@ body.ck-hide-fab .ck-fab{display:none}
     const noLA = partsOf(type).length > 0 && partsOf(type).every(p => ["removable", "occlusal-guard"].includes(p.id));
     liveItems = CORE.filter(x => (x.req !== "proc" || proc) && !(x.id === "anes" && noLA) && (x.id !== "cc" || !type || partsOf(type).some(p => p.id === "general-soap" || (["Exams", "Consults", "Acadia"].includes(p.group) && !ACADIA_OWN.includes(p.id))))).map(x => mk(hf && x.id === "name" ? Object.assign({}, x, { label:"HIPAA compliance patient identifier", re:W("patient i\\.?d\\b","appointment time") }) : x, x.req === "proc" ? proc : !!x.req, "Every appointment"));
     if (hf && window.__hfReady && window.__hfReady()) { const n = liveItems.find(i => i.id === "name"); if (n) { n.st = "done"; n.auto = true; } }
-    CONSENT.forEach(x => liveItems.push(mk(x, proc, "Informed consent")));
+    const aten = partsOf(type).some(isAtenType);
+    CONSENT.forEach(x => liveItems.push(x.id === "c_wr" && aten ? mk(Object.assign({}, x, { label:"Informed consent form signed by the patient" }), true, "Informed consent") : mk(x, proc, "Informed consent")));
     partsOf(type).flatMap(p => [...(EXTRA[p.id] || []), ...(p.group === "Surgery" ? [["Antibiotics, pre-op and post-op", W("amoxicillin","augmentin","clindamycin","azithromycin","antibiotic")], ["Pharmacy", W("pharmacy","walgreens","\\bcvs\\b","rite aid","hannaford","walmart")]] : [])]).filter((e, i, a) => a.findIndex(x => x[0] === e[0]) === i).forEach((e, i) => liveItems.push({ id:"x" + i, label:e[0], re:e[1], req:false, group:(type ? fileLabel(type) : "") + " details", st:"open" }));
     REFUSAL.forEach(x => liveItems.push(Object.assign(mk(x, true, "If treatment is declined"), { refusal:true })));
     liveFinal = ""; livePartial = ""; liveRefusal = false; $("liveHeard").textContent = ""; panelOpen = {}; panelAuto = {}; panelPicks = {};
@@ -6679,10 +6711,15 @@ body.ck-hide-fab .ck-fab{display:none}
   }
   // Nick, Dec 20: every open cue is listed. Lawyer Mode can't save until all are covered (and a diagnosis is picked);
   // Simple and Cue Card Modes show the same list as guidance only.
+  // KAT-31: the consent form item, when this visit has it, and the doctor's choice of what a missing one does at Stop.
+  const icItem = () => liveItems.find(i => i.id === "c_wr" && i.row && /^Informed consent form for the procedure/.test(i.row.orig || "")) || null;
+  const icBlock = () => $("consentStop").value === "block";
   function missingReq(){
-    const open = liveItems.filter(it => !it.off && it.st === "open" && (!it.refusal || liveRefusal))
+    const icNA = icBlock() ? icItem() : null;  // Block: N/A does not count as confirmed
+    const open = liveItems.filter(it => !it.off && (it.st === "open" || (it === icNA && it.st === "na")) && (!it.refusal || liveRefusal))
       .concat(cueRows.filter(r => r.on !== false && !r.items.length && r.st === "open").map(r => ({ id:"row:" + rowKey(r), label:r.text })));
     if (cxLawyer() && type && !dxPicks.length && !open.some(x => x.id === "dx") && !(liveItems.find(i => i.id === "dx") || {}).st) open.push({ id:"dx:pick", label:"Diagnosis: pick one on the cue card" });
+    const icI = open.findIndex(x => x.id === "c_wr"); if (icI > 0 && icItem()) open.unshift(...open.splice(icI, 1));
     return open;
   }
   function renderLive(){
@@ -6743,7 +6780,8 @@ body.ck-hide-fab .ck-fab{display:none}
       it.row = null; if (it.refusal) return;
       let re = LINK[it.id];
       if (!re) { const w = (it.label.match(/[A-Za-z]{4,}/g) || []).find(x => !/^(patient|with|from|and)$/i.test(x)); re = w ? new RegExp("\\b" + w, "i") : null; }
-      const r = re && cueRows.find(r => re.test(r.orig || r.text));
+      const ic = r => /^Informed consent form for the procedure/.test(r.orig || "");
+      const r = it.id === "c_wr" && cueRows.find(ic) || re && cueRows.find(r => !ic(r) && re.test(r.orig || r.text));
       if (r) { r.items.push(it); it.row = r; }
     });
     applyCfg();
@@ -6779,7 +6817,7 @@ body.ck-hide-fab .ck-fab{display:none}
     [/^Ask the patient's OK to record/i, "Voice Recording and AI Utilization Consent"], [/^Say "patient name"/i, "Patient Name"],
     [/^Say "assistant name"/i, "Assistant Name"], [/^Say "hygienist name"/i, "Hygienist Name"],
     [/^Say "topical applied"/i, "Topical Anesthetic"], [/^LA:/i, "Local Anesthesia"], [/^Wash your hands/i, "Hand Washing"],
-    [/^Site check/i, "Site Check"], [/^Consent:/i, "Informed Consent"], [/^Diagnosis and rationale/i, "Diagnosis and Rationale"],
+    [/^Site check/i, "Site Check"], [/^Consent:/i, "Informed Consent"], [/^Informed consent form for the procedure/i, "Signed Informed Consent Form"], [/^Diagnosis and rationale/i, "Diagnosis and Rationale"],
     [/^Steri-pack/i, "Sterilization Pack Information"], [/^Vitals/i, "Vitals"], [/^Onset/i, "Onset and Severity"],
     [/^Medications and allergies/i, "Medications and Allergies"], [/^Medical history changes/i, "Medical History Changes Reviewed"],
     [/^Full medical history/i, "Medical History"], [/^Tooth number\(s\) and (area|findings)/i, "Tooth Number(s)"],
@@ -6978,17 +7016,30 @@ body.ck-hide-fab .ck-fab{display:none}
     return [...new Set(out)].join("; ");
   }
   // ---- Lawyer Mode, sections and Best Practice pop-ups (Nick, Dec 20) ----
+  // KAT-31: what counts as "signed" and "had a chance to ask", sentence by sentence. "Not signed yet" or "please sign" never counts.
+  const icParts = t => String(t || "").split(/[.?!]+\s+|[.?!]+$|,?\s+but\s+/);
+  const IC_NOT = /\b(?:not|never|un-?signed|hasn['\u2019]?t|haven['\u2019]?t|isn['\u2019]?t|wasn['\u2019]?t|weren['\u2019]?t|didn['\u2019]?t|won['\u2019]?t|without|no|needs?|need|has to|have to|must|will|should|please|going to|before you|if|unless|until|did you|have you|refus\w*|declin\w*)\b/i;
+  function icSaid(t){
+    return icParts(t).some(x => { const m = x.match(/\bconsent(?: forms?)?\b[^,;]{0,40}?\bsigned\b|\bsigned\b[^,;]{0,40}?\bconsent\b/i);
+      // Look for a "not" in the words up to the end of the match, so "signed ... and had no questions" still counts.
+      return !!m && !IC_NOT.test(x.slice(Math.max(0, m.index - 40), m.index + m[0].length)); });
+  }
+  function icAsked(t){
+    return icParts(t).some(x => { const m = x.match(/\b(?:chance|opportunity|able|time|invited) to ask\b[^,;]{0,20}?\bquestions?|\bquestions? (?:about|regarding|on) (?:the |this |their |her |his )?(?:consent )?form\b[^,;]{0,25}?\banswered|\bquestions? (?:were|was|have been|has been)(?: all)? answered\b[^,;]{0,25}?\b(?:before|prior to) signing|\b(?:had|has|have) no questions\b[^,;]{0,20}?\b(?:about|regarding|before|prior)\b/i);
+      if (!m) return false; const pre = x.slice(Math.max(0, m.index - 30), m.index);
+      return !/\b(?:not|never|no|didn['\u2019]?t|wasn['\u2019]?t|without|will|should|needs?)\b/i.test(pre); });
+  }
   function cxLawyer(){ return document.body.classList.contains("ui-advanced"); }
   // Sterilization pack and the other opening lines go to the top of the card.
   function cxOrder(rows){
-    const R = [/^Ask the patient's OK/i, /^HIPAA/i, /^Say "patient name"/i, /^Say "(?:assistant|hygienist) name"/i, /^Wash your hands/i, /^All relevant consent forms/i, /^Steri-pack/i];
+    const R = [/^Ask the patient's OK/i, /^HIPAA/i, /^Say "patient name"/i, /^Say "(?:assistant|hygienist) name"/i, /^Wash your hands/i, /^All relevant consent forms/i, /^Informed consent form for the procedure/i, /^Steri-pack/i];
     const rank = r => { const ct = cueTitle(r.text), i = R.findIndex(re => re.test(ct.body)); return i >= 0 ? i : ct.soap === "S" ? 10 : ct.soap === "O" ? 11 : 99; };
     return rows.map((r, i) => [r, i]).sort((a, b) => (rank(a[0]) - rank(b[0])) || (a[1] - b[1])).map(x => x[0]);
   }
   // Section headings on the card: Introductory Information, Subjective, Objective, Assessment, Consent, Treatment, Evaluation, Plan, Next Visit.
   function cxSection(r, prev){
     const ct = cueTitle(r.text), b = ct.body;
-    if (/^(?:Ask the patient's OK to record|HIPAA|Say "(?:patient|assistant|hygienist) name"|Wash your hands|All relevant consent forms|Steri-pack)/i.test(b)) return "Introductory Information";
+    if (/^(?:Ask the patient's OK to record|HIPAA|Say "(?:patient|assistant|hygienist) name"|Wash your hands|All relevant consent forms|Informed consent form for the procedure|Steri-pack)/i.test(b)) return "Introductory Information";
     if (ct.soap) return ({ S:"Subjective", O:"Objective", A:"Assessment", P:"Plan" })[ct.soap];
     if (/^(?:Chief complaint|Onset|Medical history|Full medical|Medications|Reason for the visit|Dental history|Snoring|Jaw pain|How the)/i.test(b)) return "Subjective";
     if (/^(?:Vitals|Tooth number|Radiographs|Clinical findings|Exam findings|Extraoral|Intraoral|Records taken|Device type)/i.test(b)) return "Objective";
@@ -7146,8 +7197,7 @@ body.ck-hide-fab .ck-fab{display:none}
       { n:"Benefits", say:"\"benefits are …\"", ex:"Benefits discussed: relieves pain, removes infection", live:t => { const w = cxWin(t, /\bbenefits?(?: include| are)?/i); return w ? "Benefits discussed: " + w : ""; } },
       { n:"Alternatives", say:"\"alternatives are no treatment, …\"", ex:"Alternatives discussed: no treatment, extraction", live:t => { const w = cxWin(t, /\balternatives?(?: include| are)?/i); return w ? "Alternatives discussed: " + w : ""; } },
       { n:"Questions", say:"\"any questions?\" then answer them", ex:"Patient's questions were answered.", live:t => /\b(any|all|your) questions\b|questions (were |have been )?answered/i.test(t) ? "Patient's questions were answered." : "" },
-      { n:"Verbal consent", say:"\"verbal consent given\"", ex:"Patient gave verbal consent to proceed.", live:t => /\bverbal consent\b/i.test(t) ? "Patient gave verbal consent to proceed." : "" },
-      { n:"Written consent", say:"\"consent form signed\"", ex:"Patient signed the written consent form for <procedure>.", live:t => /\bconsent form (was |has been )?signed|signed the consent/i.test(t) ? "Patient signed the written consent form for the procedure." : "" }] },
+      { n:"Verbal consent", say:"\"verbal consent given\"", ex:"Patient gave verbal consent to proceed.", live:t => /\bverbal consent\b/i.test(t) ? "Patient gave verbal consent to proceed." : "" }] },
     { re:/^(Diagnosis and rationale|Assessment \/ diagnosis|Diagnosis$|Diagnoses)/i, open:/\bdiagnos/i, subs:[
       { n:"Diagnosis", say:"\"diagnosis number 30 symptomatic irreversible pulpitis\" (or pick from the list)", ex:"Diagnosis and rationale for treatment: #30 symptomatic irreversible pulpitis",
         live:t => { const w = cxWin(t, /\bdiagnos(?:is|es|ed)(?: and rationale(?: for treatment)?)?/i); return w ? "Diagnosis and rationale for treatment: " + w : ""; } }] },
@@ -7203,6 +7253,13 @@ body.ck-hide-fab .ck-fab{display:none}
         live:() => (c => c === "no" ? "No oral-antral communication noted" : c === "yes" ? "Oral-antral communication noted" : "")(cxChoices().oac) },
       { n:"Sinus precautions", cond:() => cxChoices().oac === "yes", say:"\"sinus precautions discussed\", or tap above", ex:"Sinus precautions discussed with the patient",
         live:() => (c => c === "yes" ? "Sinus precautions discussed with the patient" : c === "no" ? "Sinus precautions not discussed" : "")(cxChoices().prec) }] },
+    { re:/^Informed consent form for the procedure/i, attest:true, open:/consent forms?|signed .{0,25}consent/i,
+      sayLine:"Say \"patient signed the consent form and had an opportunity to ask questions before signing\"",
+      why:"Why: a signed form for this procedure, and a chance to ask about it, are the core of informed consent. Tip: confirm both before treatment starts. This is separate from the patient's OK to record.", subs:[
+      { n:"Form signed", say:"\"patient signed the consent form\"", ex:"Informed consent form for the procedure was signed by the patient and is on file.",
+        live:t => icSaid(t) ? "Informed consent form for the procedure was signed by the patient and is on file." : "" },
+      { n:"Opportunity to ask questions", say:"\"had an opportunity to ask questions before signing\"", ex:"Patient was given an opportunity to ask questions regarding the contents of the consent form before signing.",
+        live:t => icAsked(t) ? "Patient was given an opportunity to ask questions regarding the contents of the consent form before signing." : "" }] },
     { re:/^All relevant consent forms/i, open:/consent forms?|\bforms? (?:are |were )?signed/i, sayLine:"Say \"all consent forms signed\" once the patient has signed them",
       why:"Why: signed forms back up the verbal consent in the note. Tip: check every form this visit needs (treatment, anesthesia, sedation, financial) before you start.", subs:[
       { n:"Forms signed", say:"\"all consent forms signed\"", ex:"All relevant consent forms signed by the patient",
@@ -7311,7 +7368,7 @@ body.ck-hide-fab .ck-fab{display:none}
     if (!m.k) return { pct:(m.live || st === "done") ? 100 : 0, miss:[] };
     const cnt = m.subs.filter(s => !s.opt), heard = cnt.filter(s => s.live);
     let pct = !cnt.length ? (m.live || st === "done" ? 100 : 0) : CX_ANY_KIND.test(m.k.re.source) ? (heard.length || m.live ? 100 : 0) : Math.round(100 * heard.length / cnt.length);
-    if (st === "done" && pct === 0) pct = 100;  // checked off by hand
+    if (st === "done" && (pct === 0 || m.k.attest)) pct = 100;  // checked off by hand
     return { pct, miss:pct > 0 && pct < 100 ? cnt.filter(s => !s.live).map(s => ({ n:s.n, say:s.say })) : [] };
   }
   function cxBar(pct, cls){ const b = document.createElement("span"); b.className = cls + " " + (pct >= 100 ? "full" : pct >= 50 ? "mid" : pct > 0 ? "low" : "none");
@@ -7762,7 +7819,7 @@ body.ck-hide-fab .ck-fab{display:none}
   // Stop warning rows (Nick, Dec 20): close each missing item one at a time. "Add what was missed" (typed or
   // dictated, added to the transcript as a Recording Addendum) or "N/A". When every item is closed, the
   // warning turns into a completed state with a normal Save.
-  function adResolved(id){ const e = addenda.get(id); return !!(e && (e.na || (e.text || "").trim())); }
+  function adResolved(id){ if (id === "c_wr" && icBlock() && icItem()) return false; const e = addenda.get(id); return !!(e && (e.na || (e.text || "").trim())); }
   function addendumRow(x){
     const li = document.createElement("li"); li.className = "adrow";
     const ent = () => addenda.get(x.id);
@@ -7774,6 +7831,7 @@ body.ck-hide-fab .ck-fab{display:none}
     const naB = Object.assign(document.createElement("button"), { type:"button", className:"btn adna", textContent:"N/A" });
     const undoB = Object.assign(document.createElement("button"), { type:"button", className:"btn adundo", textContent:"Undo" });
     acts.append(addB, naB, undoB);
+    const ic = x.id === "c_wr" && icItem(); if (ic) li.classList.add("icrow");
     head.append(lab, state, acts);
     const box = document.createElement("div"); box.className = "adbox"; box.hidden = true;
     const ta = Object.assign(document.createElement("textarea"), { className:"rb-text small", placeholder:"Type what was missed, or tap Dictate and say it." });
@@ -7789,8 +7847,8 @@ body.ck-hide-fab .ck-fab{display:none}
       const e = ent(), na = !!(e && e.na), txt = !!(e && (e.text || "").trim());
       li.classList.toggle("done", na || (txt && box.hidden));
       state.textContent = na ? "Marked N/A" : (txt && box.hidden) ? "Added to transcript" : "";
-      addB.hidden = na || !box.hidden; addB.textContent = txt ? "Edit" : "Add";
-      naB.hidden = na || txt || !box.hidden;
+      addB.hidden = na || !box.hidden; addB.textContent = ic ? "Confirm Signed" : txt ? "Edit" : "Add";
+      naB.hidden = na || txt || !box.hidden || !!(ic && icBlock());
       undoB.hidden = !(na || (txt && box.hidden));
     };
     const open = () => { if (!ent()) addenda.set(x.id, { label:x.label, text:"", na:false }); box.hidden = false; ta.value = ent().text || ""; paint(); ta.focus(); };
@@ -7799,7 +7857,8 @@ body.ck-hide-fab .ck-fab{display:none}
       box.hidden = true; const e = ent(); if (e && !e.na && !(e.text || "").trim()) addenda.delete(x.id);
       paint(); syncAddenda();
     };
-    addB.onclick = open;
+    addB.onclick = ic ? () => { ic.st = "done"; ic.auto = false; renderLive(); refreshStopWarn(); } : open;
+    if (ic) { addB.title = IC_CUE + "."; const n = document.createElement("p"); n.className = "adnote icnote"; n.textContent = "Tap Confirm Signed only if the patient signed the form and had an opportunity to ask questions about it before signing. The chart note will say so."; li.append(n); }
     doneB.onclick = close;
     naB.onclick = () => { addenda.set(x.id, { label:x.label, text:"", na:true }); box.hidden = true; paint(); syncAddenda(); };
     undoB.onclick = () => { addenda.delete(x.id); ta.value = ""; box.hidden = true; paint(); syncAddenda(); };
@@ -7818,7 +7877,7 @@ body.ck-hide-fab .ck-fab{display:none}
       };
       if (!toolListen("addendum", h)) setTimeout(() => toolListen("addendum", h), 500);
     };
-    li.append(head, box);
+    li.prepend(head, box);
     const e0 = ent(); if (e0 && !e0.na) ta.value = e0.text || "";
     paint();
     return li;
@@ -7837,7 +7896,7 @@ body.ck-hide-fab .ck-fab{display:none}
     addenda.clear(); stopKey = ""; syncAddenda();
     $("stopWarn").classList.add("hidden"); stop();
   }
-  $("updateTxBtn").onclick = saveWithAddenda;
+  $("updateTxBtn").onclick = () => trySaveWithAddenda();
   // Lawyer Mode (Nick, Dec 21): never block the save. Open items get a black-and-red warning first.
   function lawConfirm(left, go){
     let w = $("lawWarn");
@@ -7858,8 +7917,35 @@ body.ck-hide-fab .ck-fab{display:none}
     w.hidden = false; setTimeout(() => $("lwBack").focus(), 30);
   }
   function stopWarnLeft(){ return missingReq().filter(x => !adResolved(x.id)).length; }
-  function trySaveWithAddenda(){
-    const left = stopWarnLeft();
+  // KAT-31 (Nick, Dec 22 2026): a missing signed consent form gets its own, stronger warning. Warn: saving stays possible, on purpose.
+  // Block: no way past it until the item is checked.
+  function icMissing(){ const i = icItem(); if (!i || i.st === "done") return false; return icBlock() || !(i.st === "na" || adResolved("c_wr")); }
+  function consentWarn(go){
+    let w = $("icWarn");
+    if (!w) {
+      w = document.createElement("div"); w.id = "icWarn"; w.setAttribute("role", "alertdialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-labelledby", "icTitle"); w.setAttribute("aria-describedby", "icMsg"); w.hidden = true;
+      w.innerHTML = `<div class="ic-wrap"><div class="ic-box"><div class="ic-icon" aria-hidden="true">!</div><h3 id="icTitle">Informed Consent Not Confirmed</h3>
+        <p id="icMsg"><b>No signed informed consent form has been confirmed for this procedure.</b></p><p id="icPart"></p><p id="icMode"></p>
+        <div class="ic-acts"><button type="button" id="icBack">Go Back and Confirm Consent</button><button type="button" id="icGo">Save without informed consent confirmed</button></div></div>
+        <p class="ic-tip">You can change this setting: Menu &gt; Recorder Settings &gt; Missing Consent Form (Warn or Block).</p></div>`;
+      document.body.appendChild(w);
+      w.addEventListener("keydown", e => {
+        if (e.key === "Escape") { e.preventDefault(); $("icBack").click(); }
+        if (e.key === "Tab") { const b = [$("icBack"), $("icGo")].filter(x => !x.hidden); e.preventDefault(); b[(b.indexOf(document.activeElement) + 1) % b.length].focus(); }
+      });
+    }
+    const blk = icBlock(), heard = liveFinal + " " + livePartial, sg = icSaid(heard), aq = icAsked(heard);
+    $("icPart").textContent = sg && !aq ? "Echo heard that the form was signed, but not that the patient had an opportunity to ask questions before signing." : !sg && aq ? "Echo heard that the patient could ask questions, but not that the form was signed." : "";
+    $("icPart").hidden = !$("icPart").textContent;
+    $("icMode").textContent = blk ? "This recording can't be saved until the consent item is checked. It is paused, and nothing is lost." : "Confirm it now, or choose to save without it.";
+    $("icGo").hidden = blk;
+    $("icBack").onclick = () => { w.hidden = true; const r = document.querySelector("#stopWarnList .icrow"); if (r) { r.scrollIntoView({ behavior:"smooth", block:"center" }); const b = r.querySelector(".adadd"); if (b) b.focus({ preventScroll:true }); } };
+    $("icGo").onclick = () => { if (icBlock()) return; w.hidden = true; go(); };
+    w.hidden = false; setTimeout(() => $("icBack").focus(), 30);
+  }
+  function trySaveWithAddenda(){ if (icMissing()) return consentWarn(trySaveRest); trySaveRest(); }
+  function trySaveRest(){
+    const left = missingReq().filter(x => !adResolved(x.id) && !(x.id === "c_wr" && icItem())).length;
     if (cxLawyer() && left > 0) return lawConfirm(left, saveWithAddenda);
     saveWithAddenda();
   }
@@ -10097,7 +10183,7 @@ body.ck-hide-fab .ck-fab{display:none}
       if (!mcp) mcp = await claude.use("mcp");
       if (!mcp) throw {code:"unavailable"};
       // Additions typed or dictated at Stop are saved first, in the doctor's Transcripts folder, so the chart note can include them.
-      const dxAdd = [...dxPicks.map(x => "Diagnosis selected on the cue card: " + x), ...Object.keys(panelPicks).filter(k => panelPicks[k] && /^consent\|/.test(k)).map(k => "Consent item marked by the doctor on the cue card during the visit: " + k.split("|").slice(1).filter(Boolean).join(": "))].join("\n"), sdAdd = [window.__sdAddendum ? window.__sdAddendum() : "", ...(window.__cxPicks ? window.__cxPicks() : [])].filter(Boolean).join("\n"), dpAdd = window.__dpAddendum ? window.__dpAddendum(partsOf(type).map(p => p.id)) : "";
+      const dxAdd = [...dxPicks.map(x => "Diagnosis selected on the cue card: " + x), ...Object.keys(panelPicks).filter(k => panelPicks[k] && /^consent\|/.test(k)).map(k => "Consent item marked by the doctor on the cue card during the visit: " + k.split("|").slice(1).filter(Boolean).join(": "))].join("\n"), sdAdd = [icLine, window.__sdAddendum ? window.__sdAddendum() : "", ...(window.__cxPicks ? window.__cxPicks() : [])].filter(Boolean).join("\n"), dpAdd = window.__dpAddendum ? window.__dpAddendum(partsOf(type).map(p => p.id)) : "";
       if ((pendingAddendum || dxAdd || sdAdd || dpAdd) && lastTx) {
         await withTimeout(mcp.callTool("Google Drive", "create_file", {
           title: `${lastName.replace(/\.[^.]+$/, "")} - Recording Addendum.txt`,
@@ -10106,7 +10192,7 @@ body.ck-hide-fab .ck-fab{display:none}
           contentMimeType: "text/plain",
           disableConversionToGoogleType: true
         }), 60000).catch(e => { if (!e || e.code !== "timeout") throw e; });  // a slow addendum save never blocks the recording
-        pendingAddendum = ""; dxPicks = []; dxOpen = false; dxTooth = ""; dxFind = "";
+        pendingAddendum = ""; icLine = ""; dxPicks = []; dxOpen = false; dxTooth = ""; dxFind = "";
       }
       if (lastBlob.size > maxUp()) throw { code: "too_large" };
       const b64 = await toBase64(lastBlob);
@@ -11576,7 +11662,7 @@ DOCTOR NOTES: ${cur.intake.docNotes || "none"}`, { modelTier: "default", cache: 
         ${p.totalFee ? `<div class="fee"><span>Estimated total</span><b>${esc(p.totalFee)}</b></div>` : ""}
         ${p.totalTime ? `<p class="med"><b>Start to finish:</b> ${esc(p.totalTime)}</p>` : ""}
         ${p.insuranceNote ? `<p class="med"><b>For our admin team:</b> ${esc(p.insuranceNote)}</p>` : ""}
-        <div class="consent"><p class="med"><b>Consent forms to sign before treatment starts</b></p><p class="med">Every consent form below must be signed by you before any treatment begins. They are included in this treatment plan package.</p>${cons.length ? `<ul class="med">${cons.map(c => `<li>${link(c)}</li>`).join("")}</ul>` : ""}</div>
+        <div class="consent"><p class="med"><b>Consent forms to sign before treatment starts</b></p><p class="med">Every consent form below must be signed by you before any treatment begins. You will have an opportunity to ask questions regarding the contents of each form before you sign it. They are included in this treatment plan package.</p>${cons.length ? `<ul class="med">${cons.map(c => `<li>${link(c)}</li>`).join("")}</ul>` : ""}</div>
         <p class="med">By signing, I confirm that my diagnoses, the treatment strategies and their risks, benefits and alternatives have been explained to me, that I chose this strategy, and that I understand the fees and timing above are estimates.</p>
         <div class="sigline"><div>Patient signature</div><div>Date</div><div>Doctor &middot; <span data-b="doctor">${esc(b.doctor || "")}</span></div><div>Treatment coordinator</div></div>
       </section></div>` + footHtml();
@@ -12968,7 +13054,7 @@ ${tfCaseText()}`, { images: imgs, modelTier: "default", cache: false });
     var id = idOf(n); return !!id && (k.indexOf("katahdin.cueCfg." + id + ".") === 0 || k.indexOf("katahdin.cueText." + id + ".") === 0); }
   // Recorder choices that used to stay on one device (Feature Level, Cue Cards, Live Check, Sticky Notes, Acadia level and
   // sleep apnea, print options) are copied into katahdin.recPrefs.<Dr> and put back on the page when that doctor is picked.
-  var DEV = ["katahdin.uiMode", "katahdin.uiPrev", "katahdin.cueOn", "katahdin.liveOn", "katahdin.snOn", "katahdin.tierSelect", "katahdin.osaSelect", "katahdin.printOpts"];
+  var DEV = ["katahdin.uiMode", "katahdin.uiPrev", "katahdin.cueOn", "katahdin.liveOn", "katahdin.snOn", "katahdin.tierSelect", "katahdin.osaSelect", "katahdin.printOpts", "katahdin.consentStop"];
   var applying = false, pulled = {};
   function devSnap(){ var o = {}; DEV.forEach(function(k){ var v = localStorage.getItem(k); if (v !== null) o[k] = v; }); return o; }
   function devSave(n){ if (!n || !pulled[n]) return; try { localStorage.setItem("katahdin.recPrefs." + n, JSON.stringify(devSnap())); } catch (e) {} }
@@ -12978,7 +13064,7 @@ ${tfCaseText()}`, { images: imgs, modelTier: "default", cache: false });
     var rb = document.getElementById("recBtn"); if (rb && rb.classList.contains("on")) return false;  // never change the page mid-recording
     applying = true;
     try {
-      ["tierSelect", "osaSelect"].forEach(function(id){ var el = document.getElementById(id), v = o["katahdin." + id];
+      ["tierSelect", "osaSelect", "consentStop"].forEach(function(id){ var el = document.getElementById(id), v = o["katahdin." + id];
         if (el && v != null && el.value !== v && el.querySelector('option[value="' + v + '"]')) { el.value = v; el.dispatchEvent(new Event("change")); } });
       if (o["katahdin.printOpts"] != null) set0.call(localStorage, "katahdin.printOpts", o["katahdin.printOpts"]);
       var m = o["katahdin.uiMode"], b = m && document.querySelector('.uimode-opts [data-ui="' + m + '"]'); if (b) b.click();

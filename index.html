@@ -1557,7 +1557,7 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
   <a class="kx-home" id="kxHome" href="https://toothdoc17-ui.github.io/" aria-label="Back to the Katahdin main menu"><span aria-hidden="true">&#8962;</span> Main Menu</a>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer so it's always one click away.&#10;&#10;In Chrome, press Ctrl+D (Cmd+D on a Mac)."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" fill="currentColor"/></svg>Bookmark</span>
-  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.62</small></h1>
+  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.63</small></h1>
 </header>
 <main class="stack">
   <section class="docpick" id="docPick" aria-labelledby="docPickL">
@@ -1714,31 +1714,60 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
     const L = { p: [], f: [], s: [] };
     const emit = (k, v) => L[k].forEach(fn => { try { fn(v); } catch (e) {} });
     let rec = null, on = false, wanted = false, reason = null, waiters = [], lang = "en-US";
-    function begin(){
-      rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = lang;
-      rec.onstart = () => emit("s", { state: "listening" });
-      rec.onresult = e => {
-        let interim = "";
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          const res = e.results[i];
-          if (res.isFinal) emit("f", { text: res[0].transcript.trim() }); else interim += res[0].transcript;
-        }
-        if (interim.trim()) emit("p", { text: interim.trim() });
-      };
-      rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { wanted = false; reason = "not_granted"; } };
-      rec.onend = () => {
-        if (wanted) { try { begin(); return; } catch (e) {} }
-        on = false; emit("s", { state: "idle", reason: reason || "stopped" }); reason = null;
-        waiters.splice(0).forEach(r => r());
-      };
-      rec.start();
+    // Dec 22: listens to the microphone picked in Recorder Settings (Chrome 135+), backs off and retries instead of
+    // spinning or dying on a dropped connection, and restarts itself if Chrome's recognizer goes silent.
+    let track = null, trackBad = false, fails = 0, timer = null, dog = null, lastEv = 0, sess = 0;
+    function finish(){
+      clearTimeout(timer); timer = null; clearInterval(dog); dog = null; rec = null; wanted = false;
+      if (on) { on = false; emit("s", { state: "idle", reason: reason || "stopped" }); }
+      reason = null; waiters.splice(0).forEach(r => r());
     }
+    function again(){
+      if (!wanted) return finish();
+      const go = () => { timer = null; if (!wanted) return finish(); try { begin(); } catch (e) { fails++; again(); } };
+      clearTimeout(timer);
+      if (!fails) return go();
+      if (fails > 1) emit("s", { state: "retrying" });
+      timer = setTimeout(go, Math.min(8000, 250 * Math.pow(2, fails)));
+    }
+    function begin(){
+      const r = new SR(), id = ++sess; rec = r; lastEv = Date.now();
+      r.continuous = true; r.interimResults = true; r.lang = lang;
+      const mine = () => rec === r;
+      ["audiostart", "soundstart", "speechstart", "speechend", "soundend"].forEach(n => { r["on" + n] = () => { if (mine()) lastEv = Date.now(); }; });
+      r.onstart = () => { if (!mine()) return; lastEv = Date.now(); emit("s", { state: "listening" }); };
+      r.onresult = e => {
+        if (!mine()) return;
+        lastEv = Date.now(); fails = 0;
+        let interim = ""; const parts = [];
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const res = e.results[i], t = res[0].transcript;
+          if (res.isFinal) emit("f", { text: t.trim(), id: id + ":" + i }); else { interim += t; parts.push({ id: id + ":" + i, text: t.trim() }); }
+        }
+        if (interim.trim()) emit("p", { text: interim.trim(), parts });
+      };
+      r.onerror = e => {
+        if (!mine()) return;
+        lastEv = Date.now();
+        if (track && !trackBad && /^(not-allowed|service-not-allowed|audio-capture|language-not-supported)$/.test(e.error)) { trackBad = true; return; }
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") { wanted = false; reason = "not_granted"; }
+        else if (e.error !== "no-speech" && e.error !== "aborted") fails++;
+      };
+      r.onend = () => { if (mine()) again(); };
+      if (track && !trackBad && track.readyState === "live") { try { r.start(track); return; } catch (e) { trackBad = true; return begin(); } }
+      r.start();
+    }
+    function swap(){ const r = rec; if (!r) return; rec = null; try { r.abort(); } catch (e) {} clearTimeout(timer); timer = setTimeout(() => { timer = null; again(); }, 300); }
     return {
-      start(o){ if (on) return Promise.resolve(); lang = (o && o.language) || "en-US"; wanted = true; on = true; emit("s", { state: "starting" });
-        try { begin(); } catch (e) { on = false; wanted = false; emit("s", { state: "idle", reason: "upstream_error" }); return Promise.reject({ code: "upstream_error" }); }
+      start(o){ if (on) return Promise.resolve(); lang = (o && o.language) || "en-US"; wanted = true; on = true; fails = 0; emit("s", { state: "starting" });
+        try { begin(); } catch (e) { on = false; wanted = false; rec = null; emit("s", { state: "idle", reason: "upstream_error" }); return Promise.reject({ code: "upstream_error" }); }
+        clearInterval(dog); dog = setInterval(() => { if (on && wanted && rec && Date.now() - lastEv > 45000) swap(); }, 5000);
         return Promise.resolve(); },
-      stop(){ wanted = false; if (!on || !rec) return Promise.resolve(); reason = "viewer_stopped"; return new Promise(r => { waiters.push(r); try { rec.stop(); } catch (e) { r(); } }); },
+      stop(){ wanted = false; if (!on) return Promise.resolve(); reason = "viewer_stopped";
+        return new Promise(r => { waiters.push(r); const x = rec; if (!x) return finish(); try { x.stop(); } catch (e) { return finish(); } setTimeout(() => { if (on && !wanted && rec === x) { try { x.abort(); } catch (e) {} finish(); } }, 2000); }); },
       active(){ return on; },
+      // The recorder hands over its own microphone track, so commands are heard by the mic the doctor picked.
+      useTrack(t){ if (track === (t || null)) return; track = t || null; trackBad = false; if (on && wanted) swap(); },
       onPartial(fn){ L.p.push(fn); }, onFinal(fn){ L.f.push(fn); }, onState(fn){ L.s.push(fn); }
     };
   }
@@ -2602,7 +2631,7 @@ body.ck-hide-fab .ck-fab{display:none}
 <section id="ckPaneAsk" role="tabpanel" aria-labelledby="ckTabAsk">
 <div class="ck-ask">
 <button type="button" class="ck-mic" id="ckMic" aria-label="Tap to ask out loud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
-<div class="ck-say" id="ckSay"><b>Tap and ask.</b> &ldquo;Where are the AA batteries?&rdquo; &middot; &ldquo;What's our after-hours policy?&rdquo; &middot; &ldquo;What's the code for a two-surface composite on a molar?&rdquo;<br>While recording, say &ldquo;<b>Katahdin ask</b>&hellip;&rdquo; &ldquo;<b>Katahdin where</b>&hellip;&rdquo; or &ldquo;<b>Katahdin code</b>&hellip;&rdquo;</div>
+<div class="ck-say" id="ckSay"><b>Tap and ask.</b> &ldquo;Where are the AA batteries?&rdquo; &middot; &ldquo;What's our after-hours policy?&rdquo; &middot; &ldquo;What's the code for a two-surface composite on a molar?&rdquo;<br>While recording, say &ldquo;<b>Echo ask</b>&hellip;&rdquo; &ldquo;<b>Echo where</b>&hellip;&rdquo; or &ldquo;<b>Echo code</b>&hellip;&rdquo;</div>
 </div>
 <form class="ck-type" id="ckForm" autocomplete="off"><input class="kx-in" id="ckInput" type="text" maxlength="300" placeholder="Or type your question" aria-label="Type your question"><button class="btn primary" type="submit">Ask</button></form>
 <div class="ck-modes" role="radiogroup" aria-label="Where to look"><label><input type="radio" name="ckMode" value="auto" checked> Auto</label><label><input type="radio" name="ckMode" value="dds"> DDS</label><label><input type="radio" name="ckMode" value="lib"> Practice Library</label><label><input type="radio" name="ckMode" value="c2"> C² CDT Codes</label><label style="margin-left:auto"><input type="checkbox" id="ckSpeak"> Speak answers</label></div>
@@ -2791,11 +2820,11 @@ body.ck-hide-fab .ck-fab{display:none}
     { id: "stop", ico: "\u23F9\uFE0F", name: "Stop and save", d: "Ends the recording and saves it to Drive.", say: "Echo stop and save", fixed: true },
     { id: "todo", ico: "\uD83D\uDCDD", name: "Create a To-Do Item", d: "Say it, then the task. It goes to this doctor's Digital Sticky Note Vault (left menu, Chart Tools) with the patient and visit, and stays there until someone taps Done.", say: "create action item" },
     { id: "email", ico: "\u2709\uFE0F", name: "Remind me to email the summary", d: "Highlights Email Summary to Patient in yellow in Results, so you remember to review and send it.", say: DEF_EMAIL, toggle: true },
-    { id: "nextvisit", ico: "\uD83D\uDCC5", name: "Book the next visit", d: "Creates a front desk To-Do with what to schedule and when. Example: \u201Cnext visit, crown prep on 30 in two weeks.\u201D", say: "next visit", toggle: true, isNew: true },
-    { id: "lab", ico: "\uD83E\uDDB7", name: "Send a lab case", d: "Creates a To-Do to send the case, with the shade, material and due date you say.", say: "lab case", toggle: true, isNew: true },
-    { id: "callback", ico: "\uD83D\uDCDE", name: "Call the patient tonight", d: "Adds an evening check-in call to this doctor's Switchback board.", say: "call back tonight", toggle: true, isNew: true },
-    { id: "referral", ico: "\u27A1\uFE0F", name: "Start a referral", d: "Starts a Trailfinder referral for the specialist you name.", say: "refer to", toggle: true, isNew: true },
-    { id: "order", ico: "\uD83D\uDCE6", name: "Order Clinical Parts", d: "Say \u201Corder\u201D and the item. It's emailed to the recipients below.", say: "order", toggle: true, isNew: true }
+    { id: "nextvisit", ico: "\uD83D\uDCC5", name: "Book the next visit", d: "Gets a To-Do ready with what to schedule and when. Confirm it in Results. Example: \u201Cnext visit, crown prep on 30 in two weeks.\u201D", say: "next visit", toggle: true, isNew: true },
+    { id: "lab", ico: "\uD83E\uDDB7", name: "Send a lab case", d: "Gets a To-Do ready with the shade, material and due date you say. Confirm it in Results.", say: "lab case", toggle: true, isNew: true },
+    { id: "callback", ico: "\uD83D\uDCDE", name: "Call the patient tonight", d: "Gets an evening check-in call To-Do ready. Confirm it in Results.", say: "call back tonight", toggle: true, isNew: true },
+    { id: "referral", ico: "\u27A1\uFE0F", name: "Start a referral", d: "Gets the referral ready in Results: save it as a To-Do or open Trailfinder.", say: "refer to", toggle: true, isNew: true },
+    { id: "order", ico: "\uD83D\uDCE6", name: "Order Clinical Parts", d: "Say \u201Cplease order\u201D and the item. The email to the recipients below waits in Results for you to send.", say: "please order", toggle: true, isNew: true }
   ];
   const awAll = n => { const a = Object.assign({ emailOn: true, emailAlt: [], alt: {}, on: {}, order: {} }, ld(AK(n), {})); a.alt = a.alt || {}; a.on = a.on || {}; a.order = Object.assign({ off: [], extra: [] }, a.order || {}); return a; };
   const awOn = (a, x) => x.fixed ? true : x.id === "email" ? a.emailOn !== false : a.on[x.id] !== false;
@@ -2862,8 +2891,13 @@ body.ck-hide-fab .ck-fab{display:none}
     if (on) { if (!t) { t = el("span", "kx-rtag"); b.prepend(t); } t.textContent = "\u2709\uFE0F Reminder: you said \u201C" + heard + "\u201D. Review the summary, then email it."; } else if (t) t.remove(); }
   const norm = x => (x || "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ");
   let buf = "";
-  window.__actHear = text => { buf = (buf + " " + norm(text)).slice(-200); const p = phrases().find(x => buf.includes(x)); if (p) { remind(true, p); buf = ""; } };
-  window.__actScan = text => { const t = norm(text), p = phrases().find(x => t.includes(x)); if (p) remind(true, p); };
+  // "email patient summary" and the ways people really say it: "email the patient a summary", "e-mail her the visit summary".
+  const SUMM = /\be ?mail (?:(?:the|this|a|an|my|our) )?(?:(?:patient|patients|patient s|pt|him|her|them) )?(?:(?:the|this|a|their|his|her) )?(?:(?:patient|visit|appointment) )?summary\b/;
+  const phraseIn = t => phrases().find(x => t.includes(x)) || (aw().emailOn !== false && (SUMM.exec(t) || [])[0]) || "";
+  window.__actHear = text => { buf = (buf + " " + norm(text)).slice(-200); const p = phraseIn(buf); if (p) { remind(true, p); buf = ""; } };
+  window.__actScan = text => { const p = phraseIn(norm(text)); if (p) remind(true, p); };
+  window.__awFor = id => { const n = doc(), a = awAll(n), x = AW_ACTIONS.find(y => y.id === id); return x ? { doctor: n, on: awOn(a, x), alt: awAlt(a, x) } : null; };
+  window.__awOrderTo = () => { const n = doc(), a = awAll(n), R = awRecipients(n), off = new Set(a.order.off || []); return [R.docMail, ...R.staff.map(p => p.e).filter(e => !off.has(e)), ...(a.order.extra || []).map(p => p.e)].filter(Boolean); };
   ["clearResultsBtn", "mkNewPatient"].forEach(id => { const b = $(id); if (b) b.addEventListener("click", () => remind(false)); });
   const rb = $("recBtn"); if (rb) rb.addEventListener("click", () => { if (!rb.classList.contains("on")) remind(false); }, true);
 
@@ -3506,7 +3540,7 @@ body.ck-hide-fab .ck-fab{display:none}
 (function(){
   // ---- Ask Cairn + voice C² (Dec 18, Nick: voice activation is the key feature of everything; typing too) ----
   // Practice Library: management-curated answers (no patient information). C²: CDT code lookup with our own short names.
-  // Voice: tap the mic (nothing is heard before the tap), or during a recording say "Katahdin ask ..." / "Katahdin code ...".
+  // Voice: tap the mic (nothing is heard before the tap), or during a recording say "Echo ask ..." / "Echo code ...".
   const $ = id => document.getElementById(id);
   const LS = { lib: "katahdin.cairn.lib", q: "katahdin.cairn.q", pin: "katahdin.cairn.pin", speak: "katahdin.cairn.speak" };
   const get = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -3752,18 +3786,18 @@ body.ck-hide-fab .ck-fab{display:none}
   $("ckMic").addEventListener("click", () => {
     if (listening) { finish(); return; }
     if (!window.__cairnStart) { $("ckHeard").textContent = "Voice isn't available in this browser. Type your question instead (Chrome works best)."; return; }
-    if (recording()) { $("ckHeard").textContent = "The recorder is using the mic. Say \u201cKatahdin ask\u2026\u201d or \u201cKatahdin code\u2026\u201d out loud, or type below."; return; }
+    if (recording()) { $("ckHeard").textContent = "The recorder is using the mic. Say \u201cEcho ask\u2026\u201d or \u201cEcho code\u2026\u201d out loud, or type below."; return; }
     heard = ""; partial = ""; micUI(true); $("ckHeard").textContent = "Listening\u2026 ask your question.";
     maxT = setTimeout(finish, 20000);
     window.__cairnStart().catch(e => { micUI(false); clearTimeout(maxT);
-      $("ckHeard").textContent = e && e.code === "busy" ? "The mic is busy with voice commands. Say \u201cKatahdin ask\u2026\u201d instead, or type below." : e && e.code === "not_granted" ? "The microphone isn't allowed here. Type your question instead." : e && e.code === "none" ? "Voice isn't available in this browser. Type your question instead (Chrome works best)." : "Voice didn't start. Tap the mic again, or type your question."; });
+      $("ckHeard").textContent = e && e.code === "busy" ? "The mic is busy with voice commands. Say \u201cEcho ask\u2026\u201d instead, or type below." : e && e.code === "not_granted" ? "The microphone isn't allowed here. Type your question instead." : e && e.code === "none" ? "Voice isn't available in this browser. Type your question instead (Chrome works best)." : "Voice didn't start. Tap the mic again, or type your question."; });
   });
 
-  // ---------- Voice: wake words while recording ("Katahdin ask ...", "Katahdin code ...") ----------
+  // ---------- Voice: wake words while recording ("Echo ask ...", "Echo code ...") ----------
   let wake = null, wakeT = null;
   window.__cairnWake = text => {
     const t = String(text || "");
-    const m = t.match(/\b(?:katahdin|ka tah din|katahden|catadin|katadin)[\s,]+(ask|code|codes|c2|see two|where)\b[\s,]*(.*)$/i);
+    const m = t.match(/\b(?:echo|eco|ecco|ecko|ekko|eko|katahdin|ka tah din|katahden|catadin|katadin)[\s,.]+(ask|code|codes|c2|see two|where)\b[\s,.]*(.*)$/i);
     if (m) { const w = m[1].toLowerCase(); wake = { how: w === "ask" ? "auto" : w === "where" ? "dds" : "c2", q: (w === "where" ? "where " : "") + (m[2] || "") }; }
     else if (wake) wake.q = (wake.q + " " + t).trim();
     else return;
@@ -6308,6 +6342,7 @@ body.ck-hide-fab .ck-fab{display:none}
       upload();
     };
     startWave(stream);
+    if (cmdDict && cmdDict.useTrack) cmdDict.useTrack(micId ? stream.getAudioTracks()[0] : null);
     rec.start(1000);
     silBegin();
     if (window.__keepAwake) window.__keepAwake(true);
@@ -6329,7 +6364,7 @@ body.ck-hide-fab .ck-fab{display:none}
   window.__discardRecording = () => { if (!rec || rec.state === "inactive") return false; discardRec = true; stop(); return true; };
   function stop(){
     $("stopWarn").classList.add("hidden");
-    $("pauseBtn").classList.add("hidden"); $("timer").classList.remove("paused"); $("recBtn").classList.remove("paused"); manualPause = false; stopCommands();
+    $("pauseBtn").classList.add("hidden"); $("timer").classList.remove("paused"); $("recBtn").classList.remove("paused"); manualPause = false; stopCommands(); if (cmdDict && cmdDict.useTrack) cmdDict.useTrack(null);
     liveEnd(); silEnd();
     if (rec && rec.state !== "inactive") rec.stop();
     clearInterval(tick);
@@ -6377,34 +6412,80 @@ body.ck-hide-fab .ck-fab{display:none}
   });
   // ---- Hands-free voice commands while recording ----
   // Say "Echo pause", "Echo resume" or "Echo stop and save". The wake word keeps normal talk from triggering them.
-  let dictMode = "idle", cmdDict = null, cmdBuffer = "", cmdLastAt = 0;
+  // Dec 22 (Nick: "Echo pause" was missed during a visit, though the transcript had heard it): two listeners now run together,
+  // the browser's own speech recognition and the live transcription that ticks the cue card. Either one can act, and one command
+  // heard by both acts once.
+  let dictMode = "idle", cmdDict = null, cmdBrowser = false, cmdDenied = false, cmdTimer = 0;
+  const VC = (() => {
+    // How speech recognition spells "Echo", then small filler words, then the command and its usual mishearings.
+    const WAKE = "(?:echo|echos|echoes|eco|ecco|ecko|ekko|eko|ekho|eccho|eggo|katahdin|ka tah din|katahden|catadin|katadin)";
+    const RE = new RegExp("\\b" + WAKE + "(?: (?:please|now|ok|okay|um|uh|can you|could you|go ahead and|let s))* (?:"
+      + "(resumed?|resumes|resuming|re ?zoom|presume|un ?pause|continue|start again|start recording|keep recording|keep going)"
+      + "|(paused?|paws|pose|pass|applause|a pause|clause)"
+      + "|(stop (?:and|in|an|then) (?:save|safe)|save and stop|(?:stop|save)(?: the| this)? recording|stop|save)(?! (?:the|that|this|it|his|her|my|your|a|bleeding|talking|for|at|on)\\b)"
+      + ")\\b", "g");
+    const TAIL = new RegExp("\\b" + WAKE + "$");
+    const norm = t => String(t || "").toLowerCase().replace(/[^a-z]+/g, " ").trim();
+    const S = {}; let hist = [];
+    function fire(src, act){
+      const now = Date.now(); hist = hist.filter(h => now - h.t < 9000);
+      for (let i = hist.length - 1; i >= 0; i--) { const h = hist[i]; if (h.act !== act) continue;
+        if (h.by.has(src) ? now - h.t < 3000 : now - h.t < 8000) { h.by.add(src); return; } break; }
+      hist.push({ act, t: now, by: new Set([src]) });
+      runCommand(act);
+    }
+    function heard(src, id, text, final, settled){
+      const s = S[src] || (S[src] = { id: null, acts: [], last: "", at: 0, carry: "", timer: 0 }), now = Date.now(), n = norm(text);
+      if (id !== s.id) { s.carry = TAIL.test(s.last) && now - s.at < 4000 ? "echo " : ""; s.id = id; s.acts = []; }  // "Echo." ... "Pause."
+      s.last = n; s.at = now; clearTimeout(s.timer);
+      const t = s.carry + n, acts = []; let m; RE.lastIndex = 0;
+      while ((m = RE.exec(t))) {
+        // "Echo stop" at the very end may still become "echo stop the ...": wait a moment for the rest.
+        if (m[3] && /^(?:stop|save)$/.test(m[3]) && RE.lastIndex === t.length && !final && !settled) { s.timer = setTimeout(() => { if (s.id === id && s.last === n) heard(src, id, text, false, true); }, 1200); break; }
+        acts.push(m[1] ? "resume" : m[2] ? "pause" : "stop");
+      }
+      const had = s.acts.length;
+      if (acts.length > had) { const nu = acts.slice(had); s.acts = acts; nu.forEach(a => fire(src, a)); }
+      else if (acts.length && acts.length === had && acts[had - 1] !== s.acts[had - 1]) { s.acts = acts; fire(src, acts[had - 1]); }
+    }
+    // Longer phrases (email a contact, action words, "Echo ask"): one listener at a time so nothing is done twice.
+    function phrase(src, text, final){
+      if (src === "browser" ? liveOpen() : (dictMode !== "commands" && dictMode !== "idle")) return;
+      if (window.__actHear) window.__actHear(text);
+      if (final && window.__cairnWake) window.__cairnWake(text);
+    }
+    const strip = t => String(t || "").replace(new RegExp("\\b" + WAKE + "[\\s,.!]+(?:pause|resume|continue|stop|save)\\b.*$", "i"), "").trim();
+    return { heard, phrase, strip, reset(){ Object.values(S).forEach(s => clearTimeout(s.timer)); Object.keys(S).forEach(k => delete S[k]); hist = []; } };
+  })();
   const dictReady = claude.use("dictation");
   $("cmdOn").onchange = () => { try { localStorage.setItem("katahdin.cmdOn", $("cmdOn").checked ? "1" : "0"); } catch (e) {} if (!$("cmdOn").checked) stopCommands(); };
   dictReady.then(d => {
     cmdDict = d;
-    if (!d) { const cr = $("cmdRow"); if (cr) { cr.hidden = true; cr.style.display = "none"; } return; }
-    const hear = text => {
-      if (dictMode === "commands" && window.__actHear) window.__actHear(text);
+    if (!d) { if (!LIVE_URL) { const cr = $("cmdRow"); if (cr) { cr.hidden = true; cr.style.display = "none"; } } return; }
+    // Ask Cairn (Dec 18): tap-to-talk borrows this same mic session; wake words "Echo ask/code ..." ride on voice commands.
+    let utt = 0;
+    d.onPartial(({text, parts}) => {
+      if (dictMode === "cairn") { if (window.__cairnHear) window.__cairnHear(text, false); return; }
       if (dictMode !== "commands") return;
-      cmdBuffer = (cmdBuffer + " " + text).toLowerCase().slice(-160);
-      const t = cmdBuffer.replace(/[^a-z ]/g, " ").replace(/\s+/g, " ");
-      const m = t.match(/\b(?:echo|eko|ekko|ecko|katahdin|ka tah din|katahden|catadin|katadin)\s+(pause|paws|resume|continue|stop and save|stop|save)\b/);
-      if (!m || Date.now() - cmdLastAt < 1500) return;
-      cmdLastAt = Date.now(); cmdBuffer = "";
-      runCommand(m[1]);
-    };
-    // Ask Cairn (Dec 18): tap-to-talk borrows this same mic session; wake words "Katahdin ask/code ..." ride on voice commands.
-    d.onPartial(({text}) => { if (dictMode === "cairn") { if (window.__cairnHear) window.__cairnHear(text, false); return; } hear(text); });
-    d.onFinal(({text}) => { if (dictMode === "cairn") { if (window.__cairnHear) window.__cairnHear(text, true); return; } hear(text); if (dictMode === "commands" && window.__cairnWake) window.__cairnWake(text); });
+      if (parts) parts.forEach(p => VC.heard("browser", p.id, p.text, false)); else VC.heard("browser", "u" + utt, text, false);
+      VC.phrase("browser", text, false);
+    });
+    d.onFinal(({text, id}) => {
+      if (dictMode === "cairn") { if (window.__cairnHear) window.__cairnHear(text, true); return; }
+      if (dictMode !== "commands") return;
+      VC.heard("browser", id || "u" + utt, text, true); utt++;
+      VC.phrase("browser", text, true);
+    });
+    let tries = 0;
     d.onState(({state, reason}) => {
-      if (dictMode === "cairn") { if (state === "idle") dictMode = "idle"; if (window.__cairnState) window.__cairnState(state, reason); return; }
-      if (dictMode !== "commands") return;
-      if (state === "listening") setCmdHint(VPOP_ON, true);
+      if (dictMode === "cairn") { if (state === "idle") { dictMode = "idle"; cmdRestart(300); } if (window.__cairnState) window.__cairnState(state, reason); return; }
+      if (dictMode !== "commands") { if (state === "idle") cmdRestart(600); return; }  // a Dictate box finished: listen for commands again
+      cmdBrowser = state === "listening"; if (cmdBrowser) tries = 0;
       if (state === "idle") {
-        dictMode = "idle";
-        const still = rec && rec.state !== "inactive";
-        setCmdHint(still ? (reason === "not_granted" ? "Voice commands are off (microphone not allowed). Use the buttons." : "Voice commands paused. Tap Pause or Resume once to turn them back on.") : "");
+        dictMode = "idle"; cmdDenied = reason === "not_granted";
+        if (!cmdDenied && ++tries <= 5) cmdRestart(1000 * tries);
       }
+      cmdShow();
     });
   });
   window.__kxRecording = () => !!(rec && rec.state !== "inactive");
@@ -6417,18 +6498,37 @@ body.ck-hide-fab .ck-fab{display:none}
   function setCmdHint(html, pop){ const h = $("cmdHint"); h.classList.remove("vpop", "vp-wait"); if (!html) { h.classList.add("hidden"); h.textContent = ""; return; } h.innerHTML = html; if (pop) { h.classList.add("vpop"); if (pop === "wait") h.classList.add("vp-wait"); h.setAttribute("role", "status"); } h.classList.remove("hidden"); }
   // Must be called straight from a tap (browsers require it to use the microphone for speech).
   function startCommands(){
+    cmdShow();
     if (!cmdDict || !$("cmdOn").checked || dictMode === "commands") return;
-    if (cmdDict.active()) return;
-    dictMode = "commands"; cmdBuffer = "";
-    setCmdHint(VPOP_WAIT, "wait");
-    cmdDict.start({ language: "en-US" }).catch(() => { dictMode = "idle"; setCmdHint(""); });
+    if (cmdDict.active()) { if (dictMode === "idle") cmdRestart(600); return; }  // still closing from the last visit: try again shortly
+    dictMode = "commands"; cmdBrowser = false; cmdDenied = false;
+    cmdShow();
+    cmdDict.start({ language: "en-US" }).catch(() => { dictMode = "idle"; cmdShow(); });
   }
-  function stopCommands(){ if (dictMode === "commands" && cmdDict) { cmdDict.stop().catch(() => {}); } dictMode = dictMode === "commands" ? "idle" : dictMode; setCmdHint(""); }
-  function runCommand(word){
+  const cmdRecOn = () => !!(rec && rec.state !== "inactive");
+  function cmdRestart(ms){ clearTimeout(cmdTimer); if (cmdRecOn() || cmdStarting) cmdTimer = setTimeout(() => { if (cmdRecOn() && dictMode !== "commands" && !(toolMode && cmdDict && cmdDict.active())) startCommands(); }, ms); }
+  let cmdStarting = false;
+  // The box says "On" only while something is really listening.
+  function cmdShow(){
+    if (!$("cmdOn").checked || !(cmdRecOn() || cmdStarting)) return setCmdHint("");
+    const on = (dictMode === "commands" && cmdBrowser) || liveOpen(), key = on ? "on" : (liveTrying() || (dictMode === "commands" && !cmdDenied)) ? "wait" : "off";
+    if (key === cmdShow.key && !$("cmdHint").classList.contains("hidden")) return; cmdShow.key = key;
+    if (key === "on") setCmdHint(VPOP_ON, true); else if (key === "wait") setCmdHint(VPOP_WAIT, "wait");
+    else setCmdHint(cmdDenied ? "Voice commands are off (microphone not allowed). Use the buttons." : "Voice commands aren't listening right now. Use the buttons.");
+  }
+  function stopCommands(){ clearTimeout(cmdTimer); cmdBrowser = false; if (dictMode === "commands" && cmdDict) { cmdDict.stop().catch(() => {}); } dictMode = dictMode === "commands" ? "idle" : dictMode; setCmdHint(""); }
+  function runCommand(act){
     if (!rec || rec.state === "inactive") return;
-    if ((word === "pause" || word === "paws") && (rec.state === "recording" || SIL.paused)) $("pauseBtn").click();
-    else if ((word === "resume" || word === "continue") && rec.state === "paused" && !SIL.paused) resumeRec();
-    else if (word === "stop and save" || word === "stop" || word === "save") { if (rec.state === "paused" && !SIL.paused) { if (!$("stopWarn").classList.contains("hidden")) return; resumeRec(); } requestStop(); }
+    if (act === "pause" && (rec.state === "recording" || SIL.paused)) { $("pauseBtn").click(); setStatus("Heard \u201cEcho pause.\u201d Paused. Say \u201cEcho resume\u201d or tap the circle.", "warn"); }
+    else if (act === "resume" && rec.state === "paused" && !SIL.paused) { resumeRec(); setStatus("Heard \u201cEcho resume.\u201d Recording\u2026 tap the button to pause"); }
+    else if (act === "stop") {
+      if (rec.state === "paused" && !SIL.paused) {
+        // Said again while the "not covered yet" list is open = Save anyway (Lawyer Mode still asks first).
+        if (!$("stopWarn").classList.contains("hidden")) { trySaveWithAddenda(); return; }
+        resumeRec();
+      }
+      requestStop();
+    }
   }
 
   $("recBtn").onclick = e => {
@@ -6438,8 +6538,8 @@ body.ck-hide-fab .ck-fab{display:none}
     if (rec && rec.state === "paused") { startCommands(); return resumeRec(); }
     const m = missingSelections();
     if (m.length) { updateReady(); showPopup(`Please choose ${m.map(x => x[1]).join(" and ")} above.`); return; }
-    startCommands();
-    start();
+    VC.reset(); cmdStarting = true; startCommands();
+    Promise.resolve(start()).finally(() => { cmdStarting = false; cmdShow(); if (dictMode !== "commands") cmdRestart(300); });
   };
 
 
@@ -7578,39 +7678,80 @@ body.ck-hide-fab .ck-fab{display:none}
     for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, buf[Math.floor(i * ratio)])); out[i] = v < 0 ? v * 0x8000 : v * 0x7fff; }
     return out;
   }
-  async function liveBegin(stream){
-    if (!$("liveOn").checked) return;
-    if (!LIVE_URL) { liveState("Live check runs on the website"); return; }
-    liveState("Connecting…");
+  // LT follows the live transcript turn by turn. While paused, sound is only listened to for "Echo resume" (or stop):
+  // nothing said during a pause is recorded, kept or used on the cue card.
+  let liveGen = 0, liveTry = 0, liveWait = 0, LT = {};
+  const liveOpen = () => !!(liveWs && liveWs.readyState === 1 && LT.ready);
+  const liveTrying = () => !!LT.trying;
+  function liveSync(){
+    if (livePaused && !LT.paused) { LT.paused = true; LT.pAt = Date.now(); LT.pOrder = LT.order; }
+    else if (!livePaused && LT.paused) { LT.paused = false; if (livePartial) { liveFinal += " " + livePartial; livePartial = ""; } LT.cut = LT.n || 0; }
+  }
+  function liveTurn(m, sess){
+    const tx = String(m.transcript || "").trim(), words = tx ? tx.split(/\s+/) : [], fin = !!m.end_of_turn;
+    const order = sess + ":" + (m.turn_order != null ? m.turn_order : (LT.auto || 0)); if (m.turn_order == null && fin) LT.auto = (LT.auto || 0) + 1;
+    liveSync();
+    if (order !== LT.order) { if (livePartial && !LT.paused) { liveFinal += " " + livePartial; livePartial = ""; } LT.order = order; LT.cut = 0; LT.at = null; }
+    LT.n = words.length;
+    if ($("cmdOn").checked) { VC.heard("live", order, tx, fin); if (!(fin && LT.said === order)) VC.phrase("live", tx, fin); if (fin) LT.said = order; }
+    liveSync();
+    if (!LT.cues || (LT.paused && !(order === LT.pOrder && Date.now() - LT.pAt < 1500))) return;
+    const text = VC.strip(words.slice(LT.cut).join(" "));
+    // The finished turn can come twice (plain, then with numbers and punctuation): the second replaces the first.
+    if (fin) { if (LT.at == null) LT.at = liveFinal.length; liveFinal = liveFinal.slice(0, LT.at) + " " + text; livePartial = ""; } else livePartial = text;
+    $("liveHeard").textContent = "Heard: " + text.slice(-160);
+    scanLive();
+  }
+  async function liveBegin(stream, again){
+    const cues = $("liveOn").checked, cmds = $("cmdOn").checked;
+    if (!cues && !cmds) return;
+    const say = (t, c) => { if (cues) liveState(t, c); };
+    if (!LIVE_URL) { say("Live check runs on the website"); return; }
+    const gen = again ? liveGen : ++liveGen; if (!again) { liveTry = 0; LT = { cues }; }
+    LT.ready = false; LT.trying = true; clearTimeout(liveWait);
+    say(again ? "Reconnecting\u2026" : "Connecting\u2026"); cmdShow();
+    // A dropped connection comes back by itself while the recording is on.
+    const retry = () => {
+      if (gen !== liveGen) return;
+      LT.ready = false; liveUnhook(); LT.trying = liveTry < 8 && cmdRecOn();
+      if (LT.trying) liveWait = setTimeout(() => { if (gen === liveGen && cmdRecOn()) liveBegin(stream, true); }, Math.min(20000, 1000 * Math.pow(2, liveTry++)));
+      else say("Live check unavailable");
+      cmdShow();
+    };
     try {
       const r = await fetch(LIVE_URL); const j = await r.json();
+      if (gen !== liveGen) return;
       if (!j.ok || !j.token) throw new Error(j.error || "no token");
-      const ws = new WebSocket("wss://streaming.assemblyai.com/v3/ws?sample_rate=16000&encoding=pcm_s16le&format_turns=true&token=" + encodeURIComponent(j.token));
-      ws.binaryType = "arraybuffer"; liveWs = ws;
+      const ws = new WebSocket("wss://streaming.assemblyai.com/v3/ws?sample_rate=16000&encoding=pcm_s16le&format_turns=true&keyterms_prompt=" + encodeURIComponent(JSON.stringify(["Echo pause", "Echo resume", "Echo stop and save"])) + "&token=" + encodeURIComponent(j.token));
+      ws.binaryType = "arraybuffer"; liveWs = ws; const sess = Date.now();
       ws.onopen = () => {
-        liveState("Listening", "on");
+        if (gen !== liveGen) { try { ws.close(); } catch (e) {} return; }
+        LT.ready = true; LT.trying = false;
+        say("Listening", "on"); cmdShow();
         liveCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (liveCtx.state === "suspended") liveCtx.resume().catch(() => {});
         const src = liveCtx.createMediaStreamSource(stream);
-        liveProc = liveCtx.createScriptProcessor(4096, 1, 1);
-        liveProc.onaudioprocess = e => { if (!livePaused && ws.readyState === 1) ws.send(downsample(e.inputBuffer.getChannelData(0), liveCtx.sampleRate).buffer); };
+        liveProc = liveCtx.createScriptProcessor(4096, 1, 1); const rate = liveCtx.sampleRate;
+        liveProc.onaudioprocess = e => { if (ws.readyState !== 1) return; liveSync(); if (!livePaused || $("cmdOn").checked) ws.send(downsample(e.inputBuffer.getChannelData(0), rate).buffer); };
         src.connect(liveProc); liveProc.connect(liveCtx.destination);
       };
       ws.onmessage = ev => {
         let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
-        if (m.type !== "Turn") return;
-        if (m.end_of_turn) { liveFinal += " " + (m.transcript || ""); livePartial = ""; } else livePartial = m.transcript || "";
-        $("liveHeard").textContent = "Heard: " + (livePartial || (m.transcript || "")).slice(-160);
-        scanLive();
+        if (gen !== liveGen || m.type !== "Turn") return;
+        liveTry = 0; liveTurn(m, sess);
       };
-      ws.onerror = () => liveState("Live check unavailable");
-      ws.onclose = () => { if (liveWs === ws) { liveWs = null; renderLive(); } };
-    } catch (e) { liveWs = null; liveState("Live check unavailable"); }
+      ws.onclose = () => { if (liveWs !== ws) return; liveWs = null; if (livePartial) { liveFinal += " " + livePartial; livePartial = ""; } renderLive(); retry(); };
+    } catch (e) { if (gen === liveGen) { liveWs = null; retry(); } }
   }
-  function liveEnd(){
-    livePaused = false;
+  function liveUnhook(){
     try { liveProc && liveProc.disconnect(); } catch (e) {}
     try { liveCtx && liveCtx.close(); } catch (e) {}
     liveProc = null; liveCtx = null;
+  }
+  function liveEnd(){
+    liveGen++; clearTimeout(liveWait); LT.ready = false; LT.trying = false;
+    livePaused = false;
+    liveUnhook();
     const ws = liveWs; liveWs = null;
     if (ws) { try { if (ws.readyState === 1) ws.send(JSON.stringify({ type:"Terminate" })); } catch (e) {} setTimeout(() => { try { ws.close(); } catch (e) {} }, 1500); }
     renderLive();
@@ -7867,7 +8008,7 @@ body.ck-hide-fab .ck-fab{display:none}
   const CHECK_HEAD = /^[ \t*_#-]*CHECK BEFORE SIGNING\b[^\n]*$/im;
   function splitChecks(t){
     t = String(t || ""); const m = t.match(CHECK_HEAD); if (!m) return { note: t, checks: [] };
-    return { note: t.slice(0, m.index).replace(/[\s_\-–—]+$/, "") + "\n", checks: t.slice(m.index + m[0].length).split("\n").map(x => x.replace(/^[\s•●○*_\-–—]+|[\s*_]+$/g, "")).filter(Boolean) };
+    return { note: t.slice(0, m.index).replace(/[\s_\-–—]+$/, "") + "\n", checks: t.slice(m.index + m[0].length).split("\n").map(x => x.replace(/\\([#*_\-.()\[\]])/g, "$1").replace(/^[\s•●○*_\-–—]+|[\s*_]+$/g, "")).filter(Boolean) };
   }
   window.__splitChecks = splitChecks;
   function showChecks(list){ const u = $("noteChecksL"); u.replaceChildren(...list.map(x => { const li = document.createElement("li"); li.textContent = x; return li; })); $("noteChecks").classList.toggle("hidden", !list.length); }
@@ -7975,7 +8116,7 @@ body.ck-hide-fab .ck-fab{display:none}
   $("voiceBtn").onclick = () => {
     if (!dict || voiceBusy) return;
     if (dict.active() && dictMode === "edit") { dict.stop().catch(() => {}); return; }
-    if (dict.active()) dict.stop().catch(() => {});
+    if (dict.active()) { stopCommands(); dictMode = "idle"; dict.stop().catch(() => {}).then(() => setTimeout(() => { if (!dict.active()) $("voiceBtn").onclick(); }, 60)); return; }
     dictMode = "edit"; heard = ""; $("voiceHeard").textContent = ""; $("voiceHeard").classList.add("hidden");
     $("voiceState").textContent = "Listening… say the change, then tap Done Talking.";
     dict.start({ language: "en-US" }).catch(e => {
@@ -8040,7 +8181,11 @@ body.ck-hide-fab .ck-fab{display:none}
   // Returns true when listening starts. A tap while any listening is on just stops it.
   function toolListen(mode, handlers){
     if (!toolDict) return false;
-    if (toolDict.active()) { toolDict.stop().catch(() => {}); return false; }
+    if (toolDict.active()) {
+      // During a recording the first tap used to only switch voice commands off. Now it borrows the mic; commands come back after.
+      if (dictMode === "commands") { stopCommands(); dictMode = "tool"; toolDict.stop().catch(() => {}).then(() => setTimeout(() => toolListen(mode, handlers), 60)); return true; }
+      toolDict.stop().catch(() => {}); return false;
+    }
     dictMode = "tool"; toolMode = mode; toolHandlers = handlers;
     toolDict.start({ language: "en-US" }).catch(() => { toolMode = null; toolHandlers = null; });
     return true;
@@ -9216,13 +9361,13 @@ body.ck-hide-fab .ck-fab{display:none}
     } catch (e) { return d.notes; }
   }
   // Trailfinder (Dec 20 2026): referral waiting for the doctor's approval becomes an Action Item (Dental Sticky Notes / Switchback list).
-  window.__katActionItem = async (task, pt, tp) => {
+  window.__katActionItem = async (task, pt, tp, by) => {
     if (!dest) throw { code: "noprov" };
     if (!mcp) mcp = await claude.use("mcp"); if (!mcp) throw { code: "unavailable" };
     const dos = dateOfService(), p = (pt || "Unnamed Patient").replace(/\s+-\s+/g, " "), t = tp || "Trailfinder Referral";
     const title = ["Action Item", dest.name, p, t, dos, task.replace(/\s+-\s+/g, " ").slice(0, 90)].join(" - ");
     const parent = await actFolder();
-    await mcp.callTool("Google Drive", "create_file", { title, parentId: parent, textContent: ["Action Item: " + task, "Status: Open", "Provider: " + dest.name, "Patient Name: " + p, "Date of Service: " + dos, "Appointment Type: " + t, "Added by Trailfinder", "Created: " + new Date().toISOString()].join("\n"), contentMimeType: "text/plain" });
+    await mcp.callTool("Google Drive", "create_file", { title, parentId: parent, textContent: ["Action Item: " + task, "Status: Open", "Provider: " + dest.name, "Patient Name: " + p, "Date of Service: " + dos, "Appointment Type: " + t, "Added by " + (by || "Trailfinder"), "Created: " + new Date().toISOString()].join("\n"), contentMimeType: "text/plain" });
     return dest.name;
   };
   $("actAdd").onclick = async () => {
@@ -13121,7 +13266,86 @@ ${tfCaseText()}`, { images: imgs, modelTier: "default", cache: false });
       add(p, msg, "transcript");
     });
   };
+  window.__veIsEmail = s => { const M = matcher(doc()); return !!(M && M.ore.test(s)); };
   window.__veTest = { add: (n, msg) => { const p = list(doc()).find(x => norm(x.n) === norm(n)); if (p) add(p, msg, "live"); }, items: () => items };
+})();
+</script>
+<style>
+#vaBox{border:2px solid #2fc484;background:linear-gradient(120deg,color-mix(in srgb,#2fc484 12%,var(--surface)),color-mix(in srgb,#f28c28 8%,var(--surface)))}
+#vaBox h3{margin:0 0 2px;font-size:1.05rem}#vaBox ::placeholder{color:color-mix(in srgb,var(--ink) 78%,var(--surface));opacity:1}#vaBox .va-item{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+#vaBox .va-item b{display:block}#vaBox textarea{min-height:0!important;height:auto!important}#vaBox input,#vaBox textarea{width:100%;box-sizing:border-box;margin-top:6px}#vaBox .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#vaBox .va-st{margin:6px 0 0;font-size:.88rem;font-weight:600;color:var(--ink)}
+</style>
+<script>
+// Action words heard in a visit (Dec 22): next visit, lab case, call back tonight, refer to, order, and the doctor's own To-Do words.
+// Each one waits in Results for one tap. Nothing is saved or sent on its own.
+(function(){
+  const $ = id => document.getElementById(id), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const norm = x => String(x || "").toLowerCase().replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim(), rx = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const A = [
+    { id: "todo", ico: "\uD83D\uDCDD", name: "To-Do", pre: "", re: null },
+    { id: "nextvisit", ico: "\uD83D\uDCC5", name: "Book the next visit", pre: "Schedule next visit: ", re: /\bnext (?:visit|appointment)\b(?:\s+(?:is|will be|for|to be))*/i },
+    { id: "lab", ico: "\uD83E\uDDB7", name: "Send a lab case", pre: "Send lab case: ", re: /\blab case\b/i },
+    { id: "callback", ico: "\uD83D\uDCDE", name: "Call the patient tonight", pre: "Call patient tonight: ", re: /\bcall(?:\s+(?:him|her|them|you|the patient|this patient|patient))?(?:\s+back)?\s+(?:tonight|this evening)\b/i },
+    { id: "referral", ico: "\u27A1\uFE0F", name: "Start a referral", pre: "Refer to ", re: /\brefer(?:ral|ring)?(?:\s+(?:you|him|her|them|the patient|this patient|patient))?\s+to\b/i },
+    { id: "order", ico: "\uD83D\uDCE6", name: "Order Clinical Parts", pre: "Order ", re: /(?:^\s*|\b(?:please|need to|have to|let'?s|going to|can you|could you|and)\s+)(?:re)?order\b(?!\s+(?:of|to|that|is|was)\b)/i }
+  ];
+  let items = [], seen = new Set(); const gone = new Set();
+  const box = el("div", "card emailbox"); box.id = "vaBox"; box.hidden = true;
+  const at = $("veBox") || $("emailBox"); if (at) at.after(box);
+  // The words after the trigger, or null.
+  function find(a, s){
+    const w = window.__awFor && window.__awFor(a.id); if (!w || !w.on) return null;
+    const alt = (w.alt || []).map(norm).filter(Boolean).sort((x, y) => y.length - x.length);
+    const c = alt.length && new RegExp("\\b(?:" + alt.map(x => x.split(" ").map(rx).join("[\\s\\W]+")).join("|") + ")\\b", "i").exec(s), m = c || (a.re && a.re.exec(s));
+    return m ? s.slice(m.index + m[0].length).replace(/^[\s,:;.\-\u2013\u2014]+/, "").trim() : null;
+  }
+  function parse(text){
+    const lines = String(text).split(/\n\s*ADDENDUM\b/)[0].split(/\n+/).filter(l => !/^\s*(?:Patient|Recording|Recorded|Audio file|Length)\s*:/i.test(l)).map(l => l.replace(/^\s*(?:Doctor|Assistant|Hygienist|Speaker \w+)\s*:\s*/i, ""));
+    const all = lines.join("\n").split(/(?<=[.!?])(?<!\b(?:Dr|Drs|Mr|Mrs|Ms|St|No|vs)\.)\s+|\n+/).filter(x => x.trim()), out = [];
+    all.forEach((s, i) => {
+      if (/create (?:an? )?action item/i.test(s) || (window.__veIsEmail && window.__veIsEmail(s))) return;  // those have their own path
+      A.forEach(a => { let d = find(a, s); if (d == null) return; if (d.split(/\s+/).filter(Boolean).length < 2 && a.id !== "callback" && all[i + 1] && !/\becho\b/i.test(all[i + 1])) d = (d + " " + all[i + 1]).trim(); out.push([a, d]); });
+    });
+    return out;
+  }
+  const patient = t => { const m = /patient(?:'s)? name(?: is)?[,:]?\s+([a-z])[a-z]*\.?\s+([a-z][a-z'-]+)/i.exec(t || ""); return m ? m[1].toUpperCase() + ". " + m[2][0].toUpperCase() + m[2].slice(1) : ""; };
+  function add(a, d, pt){
+    d = d.replace(/[\s,.;:]+$/, "").slice(0, 160); const task = (a.pre + (d || (a.id === "callback" ? "check in after today's visit" : ""))).trim(), k = a.id + "|" + norm(task);
+    if (!d && a.id !== "callback") return;
+    if (gone.has(k) || items.some(x => x.k === k) || items.filter(x => x.a === a).length >= 3) return;
+    items.push({ a, k, task: task.charAt(0).toUpperCase() + task.slice(1), pt, st: "" });
+  }
+  function render(){
+    box.hidden = !items.length; if (!items.length) return;
+    box.replaceChildren(el("h3", "", "\uD83C\uDF99\uFE0F Voice Actions to Confirm (" + items.filter(x => !x.done).length + ")"), el("p", "hint", "Heard while recording. Check each one, then tap once. Nothing is saved or sent until you do."));
+    items.forEach(x => {
+      const it = el("div", "va-item"), r = el("div", "row"); it.append(el("b", "", x.a.ico + " " + x.a.name));
+      if (x.done) { it.append(el("p", "va-st", "\u2713 " + x.st)); box.append(it); return; }
+      const ta = el("textarea", "kx-in"); ta.rows = 2; ta.value = x.task; ta.setAttribute("aria-label", x.a.name); ta.oninput = () => { x.task = ta.value; if (g) link(); };
+      it.append(ta); let g = null; const link = () => { g.href = window.__katMail.gmail((window.__awOrderTo ? window.__awOrderTo() : []).join(","), "Order request", "Please " + x.task.charAt(0).toLowerCase() + x.task.slice(1).replace(/([^.!?])$/, "$1.") + "\n\nThank you"); };
+      if (x.a.id === "order") {
+        if (window.__katMail) { g = el("a", "btn primary", "Open in Gmail"); g.target = "_blank"; g.rel = "noopener"; link(); g.onclick = () => setTimeout(() => { x.done = true; x.st = "Opened in Gmail. Check it there, then send."; render(); }, 400); r.append(g); }
+      } else { const p = el("input", "kx-in"); p.type = "text"; p.placeholder = "Patient (first initial and last name)"; p.value = x.pt; p.setAttribute("aria-label", "Patient"); p.oninput = () => { x.pt = p.value; }; it.append(p); }
+      const sv = el("button", "btn" + (g ? "" : " primary"), "Save To-Do"); sv.type = "button";
+      sv.onclick = async () => { if (!x.task.trim() || !window.__katActionItem) return; sv.disabled = true; x.st = "Saving\u2026"; say.textContent = x.st;
+        const ts = $("typeSelect"), tp = ts && ts.selectedIndex > 0 ? ts.options[ts.selectedIndex].text.trim() : "Not stated";
+        try { const who = await window.__katActionItem(x.task.trim(), x.pt.trim(), tp, "voice command"); x.done = true; x.st = "Saved to " + who + "'s To-Do list."; if (window.__loadActions) setTimeout(window.__loadActions, 1500); }
+        catch (e) { x.st = "That didn't save. Tap Save To-Do to try again."; } render(); };
+      r.append(sv);
+      if (x.a.id === "referral" && $("openTfBtn")) { const t = el("button", "btn", "Open Trailfinder"); t.type = "button"; t.onclick = () => $("openTfBtn").onclick(); r.append(t); }
+      const rm = el("button", "btn", "Remove"); rm.type = "button"; rm.onclick = () => { gone.add(x.k); items = items.filter(y => y !== x); render(); };
+      r.append(rm); const say = el("p", "va-st", x.st); it.append(r, say); box.append(it);
+    });
+  }
+  const toast = t => { const o = document.querySelector(".ve-toast"); if (o) o.remove(); const d = el("div", "ve-toast", t); d.setAttribute("role", "status"); document.body.append(d); setTimeout(() => d.remove(), 3500); };
+  const hear0 = window.__actHear;
+  window.__actHear = text => { if (hear0) hear0(text); if (window.__veIsEmail && window.__veIsEmail(text)) return; A.forEach(a => { if (!seen.has(a.id) && find(a, String(text || "")) != null) { seen.add(a.id); toast(a.ico + " Heard: " + a.name + ". It will be in Results to confirm."); } }); };
+  const scan0 = window.__actScan;
+  window.__actScan = text => { if (scan0) scan0(text); if (!text) return; const pt = patient(text), n = items.length; parse(text).forEach(([a, d]) => add(a, d, pt)); if (items.length !== n) render(); };
+  const clear = () => { items = []; gone.clear(); seen = new Set(); render(); };
+  ["clearResultsBtn", "mkNewPatient"].forEach(id => { const b = $(id); if (b) b.addEventListener("click", clear); });
+  const rb = $("recBtn"); if (rb) rb.addEventListener("click", () => { if (!rb.classList.contains("on")) clear(); }, true);
+  window.__vaTest = { parse: t => parse(t).map(([a, d]) => [a.id, d]), items: () => items };
 })();
 </script>
 <style>.km-alt{display:inline-block;margin-left:6px;font-size:.85rem}.km-alt .linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer}</style>

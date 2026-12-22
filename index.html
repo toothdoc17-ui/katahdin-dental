@@ -1573,7 +1573,7 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
   <a class="kx-home" id="kxHome" href="https://toothdoc17-ui.github.io/" aria-label="Back to the Katahdin main menu"><span aria-hidden="true">&#8962;</span> Main Menu</a>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer so it's always one click away.&#10;&#10;In Chrome, press Ctrl+D (Cmd+D on a Mac)."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" fill="currentColor"/></svg>Bookmark</span>
-  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.65</small></h1>
+  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.66</small></h1>
 </header>
 <main class="stack">
   <section class="docpick" id="docPick" aria-labelledby="docPickL">
@@ -3072,7 +3072,9 @@ body.ck-hide-fab .ck-fab{display:none}
     return D;
   };
   const defHtml = (fw, k) => (DEF[fw][k] || []).map(([sub, ls]) => (sub ? "<p><b>" + sub + "</b></p>" : "") + "<ul>" + ls.map(x => "<li>" + escH(x) + "</li>").join("") + "</ul>").join("");
-  const defText = fw => "[Procedures done today, such as Adult Prophy; FMX]\n\n" + DEF_HEAD.map(x => x + ":").join("\n") + "\n\n" + SECS[fw].map(([k, label]) => label.toUpperCase() + "\n" + (DEF[fw][k] || []).map(([sub, ls]) => (sub ? sub + "\n" : "") + ls.map(x => "\u2022 " + x).join("\n")).join("\n\n")).join("\n\n");
+  // Nick: a blank line after every heading, and Next visit on its own line, set apart.
+  const secText = (label, subs) => label.toUpperCase() + "\n\n" + (subs || []).map(([sub, ls]) => (sub ? sub + "\n\n" : "") + ls.map((x, i) => (i && (x === "Next visit" || ls[i - 1] === "Next visit") ? "\n" : "") + "\u2022 " + x).join("\n")).join("\n\n");
+  const defText = fw => "[Procedures done today, such as Adult Prophy; FMX]\n\n" + DEF_HEAD.map(x => x + ":").join("\n") + "\n\n" + SECS[fw].map(([k, label]) => secText(label, DEF[fw][k])).join("\n\n");
   // Note Templates (Nick, Dec 20): categories and each type's own Katahdin default template (framework + that type's cue items).
   window.__tplGroups = () => groups().map(g => ({ g: g.g, types: g.types })).filter(g => g.g && g.types.length);
   // First line = every CDT-coded procedure done that day, like the live chart notes (Nick, Dec 21). Our own short wording, never ADA text.
@@ -3086,8 +3088,7 @@ body.ck-hide-fab .ck-fab{display:none}
       const parts = [["Osteotomy drilling", sd.drill], ["Implant insertion", sd.insert], ["Pre-op antibiotic", sd.pre], ["Post-op antibiotic", sd.post], ["Post-op rinse", sd.rinse]].filter(([, v]) => v).map(([l, v]) => l + ": " + v);
       (D.T.find(x => x[0] === "PROCEDURE") || D.T[0])[1].push(parts.length ? "Surgical Defaults: " + parts.join("; ") : "Surgical Defaults (from Set Up > Surgical Defaults) when \"standard protocol\" is said");
     }
-    return procLine(id, nm, g) + "\n\n" + DEF_HEAD.map(x => x + ":").join("\n") + "\n\n" + SECS[fw].map(([k, label]) =>
-      label.toUpperCase() + "\n" + (D[k] || []).map(([sub, ls]) => (sub ? sub + "\n" : "") + ls.map(x => "\u2022 " + x).join("\n")).join("\n\n")).join("\n\n");
+    return procLine(id, nm, g) + "\n\n" + DEF_HEAD.map(x => x + ":").join("\n") + "\n\n" + SECS[fw].map(([k, label]) => secText(label, D[k])).join("\n\n");
   };
   const SKIP = /ok to record|consents? to recording|patient name|assistant name|steri-pack|wash your hands/i;
   function seed(lines, fw){
@@ -9189,46 +9190,58 @@ body.ck-hide-fab .ck-fab{display:none}
   // heading with nothing under it is left out.
   function noteParts(t){
     const SEC = /^[A-Z]\s*[-–—]\s*[A-Z][A-Z \/&]+$/, SUB = /^(SUBJECTIVE|OBJECTIVE|PROCEDURE|SURGICAL MATERIAL IDENTIFIERS|OPTIONS DISCUSSED|INFORMED CONSENT|INFORMED REFUSAL):?$/;
-    const APART = /^(Diagnosis to justify treatment|Diagnosis and rationale for treatment|Consent \(risks)/i;
+    const APART = /^(Diagnosis to justify treatment|Diagnosis and rationale for treatment|Consent \(risks|Next visit)/i, OPT = /^Option \d+\b/i, OPTD = /^(Risks|Benefits|Pros|Cons)\b[^:]{0,40}:/i;
     const EMPTY = /:\s*\(?\s*(not stated|not mentioned|not discussed|not addressed|not documented|not recorded|not provided|not specified|none stated|none mentioned|n\/a|unknown)\s*\)?\.?\s*$/i;
     const header = [], sections = [];
     for (const raw of String(t || "").replace(/\r/g, "").split("\n")) {
-      const s = raw.replace(/\*\*/g, "").replace(/^#+\s+(?=[A-Za-z])/, "").replace(/^\s*[-•●○◦*]\s+/, "").replace(/^-{3,}$/, "").trim();
+      const s = raw.replace(/\*\*/g, "").replace(/\\([#*_.()\[\]~>+!|\\-])/g, "$1").replace(/^#+\s+(?=[A-Za-z])/, "").replace(/^\s*[-•●○◦*]\s+/, "").replace(/^-{3,}$/, "").trim();
       if (!s) continue;
       if (SEC.test(s)) { sections.push({ title: s, items: [] }); continue; }
       if (SUB.test(s)) { if (sections.length) sections[sections.length - 1].items.push({ sub: s.replace(/:$/, "") }); continue; }
       if (/^[A-Z][^:]{0,90}:$/.test(s) || EMPTY.test(s)) continue;
-      if (!sections.length) header.push(s); else sections[sections.length - 1].items.push({ line: s, apart: APART.test(s) });
+      if (!sections.length) { header.push(s); continue; }
+      const its = sections[sections.length - 1].items, pv = its[its.length - 1] || {};
+      its.push({ line: s, apart: APART.test(s), opt: OPT.test(s), nest: OPTD.test(s) && !!(pv.opt || pv.nest) });
     }
     for (const sec of sections) sec.items = sec.items.filter((it, i) => it.line || (sec.items.slice(i + 1).find(n => n.sub || n.line) || {}).line);
-    return { header, sections: sections.filter(sec => sec.items.some(it => it.line)) };
+    // The procedure line (first line, no label) stands alone in bold above the patient's name.
+    const lead = header.length > 1 && !/^Patient Name\b/i.test(header[0]) && /^Patient Name\b/i.test(header[1]) ? header.shift() : "";
+    return { lead, header, sections: sections.filter(sec => sec.items.some(it => it.line)) };
   }
   function noteForPms(t){
     const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const lab = s => { const m = s.match(/^([A-Z][^:]{1,90}:)(\s.*|)$/); return m ? "<b>" + esc(m[1]) + "</b>" + esc(m[2]) : esc(s); };
-    const BL = '<p style="margin:0">&nbsp;</p>', LN = "margin:0 0 4pt 0;line-height:1.4";
-    const { header, sections } = noteParts(t);
-    const h = header.map(s => '<p style="' + LN + '">' + lab(s) + "</p>"), p = [...header];
+    const lab = s => { const m = s.match(/^([A-Z][^:]{1,90}:)(\s.*|)$/); return (m ? "<b>" + esc(m[1]) + "</b>" + esc(m[2]) : esc(s)).split("(Recommended)").join('<b><span style="background-color:#fff2a8">(Recommended)</span></b>'); };
+    // Same spacing as the Google Doc note (Nick, KAT-05), and the doctor's Note Style: bullets, or paragraphs without bullets.
+    const ds = $("destSelect"); let ns = ""; try { ns = localStorage.getItem("katahdin.noteStyle." + (ds && ds.selectedIndex > 0 ? ds.options[ds.selectedIndex].text.trim() : "")) || ""; } catch (e) {}
+    const bul = ns !== "np" && ns !== "1p";
+    const BL = '<p style="margin:0">&nbsp;</p>', LN = "margin:0 0 6pt 0;line-height:1.15";
+    const { lead, header, sections } = noteParts(t), h = [], p = [];
+    if (lead) { h.push('<p style="' + LN + '"><b>' + esc(lead) + "</b></p>", BL); p.push(lead, ""); }
+    header.forEach(s => { h.push('<p style="' + LN + '">' + lab(s) + "</p>"); p.push(s); });
     for (const sec of sections) {
       if (h.length) { if (h[h.length - 1] !== BL) h.push(BL); h.push('<hr style="border:none;border-top:1px solid #bbbbbb;margin:4pt 0">'); }
-      h.push('<p style="margin:6pt 0 0 0"><span style="font-size:13pt"><b><u>' + esc(sec.title) + "</u></b></span></p>", BL);
+      h.push('<p style="margin:24pt 0 0 0"><span style="font-size:13pt"><b><u>' + esc(sec.title) + "</u></b></span></p>", BL);
       if (p.length && p[p.length - 1] !== "") p.push("");
       p.push(sec.title, "");
-      let open = false;
-      const close = () => { if (open) { h.push("</ul>"); open = false; } };
+      let open = false, li = false, sub = false, was = false;
+      const shut = () => { if (sub) { h.push("</ul>"); sub = false; } if (li) { h.push("</li>"); li = false; } };
+      const close = () => { shut(); if (open) { h.push("</ul>"); open = false; } };
       const gap = () => { if (h[h.length - 1] !== BL) h.push(BL); if (p[p.length - 1] !== "") p.push(""); };
       for (const it of sec.items) {
-        if (it.sub) { if (open) { close(); gap(); } else if (p[p.length - 1] !== "") p.push(""); h.push('<p style="margin:0"><b><u>' + esc(it.sub) + "</u></b></p>", BL); p.push(it.sub, ""); continue; }
-        if (it.apart && open) { close(); gap(); }
-        if (!open) { h.push('<ul style="list-style-type:disc;margin:0">'); open = true; }
-        h.push('<li style="' + LN + '">' + lab(it.line) + "</li>"); p.push("• " + it.line);
+        if (it.sub) { close(); gap(); h.push('<p style="margin:0"><b><u>' + esc(it.sub) + "</u></b></p>", BL); p.push(it.sub, ""); was = false; continue; }
+        // Diagnosis and next visit stand apart, and so does whatever follows the options.
+        if (it.apart || (was && !it.opt && !it.nest)) { close(); gap(); }
+        was = !!(it.opt || it.nest);
+        if (!bul) { h.push('<p style="' + LN + (it.nest ? ";margin-left:18pt" : "") + '">' + lab(it.line) + "</p>"); p.push((it.nest ? "   " : "") + it.line); }
+        else if (it.nest && li) { if (!sub) { h.push('<ul style="list-style-type:circle;margin:0">'); sub = true; } h.push('<li style="' + LN + '">' + lab(it.line) + "</li>"); p.push("   ◦ " + it.line); }
+        else { shut(); if (!open) { h.push('<ul style="list-style-type:disc;margin:0">'); open = true; } h.push('<li style="' + LN + '">' + lab(it.line)); li = true; p.push("• " + it.line); }
         if (it.apart) { close(); gap(); }
       }
       close();
     }
     while (h[h.length - 1] === BL) h.pop();
     while (p.length && p[p.length - 1] === "") p.pop();
-    return { html: '<div style="font-family:Arial,sans-serif;font-size:11pt;line-height:1.4">' + h.join("") + "</div>", text: p.join("\n") };
+    return { html: '<div style="font-family:Arial,sans-serif;font-size:11pt;line-height:1.15">' + h.join("") + "</div>", text: p.join("\n") };
   }
   function tidyNote(t){ return noteForPms(t).text; }
   async function driveRead(id){

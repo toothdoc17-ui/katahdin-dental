@@ -777,6 +777,9 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 #folders .rx-open{padding:5px 12px;font-size:.82rem}
 #folders .rx-none{color:var(--muted);font-size:.88rem;margin:4px 0}
 #rxView .rx-doc{white-space:pre-wrap;font-size:.92rem;line-height:1.55;max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface)}
+#rxView .rx-said{display:block;margin:0;padding:12px 16px 14px;border:2px solid #f28c28;border-left-width:8px;border-radius:12px;background:#fff4e6;color:#3a2100;overflow-wrap:anywhere}
+#rxView .rx-said small{font-size:.85rem;font-weight:700;color:#7a3d00}
+#rxView .rx-said b{font-size:1.2rem;line-height:1.4;font-weight:800}
 #rxView .rx-task{display:block;font-size:1.2rem;line-height:1.35;font-weight:700;padding-bottom:10px;border-bottom:2px solid #f28c28}
 #rxView h3{display:flex;align-items:center;gap:8px}#rxView h3 .sn-x{margin-left:auto}
 /* Dental Analogies Guide (Nick, Dec 20) */
@@ -1600,7 +1603,7 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
   <a class="kx-home" id="kxHome" href="https://toothdoc17-ui.github.io/" aria-label="Back to the Katahdin main menu"><span aria-hidden="true">&#8962;</span> Main Menu</a>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer so it's always one click away.&#10;&#10;In Chrome, press Ctrl+D (Cmd+D on a Mac)."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" fill="currentColor"/></svg>Bookmark</span>
-  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.68</small></h1>
+  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.69</small></h1>
 </header>
 <main class="stack">
   <section class="docpick" id="docPick" aria-labelledby="docPickL">
@@ -9747,19 +9750,27 @@ body.ck-hide-fab .ck-fab{display:none}
     $("actArchN").textContent = String(act.arch.length);
     $("actArchWrap").hidden = !act.arch.length;
   }
+  // What was said, bold and in its own box (Nick, Dec 23). Same function on the Dental Sticky Notes page: keep both the same.
+  const stickySaid = t => {   // the doctor's own words, from the note's Drive document
+    const ls = String(t || "").split(/\r?\n/), i = ls.findIndex(l => /^\s*(Said in recording|As said \(before the spelling and grammar check\)):/i.test(l));
+    if (i < 0) return null;
+    let j = i + 1; while (j < ls.length && !/^\s*(Source chart note|Created):/i.test(ls[j])) j++;
+    const words = [ls[i].replace(/^[^:]*:\s*/, "")].concat(ls.slice(i + 1, j)).join(" ").replace(/\\([^\w\s])/g, "$1").replace(/\\_/g, "_").replace(/\s+/g, " ").trim().replace(/^["\u201C]|["\u201D]$/g, "").trim();
+    return words ? { words, label: /^\s*Said/i.test(ls[i]) ? "Said in the Recording" : "Your Words", rest: ls.slice(0, i).concat(ls.slice(j)) } : null;
+  };
   // View (Nick, Dec 20): the sticky note opens here in Echo, never in Google Docs.
   document.addEventListener("click", async e => {
     const b = e.target.closest && e.target.closest("[data-actview]"); if (!b) return;
     const x = act.open.concat(act.done, act.arch).find(y => y.id === b.dataset.actview); if (!x) return;
     $("rxViewTitle").textContent = "Sticky Note";
-    const put = (task, more) => { const b = document.createElement("b"); b.className = "rx-task"; b.textContent = task; $("rxViewBody").replaceChildren(b, "\n" + more); };
+    const put = (task, more, said) => { const b = document.createElement("b"); b.className = "rx-task"; b.textContent = task; const parts = [b, "\n"]; if (said) { const q = document.createElement("div"), s = document.createElement("small"), w = document.createElement("b"); q.className = "rx-said"; s.textContent = said.label; w.textContent = "\u201C" + said.words + "\u201D"; q.append(s, "\n", w); parts.push(q, "\n"); } $("rxViewBody").replaceChildren(...parts, more); };
     $("rxViewSub").textContent = [x.patient, x.type, actDate(x.dos)].filter(Boolean).join(" · ");
     $("rxViewBody").textContent = "Loading…"; $("rxView").classList.remove("hidden");
     try {
-      const t = String(await window.__recRead(x.id) || "");
-      const lines = t.split(/\r?\n/).filter(l => l.trim() && !/^(Status|Email to \(doctor\)|Also email|Provider|Recording|Added after Stop|Created):/i.test(l.trim()));
+      const t = String(await window.__recRead(x.id) || ""), said = stickySaid(t);
+      const lines = (said ? said.rest : t.split(/\r?\n/)).filter(l => l.trim() && !/^(Status|Email to \(doctor\)|Also email|Provider|Recording|Added after Stop|Created):/i.test(l.trim()));
       const ti = lines.findIndex(l => /^\s*(Sticky Note|Action Item):/i.test(l)), full = ti < 0 ? "" : lines.splice(ti, 1)[0].replace(/^\s*(Sticky Note|Action Item):\s*/i, "");
-      put(full || x.task, lines.join("\n"));
+      put((full || x.task).replace(/\\([#_*~<>+=.-])/g, "$1"), lines.join("\n"), said);
     } catch (err) { put(x.task, "Patient Name: " + x.patient + "\nVisit: " + x.type + ", " + actDate(x.dos)); }
   });
   const actSay = (t, cls) => { const s = $("actState"); s.textContent = t; s.className = "emnote" + (cls ? " " + cls : ""); s.hidden = !t; };

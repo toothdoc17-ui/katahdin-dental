@@ -1644,7 +1644,7 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
   <a class="kx-home" id="kxHome" href="https://toothdoc17-ui.github.io/" aria-label="Back to the Katahdin main menu"><span aria-hidden="true">&#8962;</span> Main Menu</a>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer so it's always one click away.&#10;&#10;In Chrome, press Ctrl+D (Cmd+D on a Mac)."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" fill="currentColor"/></svg>Bookmark</span>
-  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.70</small></h1>
+  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.71</small></h1>
 </header>
 <main class="stack">
   <section class="docpick" id="docPick" aria-labelledby="docPickL">
@@ -6574,11 +6574,14 @@ body.ck-hide-fab .ck-fab{display:none}
     ["upRec","upTx"].forEach(id => { $(id).onclick = e => { if (!dest) { e.preventDefault(); setStatus("Choose a Provider first, then tap Upload.", "warn"); } }; });
   }
   // After a recording saves: keep the doctor, clear the appointment type for the next patient.
-  window.__katahdinNext = () => nextPatient();
+  window.__katahdinNext = () => { nextPatient(); if (window.__carryClear) window.__carryClear(); };
   let visitNo = 0;  // goes up each time the screen is cleared for a new patient
-  function nextPatient(){
+  function nextPatient(savedDos){
     if (rec && rec.state !== "inactive") return;  // never clear a visit that is being recorded
     visitNo++;
+    // Nothing typed for one patient may reach the next one (Dec 23 2026): answers to missing items, the date of service.
+    addenda.clear(); stopKey = ""; pendingAddendum = ""; $("stopWarnList").replaceChildren(); $("stopWarn").classList.add("hidden");
+    if (!savedDos || savedDos === dateOfService()) { dosPicked = false; $("dosInput").max = $("dosInput").value = ymd(new Date()); renderHeader(); }  // after a save, a date already changed for the next patient stays
     $("typeSelect").value = ""; type = null; comboExtras = []; dxPicks = []; dxOpen = false; dxTooth = ""; dxFind = ""; syncReasonRow(); if (window.__tpSync) window.__tpSync();
     closeEdit(); renderCue(); if (window.__buildLive) window.__buildLive();
     setStatus("Choose the next patient's appointment type.", "ok");
@@ -6818,6 +6821,8 @@ body.ck-hide-fab .ck-fab{display:none}
     refreshToday();
     t0 = Date.now(); manualPause = false;
     $("savedBanner").classList.add("hidden");
+    // An address used with the last visit's results never stays for this one. One typed for this patient on a clear screen does.
+    if ((resDos || $("noteText").value || $("rawText").textContent) && window.__carryClear) window.__carryClear();
     clearResults();
     $("pauseBtn").classList.remove("hidden", "resume"); $("pauseBtn").textContent = "Pause"; $("pauseBtn").setAttribute("aria-label", "Pause recording");
     $("timer").classList.remove("paused");
@@ -8581,7 +8586,8 @@ body.ck-hide-fab .ck-fab{display:none}
   // ---- Latest transcript and chart note ----
   // After an upload, look in Drive for the transcript that links to the saved audio file,
   // then the chart note written for the same doctor right after it.
-  let resultsTimer = null, resultsRun = 0;
+  let resultsTimer = null, resultsRun = 0, resDos = "";
+  const resultsDate = () => resDos || dateOfService();  // date of the visit shown in Results
   // The note writer lists important things it did not hear under this heading, after the note. They are shown apart and never copied.
   const CHECK_HEAD = /^(?:[ \t*_#!\\-]*DO NOT COPY[ \t*_]*\r?\n\s*)?[ \t*_#!\\-]*(?:CHECK BEFORE SIGNING|MEDIC(?:AL|O)[ \\\-\u2010-\u2015]+LEGAL CONSIDERATIONS OF MISSING INFORMATION)\b[^\n]*$/im;
   const CHECK_NOTE = /^For your review only\b/i;  // the disclaimer under the heading isn't an item
@@ -8610,7 +8616,7 @@ body.ck-hide-fab .ck-fab{display:none}
   }
   function clearResults(){
     if (window.__pvsReset) window.__pvsReset();
-    resultsRun++; clearTimeout(resultsTimer); stopProgress(); undoStack = []; $("undoBtn").disabled = true; $("voiceHeard").classList.add("hidden");
+    resDos = ""; resultsRun++; clearTimeout(resultsTimer); stopProgress(); undoStack = []; $("undoBtn").disabled = true; $("voiceHeard").classList.add("hidden");
     setBox("raw", "Nothing yet. Record a visit and it will be ready here.", "", "", null);
     setBox("note", "Nothing yet. The note follows the transcript.", "", "", null);
   }
@@ -9315,7 +9321,7 @@ body.ck-hide-fab .ck-fab{display:none}
     if (!sampler) { $("lmnState").textContent = "Letter drafting isn't available here."; return; }
     $("lmnText").value = ""; $("lmnState").textContent = "Drafting the letter…"; $("lmnRedo").disabled = true;
     const doctor = (dest && dest.name) || "[Doctor]";
-    const prompt = "Write a letter of medical necessity from a dentist to a patient's medical insurance company, for dental sleep medicine and/or TMD treatment, using ONLY facts in the chart note and transcript below. Plain text, no markdown. Structure: date line '" + dateOfService() + "'; 'To: [Insurance company] Utilization Review'; 'Re: [Patient full name], DOB [date of birth], Member ID [member ID]'; a one-sentence purpose; Diagnosis (with ICD-10-CM codes if the diagnoses support them, marked 'verify'); History and symptoms, including effects on sleep, eating, work or daily life; Clinical and radiographic findings; Treatments already tried and their result; Requested treatment and why it is medically necessary, with the expected benefit and the risk of not treating; closing with an offer to provide records; signature block 'Sincerely,' then '" + doctor + "'. Where a needed fact is not in the note, write it as a bracketed placeholder such as [sleep study results and AHI] rather than inventing it. Use the patient name exactly as the note gives it.\n\nChart note:\n" + note.slice(0, 9000) + "\n\nTranscript:\n" + ($("rawText").textContent || "").slice(0, 9000);
+    const prompt = "Write a letter of medical necessity from a dentist to a patient's medical insurance company, for dental sleep medicine and/or TMD treatment, using ONLY facts in the chart note and transcript below. Plain text, no markdown. Structure: date line '" + resultsDate() + "'; 'To: [Insurance company] Utilization Review'; 'Re: [Patient full name], DOB [date of birth], Member ID [member ID]'; a one-sentence purpose; Diagnosis (with ICD-10-CM codes if the diagnoses support them, marked 'verify'); History and symptoms, including effects on sleep, eating, work or daily life; Clinical and radiographic findings; Treatments already tried and their result; Requested treatment and why it is medically necessary, with the expected benefit and the risk of not treating; closing with an offer to provide records; signature block 'Sincerely,' then '" + doctor + "'. Where a needed fact is not in the note, write it as a bracketed placeholder such as [sleep study results and AHI] rather than inventing it. Use the patient name exactly as the note gives it.\n\nChart note:\n" + note.slice(0, 9000) + "\n\nTranscript:\n" + ($("rawText").textContent || "").slice(0, 9000);
     try {
       const r = await sampler(prompt, { modelTier: "default", cache: false, onText: ({ text }) => { $("lmnText").value = text; } });
       $("lmnText").value = String((r && r.text) || "").trim();
@@ -9340,7 +9346,7 @@ body.ck-hide-fab .ck-fab{display:none}
     const pt = (m && m[1].trim()) || "Patient";
     $("lmnState").textContent = "Saving to Drive…";
     try {
-      await mcp.callTool("Google Drive", "create_file", { title: `${pt} - Letter of Medical Necessity - ${dateOfService()}`, parentId: dest.notes, textContent: $("lmnText").value, contentMimeType: "text/plain" });
+      await mcp.callTool("Google Drive", "create_file", { title: `${pt} - Letter of Medical Necessity - ${resultsDate()}`, parentId: dest.notes, textContent: $("lmnText").value, contentMimeType: "text/plain" });
       $("lmnState").textContent = `Saved to ${dest.name}'s Chart Notes folder.`;
     } catch (e) { $("lmnState").textContent = "The letter didn't save. Check that Google Drive is connected and try again."; }
   };
@@ -9430,7 +9436,7 @@ body.ck-hide-fab .ck-fab{display:none}
     const note = old ? pvsNoteOverride : $("noteText").value;
     // An earlier visit uses only its own transcript, never the one on screen.
     const tx = (old ? pvsTxOverride : $("rawText").textContent || "").trim();
-    const date = old && pvsRow && pvsRow.dos ? pvsRow.dos : dateOfService();
+    const date = old && pvsRow && pvsRow.dos ? pvsRow.dos : resultsDate();
     pvsCheckShow("");
     if (!sampler) sampler = await claude.use("sample");
     if (run !== pvsRun) return;
@@ -9563,7 +9569,7 @@ body.ck-hide-fab .ck-fab{display:none}
     if (!sampler) sampler = await claude.use("sample");
     if (!sampler) { $("insState").textContent = "Narratives need the AI, which isn't turned on in this view yet."; return; }
     $("insText").value = ""; $("insState").textContent = "Drafting the narrative…"; $("insRedo").disabled = true;
-    const prompt = "Write a dental insurance claim narrative for the procedures performed at this visit, using ONLY facts in the chart note below. Plain text, no markdown, concise clinical language a claims reviewer expects. For each procedure that usually needs a narrative (crowns, onlays, build-ups, post and core, scaling and root planing, extractions, implants, bone grafts, crown lengthening and similar), write one short paragraph that starts with the CDT code and tooth number (use CDT codes only, never CPT; take them from the note's 'CDT (suggested' line when present, otherwise give the likely CDT code followed by ' (verify)'), then states the diagnosis and clinical findings that justify it (for example fracture, recurrent decay, extent of missing tooth structure, pocket depths and bleeding, radiographic bone loss), why a less extensive treatment would not work if the note says so, and the date of service '" + dateOfService() + "'. Skip routine exams, cleanings and radiographs unless they are the only procedures. Never invent findings, measurements, tooth numbers or codes; where a reviewer would expect a fact the note does not give, write a bracketed placeholder such as [pocket depths] instead. Leave out the patient's name, steri-pack and lot numbers, anesthetic details and the voice recording and AI utilization consent. If nothing at this visit needs a narrative, answer exactly: No procedure at this visit usually needs a narrative.\n\nChart note:\n" + note.slice(0, 9000);
+    const prompt = "Write a dental insurance claim narrative for the procedures performed at this visit, using ONLY facts in the chart note below. Plain text, no markdown, concise clinical language a claims reviewer expects. For each procedure that usually needs a narrative (crowns, onlays, build-ups, post and core, scaling and root planing, extractions, implants, bone grafts, crown lengthening and similar), write one short paragraph that starts with the CDT code and tooth number (use CDT codes only, never CPT; take them from the note's 'CDT (suggested' line when present, otherwise give the likely CDT code followed by ' (verify)'), then states the diagnosis and clinical findings that justify it (for example fracture, recurrent decay, extent of missing tooth structure, pocket depths and bleeding, radiographic bone loss), why a less extensive treatment would not work if the note says so, and the date of service '" + resultsDate() + "'. Skip routine exams, cleanings and radiographs unless they are the only procedures. Never invent findings, measurements, tooth numbers or codes; where a reviewer would expect a fact the note does not give, write a bracketed placeholder such as [pocket depths] instead. Leave out the patient's name, steri-pack and lot numbers, anesthetic details and the voice recording and AI utilization consent. If nothing at this visit needs a narrative, answer exactly: No procedure at this visit usually needs a narrative.\n\nChart note:\n" + note.slice(0, 9000);
     try {
       const r = await sampler(prompt, { modelTier: "default", cache: false, onText: ({ text }) => { $("insText").value = text; } });
       $("insText").value = String((r && r.text) || "").trim();
@@ -10890,8 +10896,8 @@ body.ck-hide-fab .ck-fab{display:none}
       const audioId = (p && typeof p.id === "string" && p.id) || (p && typeof p.viewUrl === "string" && (p.viewUrl.match(/\/d\/([\w-]+)/) || [])[1]) || "";
       const tParts = (dur || "").split(":").map(Number);
       const recSeconds = tParts.length >= 2 && tParts.every(Number.isFinite) ? tParts.reduce((a, n) => a * 60 + n, 0) : NaN;
-      if (!upQueue.length) watchResults(audioId, job.dest.name, uploadStartIso, recSeconds);
-      if (front) nextPatient();  // only when this visit is still the one on the screen
+      if (!upQueue.length) { watchResults(audioId, job.dest.name, uploadStartIso, recSeconds); resDos = (job.sn && job.sn.dos) || ""; }
+      if (front) nextPatient(job.sn && job.sn.dos);  // only when this visit is still the one on the screen
       if ($("snOn").checked && job.sn) { snHeld.push(job.sn); snRelease(); }
       if (p && typeof p.viewUrl === "string" && p.viewUrl.startsWith("https://")) {
         const a = document.createElement("a"); a.href = p.viewUrl; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Open";
@@ -11008,7 +11014,7 @@ body.ck-hide-fab .ck-fab{display:none}
       const p = res && res.payload;
       setStatus(`Transcript sent to ${dest.name}'s Drive. The chart note will appear in Latest Recording in a few minutes.`, "ok");
       const fileId = (p && typeof p.id === "string" && p.id) || (p && typeof p.viewUrl === "string" && (p.viewUrl.match(/\/d\/([\w-]+)/) || [])[1]) || "";
-      watchResults(fileId, dest.name, startIso, NaN);
+      watchResults(fileId, dest.name, startIso, NaN); resDos = dateOfService();
       if (p && typeof p.viewUrl === "string" && p.viewUrl.startsWith("https://")) {
         const a = document.createElement("a"); a.href = p.viewUrl; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Open";
         $("status").appendChild(a);
@@ -11036,7 +11042,8 @@ body.ck-hide-fab .ck-fab{display:none}
 
 (function(){const on=document.getElementById("emailOn"),f=document.getElementById("emailFields"),em=document.getElementById("patientEmail");
 if(!on)return;on.addEventListener("change",()=>{f.style.display=on.checked?"":"none";if(on.checked)em.focus();});
-const clr=document.getElementById("clearResultsBtn");if(clr)clr.addEventListener("click",()=>{on.checked=false;em.value="";f.style.display="none";});})();
+const to=document.getElementById("pvsTo"),wipe=()=>{on.checked=false;em.value="";f.style.display="none";if(to)to.value="";};window.__carryClear=wipe;
+const clr=document.getElementById("clearResultsBtn");if(clr)clr.addEventListener("click",wipe);})();
 
 </script>
 <script>

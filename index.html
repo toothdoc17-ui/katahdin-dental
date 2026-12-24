@@ -1644,7 +1644,7 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
   <a class="kx-home" id="kxHome" href="https://toothdoc17-ui.github.io/" aria-label="Back to the Katahdin main menu"><span aria-hidden="true">&#8962;</span> Main Menu</a>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer so it's always one click away.&#10;&#10;In Chrome, press Ctrl+D (Cmd+D on a Mac)."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" fill="currentColor"/></svg>Bookmark</span>
-  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.71</small></h1>
+  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.72</small></h1>
 </header>
 <main class="stack">
   <section class="docpick" id="docPick" aria-labelledby="docPickL">
@@ -8606,7 +8606,7 @@ body.ck-hide-fab .ck-fab{display:none}
   const qs = v => String(v).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
   function setBox(which, state, cls, text, url){
     const st = $(which + "State"); st.textContent = state; st.className = "rb-state" + (cls ? " " + cls : "");
-    if (text !== undefined) { if (which === "note") { $("noteText").value = text; $("lmnText").value = ""; $("noteOk").checked = false; if (!text) showChecks([]); } else { $("rawText").textContent = text; if (window.__actScan && text) window.__actScan(text); } }
+    if (text !== undefined) { if (which === "note") { $("noteText").value = text; $("lmnText").value = ""; $("insText").value = ""; $("insState").textContent = ""; $("noteOk").checked = false; if (!text) showChecks([]); } else { $("rawText").textContent = text; if (window.__actScan && text) window.__actScan(text); } }
     const a = $(which + "Link");
     if (url && /^https:\/\//.test(url)) { a.href = url; a.hidden = false; } else if (url === null) { a.hidden = true; a.removeAttribute("href"); }
     const has = which === "note" ? !!$("noteText").value : !!$("rawText").textContent;
@@ -8715,11 +8715,12 @@ body.ck-hide-fab .ck-fab{display:none}
     if (!note.trim()) { $("voiceState").textContent = "There's no note to edit yet."; return; }
     if (!sampler) sampler = await claude.use("sample");
     if (!sampler) { $("voiceState").textContent = "The AI editor isn't available here. You heard: “" + instruction + "”. Type the change instead."; return; }
-    voiceBusy = true; $("voiceBtn").disabled = true;
+    const aiRun = resultsRun; voiceBusy = true; $("voiceBtn").disabled = true;
     $("voiceState").textContent = "Applying: “" + instruction + "”…";
     try {
       const prompt = "You edit dental chart notes for a dental practice. Apply the clinician's spoken instruction to the note and return the COMPLETE updated note as plain text only: no commentary, no markdown, no code fences.\n\nRules:\n- Change only what the instruction asks. Keep every other line, label, heading and the layout exactly as they are.\n- The instruction came from speech recognition and may mis-hear dental words. Use the dental vocabulary below as a spelling reference and pick the dental term the clinician clearly meant (for example \"sep to cane\" means Septocaine).\n- Tooth numbers use the Universal system written as #14. Anesthetics: generic name with brand in parentheses.\n- Never invent findings, drugs, doses, tooth numbers or plans that the instruction does not state.\n- If the instruction is unclear or is not an edit, return the note unchanged.\n\nDental vocabulary: " + DENTAL_TERMS.join(", ") + "\n\nSpoken instruction:\n" + instruction + "\n\nCurrent note:\n" + note;
       const res = await sampler(prompt, { modelTier: "default", cache: false });
+      if (aiRun !== resultsRun) return;  // another patient is on screen now
       let out = String((res && res.text) || "").replace(/^```[a-z]*\n?|```$/g, "").trim();
       if (!out || res.truncated) throw { code: "empty" };
       undoStack.push(note); $("undoBtn").disabled = false;
@@ -9316,17 +9317,19 @@ body.ck-hide-fab .ck-fab{display:none}
   $("noteText").addEventListener("input", syncAcadia); window.__syncAcadia = syncAcadia; syncAcadia();
   setInterval(syncAcadia, 2000);
   async function draftLmn(){
-    const note = $("noteText").value;
+    const note = $("noteText").value, aiRun = resultsRun;  // the draft is dropped if another patient is on screen by the time it is written
     if (!sampler) sampler = await claude.use("sample");
     if (!sampler) { $("lmnState").textContent = "Letter drafting isn't available here."; return; }
     $("lmnText").value = ""; $("lmnState").textContent = "Drafting the letter…"; $("lmnRedo").disabled = true;
     const doctor = (dest && dest.name) || "[Doctor]";
     const prompt = "Write a letter of medical necessity from a dentist to a patient's medical insurance company, for dental sleep medicine and/or TMD treatment, using ONLY facts in the chart note and transcript below. Plain text, no markdown. Structure: date line '" + resultsDate() + "'; 'To: [Insurance company] Utilization Review'; 'Re: [Patient full name], DOB [date of birth], Member ID [member ID]'; a one-sentence purpose; Diagnosis (with ICD-10-CM codes if the diagnoses support them, marked 'verify'); History and symptoms, including effects on sleep, eating, work or daily life; Clinical and radiographic findings; Treatments already tried and their result; Requested treatment and why it is medically necessary, with the expected benefit and the risk of not treating; closing with an offer to provide records; signature block 'Sincerely,' then '" + doctor + "'. Where a needed fact is not in the note, write it as a bracketed placeholder such as [sleep study results and AHI] rather than inventing it. Use the patient name exactly as the note gives it.\n\nChart note:\n" + note.slice(0, 9000) + "\n\nTranscript:\n" + ($("rawText").textContent || "").slice(0, 9000);
     try {
-      const r = await sampler(prompt, { modelTier: "default", cache: false, onText: ({ text }) => { $("lmnText").value = text; } });
+      const r = await sampler(prompt, { modelTier: "default", cache: false, onText: ({ text }) => { if (aiRun === resultsRun) $("lmnText").value = text; } });
+      if (aiRun !== resultsRun) return;
       $("lmnText").value = String((r && r.text) || "").trim();
       $("lmnState").textContent = "Fill in the bracketed items and check every statement before signing.";
     } catch (e) {
+      if (aiRun !== resultsRun) return;
       $("lmnState").textContent = e && e.code === "rate_limited" ? "Too many requests at once. Try Redraft in a moment." : "Couldn't draft the letter. Try Redraft.";
     } finally { $("lmnRedo").disabled = false; }
   }
@@ -9565,16 +9568,18 @@ body.ck-hide-fab .ck-fab{display:none}
   };
   // ---- Insurance Narrative (Base Camp Entry 4, item 2, Dec 15 2026): claim narrative from the note and CDT codes ----
   async function draftIns(){
-    const note = $("noteText").value;
+    const note = $("noteText").value, aiRun = resultsRun;  // the draft is dropped if another patient is on screen by the time it is written
     if (!sampler) sampler = await claude.use("sample");
     if (!sampler) { $("insState").textContent = "Narratives need the AI, which isn't turned on in this view yet."; return; }
     $("insText").value = ""; $("insState").textContent = "Drafting the narrative…"; $("insRedo").disabled = true;
     const prompt = "Write a dental insurance claim narrative for the procedures performed at this visit, using ONLY facts in the chart note below. Plain text, no markdown, concise clinical language a claims reviewer expects. For each procedure that usually needs a narrative (crowns, onlays, build-ups, post and core, scaling and root planing, extractions, implants, bone grafts, crown lengthening and similar), write one short paragraph that starts with the CDT code and tooth number (use CDT codes only, never CPT; take them from the note's 'CDT (suggested' line when present, otherwise give the likely CDT code followed by ' (verify)'), then states the diagnosis and clinical findings that justify it (for example fracture, recurrent decay, extent of missing tooth structure, pocket depths and bleeding, radiographic bone loss), why a less extensive treatment would not work if the note says so, and the date of service '" + resultsDate() + "'. Skip routine exams, cleanings and radiographs unless they are the only procedures. Never invent findings, measurements, tooth numbers or codes; where a reviewer would expect a fact the note does not give, write a bracketed placeholder such as [pocket depths] instead. Leave out the patient's name, steri-pack and lot numbers, anesthetic details and the voice recording and AI utilization consent. If nothing at this visit needs a narrative, answer exactly: No procedure at this visit usually needs a narrative.\n\nChart note:\n" + note.slice(0, 9000);
     try {
-      const r = await sampler(prompt, { modelTier: "default", cache: false, onText: ({ text }) => { $("insText").value = text; } });
+      const r = await sampler(prompt, { modelTier: "default", cache: false, onText: ({ text }) => { if (aiRun === resultsRun) $("insText").value = text; } });
+      if (aiRun !== resultsRun) return;
       $("insText").value = String((r && r.text) || "").trim();
       $("insState").textContent = "Fill in any bracketed items and check every statement and code before it goes on a claim.";
     } catch (e) {
+      if (aiRun !== resultsRun) return;
       $("insState").textContent = e && e.code === "rate_limited" ? "Too many requests at once. Try Redraft in a moment." : "Couldn't draft the narrative. Try Redraft.";
     } finally { $("insRedo").disabled = false; }
   }

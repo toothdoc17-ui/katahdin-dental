@@ -1247,6 +1247,7 @@ table.perio td.miss{background:repeating-linear-gradient(45deg,var(--bg),var(--b
 .tirebox p{margin:0;font-size:.95rem;line-height:1.5}
 .dsdoc table.phases li.ckpt{list-style:none;margin:8px 0 0 -18px;padding:6px 8px;border-left:4px solid #2fc484;background:#effaf5;color:#0f1a15}
 .tirebox.part{border-color:#f2b56b;border-left-color:#f28c28;background:#fff4e6}
+.airnote{margin:8px 0 0;padding:8px 11px;border:2px solid #f28c28;border-radius:12px;font-size:.86rem;line-height:1.45;color:var(--ink);background:var(--surface)}.airnote[hidden]{display:none!important}
 .sleepflag .gsrc,.checks .gsrc{display:block;width:100%;margin:6px 0 0;font-size:.86rem;line-height:1.45}.gsrc a{color:inherit;text-decoration:underline;font-weight:600}
 .dsdoc .slp{margin-top:14px;border:2px solid var(--d-teal);background:#fff;color:var(--d-ink)}.dsdoc .slp b{color:var(--d-navy)}.dsdoc .slp p{margin:4px 0 0}
 .dsdoc .pie-body h2{font:700 1.05rem/1.3 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;color:var(--d-navy);margin:16px 0 6px}
@@ -1628,7 +1629,7 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
   <button type="button" class="kx-menu" id="kxMenu" aria-controls="kxRail"><span aria-hidden="true">&#9776;</span> Echo Menu</button>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer so it's always one click away.&#10;&#10;In Chrome, press Ctrl+D (Cmd+D on a Mac)."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" fill="currentColor"/></svg>Bookmark</span>
-  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.77</small></h1>
+  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.78</small></h1>
 </header>
 <main class="stack">
   <section class="docpick" id="docPick" aria-labelledby="docPickL">
@@ -4498,6 +4499,7 @@ body.ck-hide-fab .ck-fab{display:none}
           <div class="pt">
             <div class="row"><b id="dsPtName">Patient</b><button class="btn" id="dsEditIntake" type="button">Edit findings</button></div>
             <div class="mini" id="dsPtMini"></div>
+            <p class="gsrc airnote" id="dsAirCase" role="status" hidden></p>
           </div>
 
           <fieldset id="dsDetails">
@@ -4810,6 +4812,7 @@ body.ck-hide-fab .ck-fab{display:none}
             <div class="cardbtns" id="dsCardBtns"></div>
             <div class="acts" style="justify-content:flex-start"><button class="btn" id="dsCueRefresh" type="button" data-tip="The cue lists live in a shared Google Sheet so they can be updated without changing the app. Tap this to pull in the newest cards and wording from that Sheet. Ticks you've already made on this case are kept.">&#8635; Get the latest cues from the Google Sheet</button><span class="info" tabindex="0" data-tip="The Problem List Cues come from a shared Google Sheet. When cards or wording are updated there, tap this button to load the newest version. Nothing on this case is erased.">i</span><span class="ds-state" id="dsCueState"></span></div>
           </div>
+          <p class="gsrc airnote" id="dsAirIntake" role="status" hidden></p>
           <p class="ds-state" id="dsIntakeState" role="status" aria-live="polite"></p>
           <div class="acts">
             <button class="btn soft" id="dsOrgUndo" type="button" hidden>Undo organize</button>
@@ -5546,6 +5549,15 @@ body.ck-hide-fab .ck-fab{display:none}
   // Doctor-facing only, and only when a night guard is part of the case. Worded no stronger than the sources (Nick, Dec 24):
   // neither one calls for a sleep study before every night guard.
   window.__guardSrc = () => `<b>Before a Night Guard:</b> The American College of Prosthodontists advises dentists to consider screening for sleep apnea before making an upper night guard that opens the bite without moving the jaw forward. The ADA encourages dentists to screen for sleep-related breathing disorders and refer patients at risk to a physician. Learn more: <a href="https://www.prosthodontics.org/about-acp/position-statement-role-of-oral-appliances-in-management-of-sleep-disordered-breathing-patient/" target="_blank" rel="noopener">ACP position statement</a> and <a href="https://www.ada.org/-/media/project/ada-organization/ada/ada-org/files/resources/library/oral-health-topics/ada_2019_policy_role_of_dentistry_sleep_related_breathing_disorders.pdf" target="_blank" rel="noopener">ADA policy (PDF)</a>.`;
+  // ADA screening note for doctors, whenever an airway question or concern comes up (Nick, Dec 24). A night guard case gets the fuller note above instead, never both.
+  window.__adaSrc = () => `<b>Airway Screening:</b> The ADA encourages dentists to screen for sleep-related breathing disorders, such as sleep apnea, and refer patients at risk to a physician. Learn more: <a href="https://www.ada.org/-/media/project/ada-organization/ada/ada-org/files/resources/library/oral-health-topics/ada_2019_policy_role_of_dentistry_sleep_related_breathing_disorders.pdf" target="_blank" rel="noopener">ADA policy (PDF)</a>.`;
+  window.__airNote = (r, ask) => !r || r.dx ? "" : r.guard ? window.__guardSrc() : r.on || ask ? window.__adaSrc() : "";
+  // An airway question or concern said or typed in plain words. It brings up the note, not a sleep study suggestion.
+  window.__airAsk = (text, isSpeech) => {
+    const s = isSpeech ? spoken(text) : String(text || ""), g = /\bairway (?:concerns?|questions?|issues?|problems?|evaluation|screening|workup)\b|\b(?:concern(?:s|ed)?|questions?|worr(?:y|ies|ied)|problems?|issues?|trouble) (?:about|with|regarding|over) (?:(?:the|your|his|her|their|my) )?(?:airway|breathing)\b|\b(?:small|narrow|restricted|compromised|obstructed) airway\b/gi; let m;
+    while ((m = g.exec(s))) if (!ruledOut(s, m.index, m[0].length)) return true;
+    return false;
+  };
   window.__sleepList = (a, max) => { const l = a.slice(0, max || 99); return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + (l.length > 2 ? "," : "") + " and " + l[l.length - 1]; };
 })();
 </script>
@@ -7354,7 +7366,11 @@ body.ck-hide-fab .ck-fab{display:none}
     const el = $("sleepFlag"); if (!el) return;
     const gv = !!type && partsOf(type).some(p => p.id === "occlusal-guard"), text = liveFinal + " " + livePartial + (gv ? " . Night guard." : ""), skip = !type || partsOf(type).every(p => /^(?:Restorative|Removable Dentures|Surgery|Endo)$/.test(p.group));
     let r = window.__sleepTrig(text, true);
+    const dx0 = r.dx, ask = !!type && !dx0 && (partsOf(type).some(p => /^airway/.test(p.id)) || window.__airAsk(text, true));
     if (skip) r = r.guard ? Object.assign({}, r, { on: true, guardOnly: true, uars: false, hits: r.hits.filter(x => x.doc === "Night guard") }) : null;
+    if ((!r || !r.on) && ask) { // an airway visit, question or concern with no finding yet: the ADA note only
+      if (el._k === "ask") return; el._k = "ask"; el.hidden = false; el.classList.remove("ok"); el.innerHTML = '<span class="gsrc">' + window.__adaSrc() + "</span>"; return;
+    }
     if (!r || !r.on) { el.hidden = true; el._k = ""; return; }
     const said = /sleep (?:study|test)|polysomnogra/i.test(text), k = [said, r.dx, r.uars, r.hits.map(x => x.doc).join()].join("|");
     if (el._k === k) return; el._k = k; el.hidden = false; el.classList.toggle("ok", said); el.replaceChildren();
@@ -7363,7 +7379,7 @@ body.ck-hide-fab .ck-fab{display:none}
     add("span", (gv ? "Found: " : "Heard: ") + r.hits.map(x => x.doc).join(", ") + ".");
     if (!said) add("span", r.dx ? "Say: \"Let's ask your sleep physician if a follow-up sleep study is due.\"" : r.guardOnly ? "Say: \"Since a night guard is part of your care, I suggest we consider a sleep study.\"" : "Say: \"I suggest we consider a sleep study, because of these findings.\"");
     if (r.uars && !r.dx) add("span", "Possible UARS pattern: a home sleep test can miss it, so ask about an in-lab study.");
-    if (r.guard && !r.dx) { const n = document.createElement("span"); n.className = "gsrc"; n.innerHTML = window.__guardSrc(); el.appendChild(n); }
+    if (!r.dx) { const n = document.createElement("span"); n.className = "gsrc"; n.innerHTML = window.__airNote(r, ask); el.appendChild(n); }
   }
   // Nick, Dec 20: every open cue is listed. Lawyer Mode can't save until all are covered (and a diagnosis is picked);
   // Simple and Cue Card Modes show the same list as guidance only.
@@ -12255,7 +12271,7 @@ const clr=document.getElementById("clearResultsBtn");if(clr)clr.addEventListener
     $("dsName").value = draft.name; $("dsDate").value = draft.date || today();
     $("dsRaw").value = draft.intake.problems || draft.intake.raw || "";
     $("dsHeard").textContent = ""; istate(""); $("dsDriveList").innerHTML = ""; $("dsOrgUndo").hidden = true; odoT = null;
-    setWay("paste"); renderCardBtns(); pop("dsIntake", true);
+    setWay("paste"); renderCardBtns(); pop("dsIntake", true); airPaint();
     setTimeout(() => $("dsName").focus(), 30);
   }
   function readIntake(){
@@ -12648,6 +12664,7 @@ ${all.join("\n")}`, { images: odoFiles, modelTier: "default", cache: false });
 
   function renderPt(){
     if (!cur) return;
+    airPaint();
     $("dsPtName").textContent = (cur.name || "Patient") + " · " + fmtDate(cur.date);
     const nm = moreLines(cur.intake).length, cl = cueLines(cur.intake); if (nm) cl.splice(-nm);
     Object.keys(DET).forEach(id => { $(id).value = cur.intake[DET[id]] || ""; });
@@ -13032,7 +13049,14 @@ aiDx: form your OWN diagnosis from this chart alone, using the 2017 AAP/EFP clas
   }
   const sleepLine = r => !r.on ? "none" : r.hits.map(x => x.doc).join("; ") + (r.dx ? ". Sleep apnea is ALREADY diagnosed or treated: suggest asking the sleep physician whether a follow-up sleep study is due, not a first study" : "") + (r.uars && !r.dx ? ". Possible UARS pattern: an in-lab study (polysomnography) is preferred, because home sleep tests can miss UARS" : "");
   const sleepStep = r => r.dx ? "Ask your sleep physician whether a follow-up sleep study is due" : "Consider a sleep study, through your physician or a sleep specialist";
-  const guardNote = tag => { const r = cur ? sleepOf(cur, cur.plan) : null; return r && r.guard && !r.dx ? `<${tag} class="med gsrc">${window.__guardSrc()}</${tag}>` : ""; };
+  const airOf = (c, plan) => { const i = c.intake; return window.__airNote(sleepOf(c, plan), !!(i.sw && i.sw["Airway & Sleep"]) || window.__airAsk([i.cc, i.problems, i.med, i.docNotes, ...cueLines(i)].filter(Boolean).join("\n"))); };
+  const guardNote = tag => { const t = cur ? airOf(cur, cur.plan) : ""; return t ? `<${tag} class="med gsrc">${t}</${tag}>` : ""; };
+  function airPaint(){
+    const put = (id, t) => { const e = $(id); if (e._t !== t) { e._t = t; e.innerHTML = t; } e.hidden = !t; };
+    put("dsAirCase", cur && !cur.plan ? airOf(cur) : "");
+    if (draft && !$("dsIntake").hidden) put("dsAirIntake", airOf({ dir: draft.dir, intake: Object.assign({}, draft.intake, { problems: $("dsRaw").value }) }));
+  }
+  ["input", "change", "click"].forEach(v => ["dsIntake", "dsCue", "dsCase"].forEach(id => { const e = $(id); if (e) e.addEventListener(v, () => setTimeout(airPaint, 60)); }));
   function sleepHtml(r){
     if (!r || !r.on) return "";
     return `<div class="scope slp"><b>${r.dx ? "Your Sleep Apnea Care" : "Consider a Sleep Study"}</b><p>${r.guardOnly && !r.dx ? "Your care includes a night guard." : `We noted ${esc(window.__sleepList(r.hits.map(x => x.pt), 6))}.`} ${r.guardOnly && !r.dx ? "Teeth grinding and disturbed breathing during sleep, such as obstructive sleep apnea (OSA), can happen in the same person." : r.dx ? "Since you already have a sleep apnea diagnosis, we suggest asking your sleep physician whether a follow-up sleep study is due, to be sure your treatment is still working well." : "Findings like these can go along with disturbed breathing during sleep, such as obstructive sleep apnea (OSA) or upper airway resistance syndrome (UARS)."}</p>${r.dx ? "" : `<p>We suggest considering a sleep study. This is a screening suggestion, not a diagnosis: only a physician can diagnose a sleep breathing problem, using a sleep test. We're happy to help with the referral.</p>`}</div>`;

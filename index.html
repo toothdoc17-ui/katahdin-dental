@@ -1644,7 +1644,7 @@ h2 .h2l>.info{display:inline-flex!important;vertical-align:middle;margin-left:6p
   <a class="kx-home" id="kxHome" href="https://toothdoc17-ui.github.io/" aria-label="Back to the Katahdin main menu"><span aria-hidden="true">&#8962;</span> Main Menu</a>
   <a class="howto" href="https://docs.google.com/document/d/1KfYoTmJPYhjndoNwVuX7lpAZe0dX-1P6CfLcP8nPFWs/edit" target="_blank" rel="noopener" aria-label="How to Use: open the instruction manual">&#128214; How to Use</a>
   <span class="bmk" tabindex="0" role="note" aria-label="Bookmark this page" data-tip="Bookmark this page on every operatory computer so it's always one click away.&#10;&#10;In Chrome, press Ctrl+D (Cmd+D on a Mac)."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" fill="currentColor"/></svg>Bookmark</span>
-  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.74</small></h1>
+  <h1>Katahdin Echo<span>Voice Charting and Chart Note Creator</span><small class="ver">Version 3.75</small></h1>
 </header>
 <main class="stack">
   <section class="docpick" id="docPick" aria-labelledby="docPickL">
@@ -5370,6 +5370,7 @@ body.ck-hide-fab .ck-fab{display:none}
     [1,"du","Narrow or high-arched palate","a narrow or high palate",/(?:high|narrow|vaulted)[- ,]*(?:and |arched |vaulted |narrow |hard )*(?:palate|maxilla|upper arch)|narrow \/ v-shaped arches|v-shaped arch\w*|high vault|intermolar(?: width)?[^.;,\d]{0,12}(?:2\d|3[0-4])(?:\.\d+)?\s*(?:mm|millim)/i],
     [1,"n","Tooth wear","wear on the teeth",/(?:tooth|teeth|dental|enamel|occlusal|incisal|generali[sz]ed|localized|significant|moderate|severe|heavy|excessive|advanced) wear\b|\bwear (?:facets?|pattern)|\bworn (?:down |\w+ )?(?:teeth|tooth|dentition|incisors?|canines?|molars?|edges?|enamel|cusps?)|(?:teeth|incisors?|canines?|edges?) (?:are |look |is )?worn\b|attrition/i],
     [1,"a","Bruxism or grinding wear","signs of grinding",/brux\w*|(?:night|sleep|tooth|teeth|heavy) grind\w*|grind\w*(?: \w+){0,2} (?:teeth|night|wear|sleep)|\bgrind(?:s|ing)\b|clench\w*|attrition/i],
+    [1,"n","Night guard","a night guard as part of your care",/\bnight guards?\b|\bD994[456]\b/i],
     [1,"n","Small airway on CBCT (under 150 mm²)","a small airway on your 3D scan",/(?:airway|oropharyn\w+|cross[- ]section\w*|csa)[^.;\d]{0,40}\b(?:\d{2}|1[0-4]\d)(?:\.\d+)?\s*(?:mm|square|sq|millim)/i],
     [1,"u","Insomnia or unrefreshing sleep","trouble sleeping or waking up unrefreshed",/insomnia|(?:unrefresh\w*|non-?refreshing|restless|poor|broken|fragmented)(?: \w+)? sleep|(?:wak\w+|woke)(?: up)? (?:unrefreshed|tired|exhausted)|(?:trouble|difficulty|problems?)(?: \w+)? (?:sleeping|falling asleep|staying asleep)/i],
     [1,"u","Ongoing fatigue or trouble concentrating","ongoing fatigue or trouble concentrating",/\b(?:chronic |ongoing |constant )?fatigued?\b|brain fog|(?:trouble|difficulty|poor) concentrat\w*/i],
@@ -5452,11 +5453,15 @@ body.ck-hide-fab .ck-fab{display:none}
     return T.filter(([, re]) => re.test(t) && !re.test(known)).map(([n]) => n);
   };
   window.__sleepTrig = function(text, isSpeech){
-    const s = (isSpeech ? spoken(text) : String(text || "")).replace(/[\u2018\u2019]/g, "'"), hits = [];
+    // Nick, Dec 24: a night (occlusal, bite, bruxism) guard always counts. An orthotic, splint, retainer or deprogrammer alone never does.
+    const PRE = "\\b(?:(?:tm[jd]|t\\.m\\.[jd]|jaw|joint|occlusal|bite|hard|soft|lower|upper|maxillary|mandibular|ortho(?:dontic)?|hawley|essix|clear|protective|night(?:time)?|sleep)[- ]+)*";
+    const s = (isSpeech ? spoken(text) : String(text || "")).replace(/[\u2018\u2019]/g, "'")
+      .replace(new RegExp(PRE + "(?:(?:night(?:time)?|occlusal|bite|sleep|brux(?:ism|ing)?|(?:teeth[- ])?grinding|clenching)[- ]?guards?)\\b", "gi"), "night guard")
+      .replace(new RegExp(PRE + "(?:orthotics?|splints?|retainers?|mouth ?guards?|deprogrammers?|nti)\\b", "gi"), " "), hits = [];
     const found = re => { const g = new RegExp(re.source, "gi"); let m; while ((m = g.exec(s))) { if (!m[0]) { g.lastIndex++; continue; } if (!ruledOut(s, m.index, m[0].length)) return true; } return false; };
     T.forEach(([strong, src, doc, pt, re]) => { if (found(re)) hits.push({ strong: !!strong, src, doc, pt }); });
     const strong = hits.filter(h => h.strong), dx = found(DX);
-    return { on: strong.length > 0 || hits.length > 1, dx, uars: hits.filter(h => /u/.test(h.src) && h.doc !== "Headaches" && h.doc !== "Head and neck tension").length > 1, hits: [...strong, ...hits.filter(h => !h.strong)] };
+    return { on: strong.length > 0 || hits.length > 1, dx, uars: hits.filter(h => /u/.test(h.src) && h.doc !== "Headaches" && h.doc !== "Head and neck tension").length > 1, guard: hits.some(h => h.doc === "Night guard"), guardOnly: strong.length === 1 && strong[0].doc === "Night guard" && hits.length === 1, hits: [...strong, ...hits.filter(h => !h.strong)] };
   };
   window.__sleepList = (a, max) => { const l = a.slice(0, max || 99); return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + (l.length > 2 ? "," : "") + " and " + l[l.length - 1]; };
 })();
@@ -7184,15 +7189,16 @@ body.ck-hide-fab .ck-fab{display:none}
   // Nick, Dec 21: findings that raise the risk of OSA or UARS prompt "consider a sleep study". Guidance only, never blocks saving.
   function sleepFlag(){
     const el = $("sleepFlag"); if (!el) return;
-    const text = liveFinal + " " + livePartial, skip = !type || partsOf(type).every(p => /^(?:Restorative|Surgery|Endo)$/.test(p.group));
-    const r = skip ? null : window.__sleepTrig(text, true);
+    const gv = !!type && partsOf(type).some(p => p.id === "occlusal-guard"), text = liveFinal + " " + livePartial + (gv ? " . Night guard." : ""), skip = !type || partsOf(type).every(p => /^(?:Restorative|Surgery|Endo)$/.test(p.group));
+    let r = window.__sleepTrig(text, true);
+    if (skip) r = r.guard ? Object.assign({}, r, { on: true, guardOnly: true, uars: false, hits: r.hits.filter(x => x.doc === "Night guard") }) : null;
     if (!r || !r.on) { el.hidden = true; el._k = ""; return; }
     const said = /sleep (?:study|test)|polysomnogra/i.test(text), k = [said, r.dx, r.uars, r.hits.map(x => x.doc).join()].join("|");
     if (el._k === k) return; el._k = k; el.hidden = false; el.classList.toggle("ok", said); el.replaceChildren();
     const add = (tag, t) => { const n = document.createElement(tag); n.textContent = t; el.appendChild(n); };
     add("b", said ? "\u2713 Sleep Study Mentioned" : r.dx ? "Check the Sleep Apnea Treatment" : "Consider a Sleep Study");
-    add("span", "Heard: " + r.hits.map(x => x.doc).join(", ") + ".");
-    if (!said) add("span", r.dx ? "Say: \"Let's ask your sleep physician if a follow-up sleep study is due.\"" : "Say: \"I suggest we consider a sleep study, because of these findings.\"");
+    add("span", (gv ? "Found: " : "Heard: ") + r.hits.map(x => x.doc).join(", ") + ".");
+    if (!said) add("span", r.dx ? "Say: \"Let's ask your sleep physician if a follow-up sleep study is due.\"" : r.guardOnly ? "Say: \"Since a night guard is part of your care, I suggest we consider a sleep study.\"" : "Say: \"I suggest we consider a sleep study, because of these findings.\"");
     if (r.uars && !r.dx) add("span", "Possible UARS pattern: a home sleep test can miss it, so ask about an in-lab study.");
   }
   // Nick, Dec 20: every open cue is listed. Lawyer Mode can't save until all are covered (and a diagnosis is picked);
@@ -11685,7 +11691,7 @@ const clr=document.getElementById("clearResultsBtn");if(clr)clr.addEventListener
   };
   const STRAT = {
     simple: ["Simple", "SIMPLE level of complexity. Single-tooth, isolated solutions aimed straight at the problem list, reaching a little beyond that only when needed. Example: a single missing #19 gets an implant, a bridge, a partial denture (plus the app's no-treatment row). Broad, easy-to-compare strategies with one-to-two-sentence descriptions. Do not add a whole-mouth bite or airway workup unless the findings call for it. At this level the LAST strategy (the decoy) is NOT a full-arch reset: it is the most involved, most expensive way to handle the same area, for a missing tooth usually orthodontics to close the space. Tag it \"Aggressive\". This overrides rule 1 about the last strategy. It is never a serious option: its description must say plainly that it is an atypically considered option, shown for comparison. An implant with grafting stays a normal strategy, not the decoy."],
-    moderate: ["Moderate", "MODERATE level of complexity. Full-mouth strategies: look at every problem on the list and the whole mouth, not just one tooth, and offer whole-mouth or arch-level strategies alongside single-tooth fixes. Strategies are specific to this patient (which teeth, what is replaced and how), two to three sentences each. Do NOT bring in bite (occlusal) analysis, TMD analysis, bruxism/parafunction or airway considerations unless the findings state them; those belong to Advanced. Whenever a partial denture is one of the strategies, include in its description that the doctor surveys and evaluates the study models before designing it (path of insertion, guide planes, rest seats, undercuts), rather than leaving the design to the lab."],
+    moderate: ["Moderate", "MODERATE level of complexity. Full-mouth strategies: look at every problem on the list and the whole mouth, not just one tooth, and offer whole-mouth or arch-level strategies alongside single-tooth fixes. Strategies are specific to this patient (which teeth, what is replaced and how), two to three sentences each. Do NOT bring in a full bite (occlusal) analysis, TMD analysis, bruxism/parafunction or airway considerations unless the findings state them; those belong to Advanced. But when the findings or Biomechanical Stress call for it, settling the bite before final restorative work does belong at this level (Nick, Dec 23). Whenever a partial denture is one of the strategies, include in its description that the doctor surveys and evaluates the study models before designing it (path of insertion, guide planes, rest seats, undercuts), rather than leaving the design to the lab."],
     advanced: ["Advanced", "ADVANCED level of complexity. Everything in Moderate, plus TMD analysis (joints and muscles), airway, bruxism/parafunction (bite stress) and the links between them (airway, grinding, wear, TMJ, bite). Treat any single-area problem as a possible sign of a global one. Before addressing one area, the upper strategies open with a full occlusal analysis: facebow, models mounted in centric relation and compared with the bite the patient closes into (Dawson/Pankey approach), plus airway screening. A missing tooth counts as biomechanical risk even when the doctor did not mark it. Include hybrids, budget versus comprehensive versions, prerequisites (grafts, sinus lifts, orthotic or deprogrammer, orthodontics), sequencing notes and long-term risk. Whenever a partial denture is one of the strategies, include in its description that the doctor surveys and evaluates the study models before designing it (path of insertion, guide planes, rest seats, undercuts), rather than leaving the design to the lab."]
   };
   const PHASING = {
@@ -12631,12 +12637,18 @@ aiDx: form your OWN diagnosis from this chart alone, using the 2017 AAP/EFP clas
     "Sleep study (Nick, Dec 21): when the SLEEP STUDY TRIGGERS line below lists findings, suggest considering a sleep study, at every level of complexity and even when the Airway & Sleep cue card or the airway exam is off. Put it in Phase 1 (Records Gathering) as a referral to a physician. Name only the findings listed. It is a suggestion to consider, never a diagnosis: do not say the patient has sleep apnea or UARS. When no triggers are listed, do not raise a sleep study."
   ];
   // Findings that raise the risk of OSA or UARS (list and sources in window.__sleepTrig).
-  function sleepOf(c){ const i = c.intake; return window.__sleepTrig([i.cc, i.problems, i.med, i.docNotes, ...cueLines(i)].filter(Boolean).join("\n")); }
+  // A night guard always suggests a sleep study (Nick, Dec 24), so a guard called for by Biomechanical Stress or named in the finished plan counts too.
+  const GUARD_RE = /(?:night(?:time)?|occlusal|bite|sleep|brux(?:ism)?)[- ]?guards?\b|\bD994[456]\b/i;
+  function sleepOf(c, plan){
+    const i = c.intake, leaves = v => typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(leaves) : [];
+    const planned = /^(?:Mild|Moderate|Severe)$/.test((c.dir || {}).bio || "") || (plan && window.__sleepTrig(leaves([plan.strategies, plan.plan]).filter(t => GUARD_RE.test(t)).join("\n")).guard);
+    return window.__sleepTrig([i.cc, i.problems, i.med, i.docNotes, ...cueLines(i), planned ? "Night guard" : ""].filter(Boolean).join("\n"));
+  }
   const sleepLine = r => !r.on ? "none" : r.hits.map(x => x.doc).join("; ") + (r.dx ? ". Sleep apnea is ALREADY diagnosed or treated: suggest asking the sleep physician whether a follow-up sleep study is due, not a first study" : "") + (r.uars && !r.dx ? ". Possible UARS pattern: an in-lab study (polysomnography) is preferred, because home sleep tests can miss UARS" : "");
   const sleepStep = r => r.dx ? "Ask your sleep physician whether a follow-up sleep study is due" : "Consider a sleep study, through your physician or a sleep specialist";
   function sleepHtml(r){
     if (!r || !r.on) return "";
-    return `<div class="scope slp"><b>${r.dx ? "Your Sleep Apnea Care" : "Consider a Sleep Study"}</b><p>We noted ${esc(window.__sleepList(r.hits.map(x => x.pt), 6))}. ${r.dx ? "Since you already have a sleep apnea diagnosis, we suggest asking your sleep physician whether a follow-up sleep study is due, to be sure your treatment is still working well." : "Findings like these can go along with disturbed breathing during sleep, such as obstructive sleep apnea (OSA) or upper airway resistance syndrome (UARS)."}</p>${r.dx ? "" : `<p>We suggest considering a sleep study. This is a screening suggestion, not a diagnosis: only a physician can diagnose a sleep breathing problem, using a sleep test. We're happy to help with the referral.</p>`}</div>`;
+    return `<div class="scope slp"><b>${r.dx ? "Your Sleep Apnea Care" : "Consider a Sleep Study"}</b><p>${r.guardOnly && !r.dx ? "Your care includes a night guard." : `We noted ${esc(window.__sleepList(r.hits.map(x => x.pt), 6))}.`} ${r.guardOnly && !r.dx ? "Teeth grinding and disturbed breathing during sleep, such as obstructive sleep apnea (OSA), can happen in the same person." : r.dx ? "Since you already have a sleep apnea diagnosis, we suggest asking your sleep physician whether a follow-up sleep study is due, to be sure your treatment is still working well." : "Findings like these can go along with disturbed breathing during sleep, such as obstructive sleep apnea (OSA) or upper airway resistance syndrome (UARS)."}</p>${r.dx ? "" : `<p>We suggest considering a sleep study. This is a screening suggestion, not a diagnosis: only a physician can diagnose a sleep breathing problem, using a sleep test. We're happy to help with the referral.</p>`}</div>`;
   }
   const TMD_RE = /\btm[dj]\b|jaw pain|click|locking|lock(s|ed)? (open|closed)|limited opening|trismus|myalg|orofacial pain|jaw (muscle|ache|sore)/i;
   const WEAR_RE = /attrition|brux|grind|clench|wear facet|worn (teeth|incisal|edges)|tooth wear|parafunction/i;
@@ -12681,7 +12693,8 @@ ${L ? "9. Peri-implantitis: every strategy that uses implants must carry, in its
 
 DIAGNOSTIC DIRECTIVES (shape the plan):
 - Perio Diagnosis: ${perioLabel(d.perio)} (2017 AAP). ${d.perio.dx === "perio" ? "Disease Removal must include periodontal therapy and re-evaluation before definitive work; " + (L >= 2 ? "3-month periodontal maintenance; delay implants until stable." : "periodontal maintenance.") : d.perio.dx === "gingivitis" ? "Include a cleaning/hygiene step early." : ""}
-- Biomechanical Stress: ${d.bio}. ${{ None: "No special protection needed beyond normal design.", Mild: "Recommend a night guard after treatment.", Moderate: "Night guard required; favor stronger materials; avoid long-span bridges and cantilevers; consider an orthotic/deprogrammer to assess the bite before restoring.", Severe: "Stabilize first (orthotic or deprogrammer) before committing to definitive work; strong materials, protective guard mandatory; flag long-span bridges and cantilevers as risky." }[d.bio]}
+- Biomechanical Stress: ${d.bio}. ${{ None: "No special protection needed beyond normal design.", Mild: "Recommend a night guard after treatment.", Moderate: "Night guard required; favor stronger materials; avoid long-span bridges and cantilevers" + (d.strat === "simple" ? "." : "; consider an orthotic/deprogrammer to assess the bite before restoring."), Severe: (d.strat === "simple" ? "Strong materials, protective guard mandatory; flag long-span bridges and cantilevers as risky." : "Stabilize first (orthotic or deprogrammer) before committing to definitive work; strong materials, protective guard mandatory; flag long-span bridges and cantilevers as risky.") }[d.bio]}
+- Bite first (Nick, Dec 23): ${d.strat === "simple" ? "this is a SIMPLE level case, so add no step, phase or wording about settling, stabilizing or adjusting the whole bite before final restorative work (no orthotic, deprogrammer or equilibration phase), and no axle analogy. A mobile tooth planned as a bridge abutment still follows the stability rule." : "at this level, when the findings or Biomechanical Stress call for it, settle (stabilize) the bite before final restorative work, and put that step before the definitive restorations in the phases."}
 - Caries Risk: ${d.caries}. ${{ None: "", Low: "Routine prevention.", Medium: "Add a caries-control step (fluoride varnish, prescription toothpaste) and 3-4 month recalls.", High: "Caries control comes first (fluoride, xylitol, diet and dry-mouth management), definitive restorations only once decay is controlled; favor full-coverage or bonded restorations over large fillings; 3-month recalls." }[d.caries]}
 
 DOCTOR DIRECTIVES:
@@ -12812,7 +12825,8 @@ Doctor's considerations (follow them to shape the strategies; never quote them t
       }
       const u = A.used(body()), rp = A.repeats([plan.problems, plan.workup, plan.scopeNote, plan.strategies, plan.plan]), tot = u.length;
       checks.push([`Analogies: ${tot} used besides the tire box, ${A.MIN.report} to ${n} for Dental IQ ${iqFor(d)}${u.length ? " (" + u.map(a => a.t).join(", ") + ")" : ""}${added ? ". Ryver added " + added + " because none was written" : ""}${rp.length ? ". Used more than once: " + rp.map(a => a.t).join(", ") + ". Keep one" : ""}`, tot <= n && tot >= A.MIN.report && !rp.length]); }
-    plan.sleep = cur ? sleepOf(cur) : null;
+    if (d.strat === "simple" && (d.bio === "Moderate" || d.bio === "Severe")) checks.push(["Bite first is left out at Simple complexity. Biomechanical Stress is " + d.bio + ", so consider Moderate if the bite should be settled before final work", "tip"]);
+    plan.sleep = cur ? sleepOf(cur, plan) : null;
     if (plan.sleep && plan.sleep.on) {
       const ph = plan.plan && plan.plan.phases && plan.plan.phases[0];
       if (ph && !/sleep (?:study|test)/i.test(JSON.stringify(plan.plan.phases))) (ph.steps = ph.steps || []).push(sleepStep(plan.sleep));
@@ -13021,7 +13035,7 @@ MEDICAL (the only medical facts you may mention): ${cur.intake.med || "none ente
 DOCTOR NOTES: ${cur.intake.docNotes || "none"}`, { modelTier: "default", cache: false });
       const p3 = parseJson(res && res.text);
       if (!p3 || !Array.isArray(p3.phases)) throw new Error("shape");
-      { const sl = sleepOf(cur); if (sl.on && !/sleep (?:study|test)|polysomnogra/i.test(JSON.stringify(p3.referrals || []))) p3.referrals = [...(p3.referrals || []), (sl.dx ? "Sleep physician: ask whether a follow-up sleep study is due (sleep apnea already diagnosed)" : "Physician or sleep specialist: consider a sleep study") + ". Findings: " + sl.hits.map(x => x.doc).join(", ") + (sl.uars && !sl.dx ? ". Possible UARS pattern: in-lab study preferred, home tests can miss it" : "")]; }
+      { const sl = sleepOf(cur, cur.plan); if (sl.on && !/sleep (?:study|test)|polysomnogra/i.test(JSON.stringify(p3.referrals || []))) p3.referrals = [...(p3.referrals || []), (sl.dx ? "Sleep physician: ask whether a follow-up sleep study is due (sleep apnea already diagnosed)" : "Physician or sleep specialist: consider a sleep study") + ". Findings: " + sl.hits.map(x => x.doc).join(", ") + (sl.uars && !sl.dx ? ". Possible UARS pattern: in-lab study preferred, home tests can miss it" : "")]; }
       p3.accepted = opt.name; p3.totalFee = d.fee === "hide" ? "" : (p3.totalFee ? widen(p3.totalFee, []).est : "");
       cur.p3 = p3; cur.htmlP3 = ""; cur.status = "p3"; touch(); restoreDoc(); autoSave(); warmPdf();
       state("Detailed summary built. Edit as needed. Phase 1 is always Records Gathering, Disease Removal, and Stabilization.");
@@ -13191,7 +13205,7 @@ Referring dentist's own request (follow it exactly and put it first in requests)
 Chief complaint: ${i.cc || "(not given)"}
 Patient goals: ${i.goals || "(not given)"}
 Problem list: ${[i.problems, ...cueLines(i)].filter(Boolean).join("; ") || "(none)"}
-Sleep study triggers (if any, name them under the airway finding and suggest considering a sleep study; never a diagnosis): ${sleepLine(sleepOf(cur))}
+Sleep study triggers (if any, name them under the airway finding and suggest considering a sleep study; never a diagnosis): ${sleepLine(sleepOf(cur, cur.plan))}
 Problems as summarized for the patient: ${(p.problems || []).map(x => x.title + " (" + x.severity + ")").join("; ")}
 Medical (the only medical facts you may mention): ${i.med || "(none entered. Write no medical comments at all, never hint at any condition, medication or age-related limit, and never write that there are no medical concerns)"}
 Perio diagnosis: ${perioLabel(d.perio)}. Biomechanical stress: ${d.bio}. Caries risk: ${d.caries}.
@@ -13611,7 +13625,7 @@ ${tfCaseText()}`, { images: imgs, modelTier: "default", cache: false });
         <section class="sec" data-sheet="2"><div class="sec-h"><span class="n">2</span><h2>Your Treatment Strategies<small>From lowest to highest cost</small></h2></div>
           <div class="notes"><p><b>These are strategies, not final options.</b> Each one is a general direction for your care. Once you choose a direction, we'll turn it into a specific plan with exact steps and costs.</p>${d.fee !== "hide" ? ESTNOTE + insure : ESTNOTE}${LASTNOTE}<p><b>No treatment is always an option</b>, just not one I recommend for a situation like yours.</p></div>
           ${(() => { const iqn = Math.min(5, Math.max(1, +d.iq || 3)), AXL = iqn <= 2 ? "Settling your bite first is like lining up a car's axles before putting on new tires. Skip that step, and the new tires wear out fast." : iqn === 3 ? "Settling the bite is like aligning a car's axles before changing the tires. New tires on a crooked axle wear faster and lead to other problems down the road." : "Settling the bite first is like aligning the axles before new tires: without it, new work wears sooner and problems follow.";
-            window.__axleLine = (d.bio === "Moderate" || d.bio === "Severe" || /settl\w* (the |your )?bite|equilibrat|occlusal (adjust|equilib|correct)|bite (adjust|correct|balanc|equilib)|deprogram/i.test(JSON.stringify(p.strategies || []) + JSON.stringify(p.plan || {}))) ? " " + AXL : ""; return ""; })()}${d.scope === "whole" ? `<div class="tirebox"><b>What Comprehensive Dentistry Means</b><p>When a tire pops, the car won't drive. Traditional one-tooth-at-a-time dentistry replaces that tire so you can get going again. But the tire usually didn't pop by accident. It popped because all four tires, and the axles that hold them together, were out of balance. Comprehensive dentistry finds and corrects that imbalance, not just the one tire.${esc(window.__axleLine || "")}</p></div>` : `<div class="tirebox part"><b>This Plan Covers Only Part of Your Mouth</b><p>${esc(scopeTxt)}Treating one area and leaving the rest is like replacing one popped tire without checking the other three and the axles that hold them together. Other areas may still need care, and we recommend looking at your whole mouth.${esc(window.__axleLine || "")}</p></div>`}
+            window.__axleLine = d.strat !== "simple" && (d.bio === "Moderate" || d.bio === "Severe" || /settl\w* (the |your )?bite|equilibrat|occlusal (adjust|equilib|correct)|bite (adjust|correct|balanc|equilib)|deprogram/i.test(JSON.stringify(p.strategies || []) + JSON.stringify(p.plan || {}))) ? " " + AXL : ""; return ""; })()}${d.scope === "whole" ? `<div class="tirebox"><b>What Comprehensive Dentistry Means</b><p>When a tire pops, the car won't drive. Traditional one-tooth-at-a-time dentistry replaces that tire so you can get going again. But the tire usually didn't pop by accident. It popped because all four tires, and the axles that hold them together, were out of balance. Comprehensive dentistry finds and corrects that imbalance, not just the one tire.${esc(window.__axleLine || "")}</p></div>` : `<div class="tirebox part"><b>This Plan Covers Only Part of Your Mouth</b><p>${esc(scopeTxt)}Treating one area and leaving the rest is like replacing one popped tire without checking the other three and the axles that hold them together. Other areas may still need care, and we recommend looking at your whole mouth.${esc(window.__axleLine || "")}</p></div>`}
           ${p.scopeNote ? `<p class="scope">${esc(p.scopeNote)}</p>` : ""}
           ${p.workup && wkFor(d).length ? `<p class="scope"><b>Big picture first:</b> ${esc(p.workup)}</p>` : ""}
           <div class="opts">${opts}</div>

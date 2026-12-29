@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Acadia Scan Capture and Report</title>
+<meta name="claude:search" content="A practice tool that captures CT screen pictures during a jaw and airway consult and places each one beside a healthy example in a patient diagnostic report. Left side lists the scan views; the report is a printable, teal and navy document with health-to-disease bars. Also: CBCT screenshot tool, TMJ and airway report builder.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1f26);--ink:light-dark(#10272f,#eaf4f4);--mut:light-dark(#46606a,#a9c2c7);--line:light-dark(#cfdde0,#2c4650);--card:light-dark(#f1f7f7,#142c35);--navy:#0f3b4c;--teal:light-dark(#0b6f6b,#6fd6cd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;font-size:16px;background:var(--bg);border:1px solid var(--mut);border-radius:9px;padding:9px 11px;min-height:44px}
+textarea{resize:vertical;min-height:76px}
+label{display:block;font-weight:600;font-size:14px}
+label input,label select,label textarea{margin-top:4px;font-weight:400}
+button{min-height:44px;border-radius:999px;border:1px solid var(--mut);background:var(--bg);padding:8px 16px;font-weight:600;cursor:pointer}
+.go{background:linear-gradient(100deg,#2fc484,#f28c28);color:#0b1a14;border:0;font-weight:700}
+:focus-visible{outline:3px solid #f28c28;outline-offset:2px}
+.top{background:linear-gradient(130deg,#0f3b4c,#155e6b 60%,#0b716c);color:#fff;padding:18px max(16px,calc((100vw - 1240px)/2));display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.top h1{margin:0;font:700 clamp(20px,3vw,28px)/1.15 Unbounded,Inter,sans-serif;flex:1 1 300px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{background:transparent;color:#fff;border-color:#fff}.tabs button[aria-selected=true]{background:#fff;color:#0f3b4c}
+main{max-width:1240px;margin:auto;padding:20px 16px 48px}
+.stat{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}.stat b{flex:1 1 220px}#dot{width:14px;height:14px;border-radius:50%;background:#f28c28;flex:none}#dot.on{background:#2fc484}
+.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
+.nx,.last{background:var(--card);border-radius:12px;padding:14px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;min-height:150px}.nx{background:#0f3b4c;color:#fff}.nx h2{margin:0;font-size:24px;line-height:1.2}.nx p,.last p{margin:3px 0 8px;font-size:14px}.nx button{color:#fff;background:transparent;border-color:#fff}
+.lr{display:flex;gap:8px;align-items:end}.lr label{flex:1}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px}.ch h2{margin:0;font-size:22px}
+#got{touch-action:none;cursor:crosshair;user-select:none}#tbox{display:none;position:absolute;border:3px solid #2fc484;box-shadow:0 0 0 2000px rgba(0,0,0,.5)}#tools button[aria-pressed=true]{background:#0f3b4c;color:#fff}
+.gr{display:grid;grid-template-columns:110px minmax(0,1fr) 32px;gap:12px;align-items:center;margin-top:8px}.gr input{padding:0;min-height:32px;accent-color:#f28c28;border:0}
+.nx .go{color:#0b1a14;background:linear-gradient(100deg,#2fc484,#f28c28);border:0}
+.tick{width:22px;height:22px;border-radius:50%;border:2px solid;display:grid;place-items:center;font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{border-radius:12px;border:2px solid var(--line);padding:7px;text-align:left;font-size:14px;line-height:1.3;display:block;background:var(--card);position:relative}
+.tile .pic{margin-bottom:6px}.tile.want .pic img{opacity:.38}.tile[data-n="1"]{border-color:#f28c28;box-shadow:0 0 0 2px #f28c28}.tile.got{border-color:#2fc484}.tile .tick{position:absolute;top:12px;right:12px;background:#0f3b4c;color:#fff;border-color:#fff}.tile.got .tick{background:#2fc484;border-color:#2fc484;color:#06281a}.tile small{display:block;color:var(--mut);font-size:13px}.tile .pic,.last .pic,.nx .pic{aspect-ratio:4/3}.tile .pic img,.last .pic img,.nx .pic img{height:100%;object-fit:contain}
+#detail{border-top:2px solid var(--line);margin-top:22px}
+.embed .top h1{display:none}.embed .top{padding:10px 14px}.embed main{padding:14px}.embed .say,.embed .tile small,.embed #miss,.embed #shint{display:none}.embed .tiles{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}.embed .tile{font-size:13px;padding:5px;line-height:1.2}.embed .ch{margin-top:10px}.embed .nx,.embed .last{grid-template-columns:110px minmax(0,1fr);min-height:0;padding:10px}.embed .now{margin-top:8px}.embed #msg{margin:4px 0}
+.vh{margin:0 0 2px;font-size:24px;line-height:1.2}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px;margin:14px 0}
+.lab{font-weight:700;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:36px}
+.pic{position:relative;background:#050708;border-radius:10px;overflow:hidden;line-height:0}
+.pic img,.pic canvas,.pic video{width:100%;height:auto;display:block}
+.pic svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.x{min-height:32px;width:32px;height:32px;padding:0;border:0;background:#6b2fb3;color:#fff;font-size:18px;line-height:1;transition:transform .3s;flex:none}
+.x:hover{transform:rotate(180deg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.say{display:flex;gap:10px;margin:14px 0}.say input{flex:1}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.wide{grid-column:1/-1}
+.hint{color:var(--mut);font-size:14px;margin:6px 0}
+#msg{min-height:24px;font-weight:600;color:var(--teal);margin:8px 0}
+.exam{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+@media(max-width:820px){.now,.pair,.fields{grid-template-columns:minmax(0,1fr)}.nx,.last{grid-template-columns:110px minmax(0,1fr);min-height:0}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* the report: always a light page, Ryver's look */
+.doc{color-scheme:light;background:#fff;color:#16282f;max-width:860px;margin:18px auto 0;border:1px solid #cfdde0;border-radius:14px;overflow:hidden;font-size:15px}
+.cover{background:linear-gradient(130deg,#0f3b4c,#155e6b 60%,#0b716c);color:#fff;padding:30px 40px 26px;position:relative;overflow:hidden}
+.cover>svg{position:absolute;right:0;bottom:0;width:260px;opacity:.12}
+.kick{font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.cover h2{font:700 clamp(22px,4vw,30px)/1.15 Unbounded,Inter,sans-serif;margin:10px 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14px}
+.pg{padding:28px 40px}
+.sec{padding-bottom:26px}.sec+.sec{border-top:1px solid #d6e2e4;padding-top:26px}
+.sh{display:flex;gap:12px;align-items:center;margin-bottom:16px;break-after:avoid}
+.n{flex:none;width:34px;height:34px;border-radius:50%;background:#0f3b4c;color:#fff;display:grid;place-items:center;font-weight:800}
+.sh h3{margin:0;font-size:21px;line-height:1.2;color:#0f3b4c}.sh small{display:block;font-size:13px;font-weight:500;color:#4a636c}
+.quotes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 16px}
+.quote{background:#edf6f6;border-left:4px solid #0b716c;border-radius:8px;padding:12px 16px}
+.quote b,.pw b.t{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#0b655f}
+.sum{border:1px solid #cfdde0;border-radius:12px;padding:16px 18px;break-inside:avoid}
+.sum h4{margin:0 0 2px;font-size:16px;color:#0f3b4c}
+.sum .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 26px;margin-top:10px}
+.bt{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}.bt b{font-weight:700}
+.bar{height:9px;border-radius:9px;background:linear-gradient(90deg,#1f9d63,#d8cf3a 45%,#f28c28 70%,#c0201d);position:relative;margin:6px 0 3px}
+.bar i{position:absolute;top:-4px;width:4px;height:17px;background:#101b20;border-radius:2px;margin-left:-2px;box-shadow:0 0 0 1.5px #fff}
+.ends{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700}.ends :first-child{color:#0d6b40}.ends :last-child{color:#a81b18}
+.zone{margin:22px 0 10px;break-after:avoid;break-inside:avoid}.zone h4{margin:0;font-size:17px;color:#0b655f}.zone p{margin:3px 0 0}
+.vc{border:1px solid #cfdde0;border-radius:12px;overflow:hidden;margin:0 0 16px;break-inside:avoid}
+.vc header{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:#edf6f6;padding:11px 16px}
+.vc header h5{margin:0;font-size:16px;flex:1 1 200px;color:#0f3b4c}
+.risk{font-weight:700;font-size:13px;border-radius:99px;padding:4px 11px}
+.r0{background:#dcf3e6;color:#0a5230}.r1{background:#eef3cc;color:#4b5005}.r2{background:#ffefc2;color:#6a4500}.r3{background:#ffdfc4;color:#7a2f00}.r5{background:#8c1512;color:#fff}.r4{background:#fbd9d7;color:#8c1512}
+.vb{padding:12px 16px 14px}.vb p{margin:0 0 10px}
+.pics{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:12px;margin:0 0 12px}
+.pics figure{margin:0}.pics figcaption{font-size:13px;font-weight:700;margin-bottom:5px;padding:3px 10px;border-radius:6px;text-align:center}
+.h figcaption{background:#dcf3e6;color:#0a5230}.p figcaption{background:#0f3b4c;color:#fff}
+.pics .pic{aspect-ratio:4/3;display:grid;place-items:center}.pics .pic img{width:100%;height:100%;object-fit:contain}
+.fr{position:relative;aspect-ratio:4/3;width:100%}
+.pw{background:#fff8ec;border:1px solid #f0d6ae;border-radius:9px;padding:9px 13px}.pw b.t{color:#8a4a00}
+.doc table{width:100%;border-collapse:collapse;font-size:14px}.doc th{background:#0f3b4c;color:#fff;text-align:left;padding:8px 12px;font-size:13px}.doc td{padding:8px 12px;border-bottom:1px solid #d6e2e4;vertical-align:top}.doc tr{break-inside:avoid}
+.off td:last-child{font-weight:700;color:#8a3500}
+.pl{display:inline-block;background:#0b716c;color:#fff;border-radius:99px;font-weight:700;font-size:12px;padding:3px 10px}
+.doc ul{margin:0;padding-left:18px}.doc a{color:#0b655f;overflow-wrap:anywhere}
+.note{background:#edf6f6;border-radius:10px;padding:12px 16px;font-size:13.5px}
+.dx{background:#0f3b4c;color:#fff;border-radius:10px;padding:12px 16px;margin-top:14px;break-inside:avoid}
+.letter h4{margin:16px 0 4px;font-size:16px;color:#0f3b4c;break-after:avoid}.letter ul{margin:0 0 12px;padding-left:20px}
+.sig{font-family:"Snell Roundhand","Brush Script MT",cursive;font-size:26px;line-height:1.2}
+.ft{border-top:1px solid #d6e2e4;padding:12px 40px;font-size:12px;color:#4a636c}
+@media(max-width:640px){.pg,.cover{padding:20px 18px}.ft{padding:12px 18px}.quotes,.sum .g{grid-template-columns:minmax(0,1fr)}.pics.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.letter{break-after:page}.letter+.sec{border-top:0;padding-top:0}@page{size:letter;margin:.5in 0 .6in}@page:first{margin-top:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}html,body{background:#fff}.top,.noprint,#capture{display:none!important}main{padding:0;max-width:none}#report{display:block!important}.pics:not(.three){width:60%;margin-inline:auto}.vb p{margin-bottom:7px}.vc{margin-bottom:12px}.vb{padding:9px 16px 10px}.doc{border:0;border-radius:0;margin:0;max-width:none;font-size:13.5px}.ft{display:none}.pg{padding:22px 40px 0}}
+</style></head><body>
+<div class="top"><h1>Acadia Scan Capture and Report</h1><div class="tabs" role="tablist"><button role="tab" id="t-capture">1. Capture</button><button role="tab" id="t-patient">2. Visit Details</button><button role="tab" id="t-report">3. Report</button></div></div>
+<main>
+<section id="capture">
+<div class="stat"><span id="dot"></span><b id="stat"></b><button class="go" id="share" hidden></button><button id="float" hidden>Floating Capture Button</button><video id="vid" muted playsinline style="position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none"></video><button id="pick">Add a Picture File</button><input type="file" id="pfile" accept="image/*" multiple hidden></div>
+<p class="hint" id="shint"></p>
+<div class="now"><div class="nx" id="nx"></div><div class="last" id="last"></div></div>
+<p id="msg" role="status"></p>
+<form class="say" id="sayf"><input id="sayt" aria-label="What you are saying to the patient" placeholder="Type what you would say: capture the septum" autocomplete="off"><button>Say It</button></form>
+<div class="ch"><h2>Image Cue Card</h2><b id="count"></b></div><p class="hint" id="miss"></p>
+<div class="tiles" id="tiles"></div>
+<div id="extra"></div>
+<div id="detail" hidden><div class="ch"><h2 id="vname"></h2><button class="x" id="shut" aria-label="Close" title="Close">×</button></div><p class="hint" id="vtip"></p>
+<div class="pair"><div><p class="lab">Healthy</p><div class="pic" id="hp"></div><div class="row" style="margin-top:8px"><button id="hset"></button><input type="file" id="hfile" accept="image/*" hidden></div></div>
+<div><p class="lab"><span id="plab"></span><button class="x" id="del" aria-label="Remove this picture" title="Remove this picture">×</button></p><div class="row" id="tools" style="margin-bottom:8px"></div><div class="pic" id="got"></div><div id="grades"></div><p class="hint" id="ahint"></p><div class="row"><button id="undo">Undo Arrow</button><button id="na"></button></div></div></div>
+<p class="hint" id="vscale"></p><div class="fields"><label>Concern<select id="f-risk"><option value="">Not rated</option></select></label><label id="ml"><span id="mname"></span><input id="f-num" inputmode="decimal"></label>
+<label class="wide">What We See<textarea id="f-see"></textarea></label><label class="wide">Recommendation<textarea id="f-rec"></textarea></label><div class="wide"><button id="usual">Use My Usual Recommendation</button></div></div></div>
+</section>
+<section id="patient" hidden><div class="row" style="margin-bottom:16px"><button id="fresh">Start a New Visit</button><button id="sample">Load the Sample Patient</button><label id="ol" style="flex:1 1 260px">Earlier Visits on This Computer<select id="old"></select></label><button id="gone">Delete This Visit</button></div>
+<div class="fields"><label>Patient Name<input id="d-name"></label><label>Visit Date<input id="d-date" type="date"></label><label>What Brought You In<textarea id="d-cc"></textarea></label><label>Your Goals<textarea id="d-goals"></textarea></label><label class="wide">Summary for the Cover Letter<textarea id="d-sum"></textarea></label><label class="wide">Main Diagnoses (one per line, only what you want the patient to see)<textarea id="d-dx"></textarea></label><label class="wide">Recommended Treatment for the Cover Letter (one per line; if empty, the first step of each phase below is used)<textarea id="d-tx"></textarea></label><label class="wide">Treatment Plan (start a phase with #, then one step per line)<textarea id="d-plan" rows="14"></textarea></label></div>
+<h2>Jaw Exam</h2><div class="exam" id="exam"></div></section>
+<section id="report" hidden><div class="row noprint"><button id="print" hidden>Print or Save as PDF</button><span class="hint" id="rhint"></span></div><article class="doc" id="doc"></article></section>
+</main>
+<script src="draw.js"></script><script src="app.js"></script></body></html>
+
+<!--katahdin:end-->
